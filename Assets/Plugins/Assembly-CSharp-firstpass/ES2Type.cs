@@ -26,11 +26,11 @@ public abstract class ES2Type
 	{
 	}
 
-	public virtual void Read(ES2Reader reader, Component c)
+	public virtual void Read(ES2Reader reader, UnityEngine.Component c)
 	{
 	}
 
-	public static T GetOrCreate<T>() where T : Component
+	public static T GetOrCreate<T>() where T : UnityEngine.Component
 	{
 		return null;
 	}
