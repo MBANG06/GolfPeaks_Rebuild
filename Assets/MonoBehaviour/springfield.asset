@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d22e55d88a56a9cc174a4379c66bb9c6, type: 3}
+  m_Name: springfield
+  m_EditorClassIdentifier:
+  ParentWorld: {fileID: 11400000, guid: e17a3a5377a356342a6a5b2d9a474c66, type: 2}
+  Thumbnail: {fileID: 2800000, guid: 6a36b0668eded5a4a87eca7fa591db5e, type: 3}
+  ForceThumbnail: 0
+  OverrideLevelName:
+  Level: "1;10;8;10;8;10;8\n10;8;10;10;10;10;10\n8;10;10;8;10;10;10\r\n10;10;10;10;8;10;8\r\n10;8;10;8;10;10;10\r\n10;10;10;10;10;10;10\r\n8;10;10;10;8;10;0\r"
+  Cards: 0,1;0,2;0,2;0,3;0,4;0,4
+  HorizontalCameraData:
+    Offset: {x: 0, y: -1}
+    Zoom: 0.5
+    IntroOffset: 0
+  VerticalCameraData:
+    Offset: {x: 0, y: -1}
+    Zoom: 3.94
+    IntroOffset: 1
+  VerticalIPXCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 6
+    IntroOffset: 6
+  ThumbnailCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 0.91
+    IntroOffset: 0
+  IsAlwaysUnlocked: 0
+  PreviousLevelUnlocks: 0
+  UnlockRequiredLevels:
+  - {fileID: 11400000, guid: 6e0452c641513a7489d61b5f3472d0c0, type: 2}
+  TutorialWindow: {fileID: 0}
+  OverridePalette: {fileID: 0}
+  SkipWorldCompleteScreen: 0
+  UnlockAchievementAfterCompletion: 0
+  UnlockAchievementName:

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d22e55d88a56a9cc174a4379c66bb9c6, type: 3}
+  m_Name: mountain_slope
+  m_EditorClassIdentifier:
+  ParentWorld: {fileID: 11400000, guid: e17a3a5377a356342a6a5b2d9a474c66, type: 2}
+  Thumbnail: {fileID: 2800000, guid: 6f5faa88d15331a468fbee8088b3f998, type: 3}
+  ForceThumbnail: 0
+  OverrideLevelName:
+  Level: "1,6;2,6;7,6,NW;7,5,NW;7,4,NW;2,3;2,3\n7,6,NE;7,6,NW;7,5,NW;2,4;7,4,NE;2,3;2,3\r\n7,5,NE;7,4,NW;2,3;7,4,NE;2,3;7,3,NE;7,3,NE\r\n7,4,NE;7,4,NE;2,3;7,3,NE;7,3,NE;2,2;2,2\r\n2,3;7,3,NE;7,3,NE;2,2;2,2;2,2;7,2,NE\r\n7,3,NW;2,2;2,2;7,2,NE;7,2,NE;7,1,NW;7,1,NE\r\n2,3;7,3,NW;7,2,NW;2,1;2,1;7,1,NW;0\r"
+  Cards: 0,2;0,2;0,2;0,3;0,3;0,4
+  HorizontalCameraData:
+    Offset: {x: 0, y: -0.97}
+    Zoom: 1.54
+    IntroOffset: 1
+  VerticalCameraData:
+    Offset: {x: 0, y: -0.5}
+    Zoom: 3.97
+    IntroOffset: 4
+  VerticalIPXCameraData:
+    Offset: {x: 0, y: 0.27}
+    Zoom: 7.5
+    IntroOffset: 10
+  ThumbnailCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 1.94
+    IntroOffset: 0
+  IsAlwaysUnlocked: 0
+  PreviousLevelUnlocks: 0
+  UnlockRequiredLevels:
+  - {fileID: 11400000, guid: 6e0452c641513a7489d61b5f3472d0c0, type: 2}
+  TutorialWindow: {fileID: 0}
+  OverridePalette: {fileID: 0}
+  SkipWorldCompleteScreen: 0
+  UnlockAchievementAfterCompletion: 0
+  UnlockAchievementName:

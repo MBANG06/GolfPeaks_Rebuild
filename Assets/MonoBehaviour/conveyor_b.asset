@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d22e55d88a56a9cc174a4379c66bb9c6, type: 3}
+  m_Name: conveyor_b
+  m_EditorClassIdentifier:
+  ParentWorld: {fileID: 11400000, guid: 36caef58d03899a4fa01da68c3a52a76, type: 2}
+  Thumbnail: {fileID: 2800000, guid: 7ca566eaffc69a5448ec820354558755, type: 3}
+  ForceThumbnail: 0
+  OverrideLevelName:
+  Level: "1,1;15,1,NW;7,1,NE;8;15,0,SE;13,0,NW\n15,1,SW;2;15,0,NW;8;15,0,NE;15,0,SE\n7,1,NW;15,0,SE;15,0,NE;8;8;8\n8;8;8;10;10;10\n15,0,SW;15,0,SW;8;10;10;10\n13,0,NW;15,0,SE;8;10;10;0"
+  Cards: 0,1;0,1;0,3;1,0;3,0
+  HorizontalCameraData:
+    Offset: {x: 0, y: -1}
+    Zoom: 0
+    IntroOffset: 0
+  VerticalCameraData:
+    Offset: {x: 0, y: -0.65}
+    Zoom: 2.81
+    IntroOffset: 1
+  VerticalIPXCameraData:
+    Offset: {x: 0, y: -0.3}
+    Zoom: 6
+    IntroOffset: 6
+  ThumbnailCameraData:
+    Offset: {x: 0, y: -0.5}
+    Zoom: 1
+    IntroOffset: 0
+  IsAlwaysUnlocked: 0
+  PreviousLevelUnlocks: 1
+  UnlockRequiredLevels: []
+  TutorialWindow: {fileID: 0}
+  OverridePalette: {fileID: 0}
+  SkipWorldCompleteScreen: 0
+  UnlockAchievementAfterCompletion: 0
+  UnlockAchievementName:

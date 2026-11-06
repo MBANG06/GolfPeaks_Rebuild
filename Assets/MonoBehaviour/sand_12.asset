@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d22e55d88a56a9cc174a4379c66bb9c6, type: 3}
+  m_Name: sand_12
+  m_EditorClassIdentifier:
+  ParentWorld: {fileID: 11400000, guid: 323a37d4ad56cd740a9effc15f00b963, type: 2}
+  Thumbnail: {fileID: 2800000, guid: 13f24ee68145cf141b757554906fa979, type: 3}
+  ForceThumbnail: 0
+  OverrideLevelName:
+  Level: "8;8;6,0,NW\r;2;2;8;2\r\n7,2,NW;7,1,NW;4;8;8;8;8\r\n8;8;8;8;1;4;4\n2;8;2;8;8;8;8\r\n2;8;2;12;12;8;2\r\n7,1,SW;8;8;8;12;8;12\n0,1;7,1,NW;2;8;2;8;6,0,SE\r"
+  Cards: 0,1;2,0;1,1;2,1;2,2
+  HorizontalCameraData:
+    Offset: {x: 0, y: -1.23}
+    Zoom: 0.15
+    IntroOffset: 0
+  VerticalCameraData:
+    Offset: {x: 0, y: -0.81}
+    Zoom: 4
+    IntroOffset: 2
+  VerticalIPXCameraData:
+    Offset: {x: 0, y: -0.63}
+    Zoom: 8
+    IntroOffset: 8
+  ThumbnailCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 1.15
+    IntroOffset: 0
+  IsAlwaysUnlocked: 0
+  PreviousLevelUnlocks: 0
+  UnlockRequiredLevels:
+  - {fileID: 11400000, guid: 3f071a950655233409107c58d937b036, type: 2}
+  TutorialWindow: {fileID: 0}
+  OverridePalette: {fileID: 0}
+  SkipWorldCompleteScreen: 0
+  UnlockAchievementAfterCompletion: 0
+  UnlockAchievementName:

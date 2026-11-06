@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1de4793a4577241c1c7e9ccff692092, type: 3}
+  m_Name: _World_4
+  m_EditorClassIdentifier:
+  Name: World 4
+  Index: 4
+  BGMusic: {fileID: 8300000, guid: 0e6081e5ecd01494ab783ab0e858383b, type: 3}
+  Palette: {fileID: 11400000, guid: d4bd5ec5e5c054f44a383d6470ff064c, type: 2}
+  IsBonusWorld: 0
+  BaseLevels:
+  - {fileID: 11400000, guid: b93ac1214bcb2564eb588d39694bc795, type: 2}
+  - {fileID: 11400000, guid: 5f141de4aa862d5489d1072e236c7077, type: 2}
+  - {fileID: 11400000, guid: a77d2d87fe2957c479ab53fea4e31289, type: 2}
+  - {fileID: 11400000, guid: 0bd04c19e2a870e4ab6ad52214817ef4, type: 2}
+  - {fileID: 11400000, guid: 2e05916a089c1bc418d74cf5edf4c5e4, type: 2}
+  - {fileID: 11400000, guid: abfbcb1e3786e894ab7c77510a76ebe1, type: 2}
+  - {fileID: 11400000, guid: 05fd5ca0c69b95b4da26669c1fe4ccaf, type: 2}
+  - {fileID: 11400000, guid: 959c468382fe59a4586d0b4e84dda859, type: 2}
+  - {fileID: 11400000, guid: 0a3cecf8cecff064f962104303dea01d, type: 2}
+  BonusLevels:
+  - {fileID: 11400000, guid: a4aeb7062cee0944aad774e1637ccdcc, type: 2}
+  - {fileID: 11400000, guid: 40eed367afa5a3f4ea15ca0ac5bf14fd, type: 2}
+  - {fileID: 11400000, guid: 9bf05ab3e3e6ba840b177f4133dd7cd9, type: 2}

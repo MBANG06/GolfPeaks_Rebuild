@@ -1,0 +1,172 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b91da85714c04ccdd487c5b3492a0afe, type: 3}
+  m_Name: CreditsData
+  m_EditorClassIdentifier:
+  Developers:
+    SectionKey: credits_afterburn
+    SortAlphabetically: 0
+    Credits:
+    - Name: Łukasz Spierewka
+    - Name: Kamila Rusiecka
+    - Name: Maciej Wierzejski
+    - Name: Weronika Grabowska
+  Music:
+    SectionKey: credits_music
+    SortAlphabetically: 0
+    Credits:
+    - Name: Rafał Samborski
+  Sound:
+    SectionKey: credits_sound
+    SortAlphabetically: 0
+    Credits:
+    - Name: Piotr Markowicz
+  Tools:
+    SectionKey: credits_tools
+    SortAlphabetically: 0
+    Credits:
+    - Name: Bartłomiej Sieczka
+    - Name: Maciej Nabiałczyk
+    - Name: Piotr Gortyński
+    - Name: Andrzej Żabski
+    - Name: Szymon Omieciński
+  AdditionalProduction:
+    SectionKey: credits_addproduction
+    SortAlphabetically: 0
+    Credits:
+    - Name: Artur Januszkiewicz
+  AdditionalArt:
+    SectionKey: credits_addart
+    SortAlphabetically: 0
+    Credits:
+    - Name: Weronika Chojna
+  PromoArt:
+    SectionKey: credits_promoart
+    SortAlphabetically: 0
+    Credits:
+    - Name: Tomasz Spell
+  Localization:
+    SectionKey: credits_localization
+    SortAlphabetically: 1
+    Credits:
+    - Name: Natsumi “Moné” Yokosu
+      LanguageKey: ja-JP
+    - Name: dunin
+      LanguageKey: fr-FR
+    - Name: Kajetan Andrzejak
+      LanguageKey: de-DE
+    - Name: Wim Wolf
+      LanguageKey: nl-NL
+    - Name: Tomáš "zelgaris" Zahradníček
+      LanguageKey: cs-CZ
+    - Name: Bartosz Król
+      LanguageKey: de-DE
+    - Name: Maciej "Snusmumriken" Piórkowski
+      LanguageKey: nb-NO
+    - Name: Michaël "MailleKeul" Guidet
+      LanguageKey: fr-FR
+    - Name: Roboto Translations
+      LanguageKey:
+    - Name: Victor Boutani
+      LanguageKey: sv-SE
+  Testers:
+    SectionKey: credits_testers
+    SortAlphabetically: 1
+    Credits:
+    - Name: Kasztanowy Ryż
+    - Name: Jakub Pander
+    - Name: themorfeus
+    - Name: Kamil 'Giezu' Mikołajczak
+    - Name: Llama
+    - Name: Martyna "Martibsir" Bastaja
+    - Name: David Sim Wei Lun
+    - Name: Wim Wolf
+    - Name: HypnoSpeaker
+    - Name: Bill Thompson
+    - Name: npckc
+    - Name: Łukasz Żmudziak
+    - Name: RubyGravesArt
+    - Name: Chomiczek
+    - Name: Paweł Kabziński
+    - Name: dunin
+    - Name: Kajetan Andrzejak
+    - Name: Tomáš "zelgaris" Zahradníček
+    - Name: Bartosz Król
+    - Name: Maciej "Snusmumriken" Piórkowski
+    - Name: Michaël "MailleKeul" Guidet
+    - Name: Zeogold, AKA The Puzzlemaster
+  Special:
+    SectionKey: credits_special
+    SortAlphabetically: 1
+    Credits:
+    - Name: Anna & Roman Spierewka
+    - Name: Krystyna & Sylwester Rusieccy
+    - Name: Mateusz Sokalszczuk
+    - Name: Leszek Lisowski
+    - Name: Artur Perski
+    - Name: Paweł Jędrasiak
+    - Name: Tomasz Kaczmarczyk
+    - Name: Wiktoria & Marcin Podolec
+    - Name: Art_Inkubator
+    - Name: Michał Przemyski
+    - Name: Rafal Zaremba
+    - Name: Rafał "zbigniewcebula" Romanowicz
+    - Name: Maciej Gortat
+    - Name: Michal Walaszczyk
+    - Name: Natalka Krawczuk
+    - Name: Artur Ganszyniec
+    - Name: Nuno Afonso
+    - Name: Jason Slama
+    - Name: Artur Maksara
+    - Name: Tobiasz Siemiński
+    - Name: Kacper Domański
+    - Name: Dominika Kmiecik
+    - Name: Hanna & Jakub Marszałkowscy
+    - Name: Konrad Piechota
+    - Name: Niilo Takalainen
+    - Name: Begum Agma
+    - Name: David Cockle
+    - Name: Jarosław Andrzejczak
+    - Name: Rafał Szrajber
+    - Name: Adam Wojciechowski
+    - Name: Dominik Szajerman
+  Cats:
+    SectionKey: credits_cats
+    SortAlphabetically: 1
+    Credits:
+    - Name: Ramona
+    - Name: Milenka
+    - Name: Tofiś
+  Assets:
+    SectionKey: credits_assets
+    SortAlphabetically: 1
+    Credits:
+    - Name: Steamworks.NET - Riley Labrecque
+      AssetLink: steamworks.github.io
+    - Name: maagkramp (tondo) font - ficod
+      AssetLink: deviantart.com/ficod/art/maagkramp-62810784
+    - Name: Touch gestures icon pack - Pixel perfect
+      AssetLink: flaticon.com/packs/touch-gestures-6
+    - Name: Arrows Set 3 icon pack - Freepik
+      AssetLink: flaticon.com/packs/arrows-set-3
+    - Name: MPLUS font - Coji Morishita
+      AssetLink: mplus-fonts.osdn.jp
+    - Name: Haptic Feedback Engine - FatMachines
+      AssetLink: https://fatmachines.com/unity-assets/
+    - Name: iMessageStickerUnity - agens-no
+      AssetLink: github.com/agens-no/iMessageStickerUnity
+    - Name: Noto Sans font - Google
+      AssetLink: google.com/get/noto/
+    - Name: Phosphor Icons
+      AssetLink: https://github.com/phosphor-icons/core
+  AndYou:
+    Name: credits_andyou

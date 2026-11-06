@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d22e55d88a56a9cc174a4379c66bb9c6, type: 3}
+  m_Name: roll_9
+  m_EditorClassIdentifier:
+  ParentWorld: {fileID: 11400000, guid: 75c28d9ad6adec544aa80ec5af6e3ac0, type: 2}
+  Thumbnail: {fileID: 2800000, guid: ff0a75b38aa16bf42885f2fc7b31f80c, type: 3}
+  ForceThumbnail: 0
+  OverrideLevelName:
+  Level: "2,5;2,5;2,4;2,3\n2,5;0,4;2,3;2,2\r\n2,4;2,3;8;2,1\r\n2,3;2,2;2,1;1\r"
+  Cards: 0,2;0,3
+  HorizontalCameraData:
+    Offset: {x: 0, y: 0.05}
+    Zoom: -1.6
+    IntroOffset: 0
+  VerticalCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 0.39
+    IntroOffset: 0
+  VerticalIPXCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 2.24
+    IntroOffset: 0.65
+  ThumbnailCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 0.95
+    IntroOffset: 0
+  IsAlwaysUnlocked: 0
+  PreviousLevelUnlocks: 1
+  UnlockRequiredLevels: []
+  TutorialWindow: {fileID: 0}
+  OverridePalette: {fileID: 0}
+  SkipWorldCompleteScreen: 0
+  UnlockAchievementAfterCompletion: 0
+  UnlockAchievementName:

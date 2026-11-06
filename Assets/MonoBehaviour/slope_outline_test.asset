@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d22e55d88a56a9cc174a4379c66bb9c6, type: 3}
+  m_Name: slope_outline_test
+  m_EditorClassIdentifier:
+  ParentWorld: {fileID: 0}
+  Thumbnail: {fileID: 0}
+  ForceThumbnail: 0
+  OverrideLevelName:
+  Level: "2;2;2;2;2;2;2;2\r\n2;2;7,1,SW;2;2;2;7,1,NE;2\r\n2;7,1,SE;0,1;7,1,NW;2;7,1,NW;2;7,1,SE\r\n2;2;7,1,NE;2;2;2;7,1,SW;2\r\n2;2;2;2;2;2;2;2\r\n7,0,NE;7,0,NE;2;2;2;7,-1,NW;7,-2,NE;7,5,NE\r\n7,0,NW;7,1,SE;7,2,SW;7,2,SW;2;7,0,SW;2,-3;7,4,NE\r\n7,0,NW;7,1,SE;7,-1,NW;7,-1,SE;2;7,1,SW;7,2,SE;7,3,SE\r"
+  Cards: 5,0
+  HorizontalCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 0
+    IntroOffset: 0
+  VerticalCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 0
+    IntroOffset: 0
+  VerticalIPXCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 0
+    IntroOffset: 0
+  ThumbnailCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 0
+    IntroOffset: 0
+  IsAlwaysUnlocked: 0
+  PreviousLevelUnlocks: 0
+  UnlockRequiredLevels: []
+  TutorialWindow: {fileID: 0}
+  OverridePalette: {fileID: 0}
+  SkipWorldCompleteScreen: 0
+  UnlockAchievementAfterCompletion: 0
+  UnlockAchievementName:
