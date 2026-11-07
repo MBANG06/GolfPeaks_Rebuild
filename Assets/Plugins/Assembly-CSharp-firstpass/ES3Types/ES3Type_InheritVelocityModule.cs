@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;using UnityEngine;namespace ES3Types
 {
 	[ES3Properties(new string[] { "enabled", "mode", "curve", "curveMultiplier" })]
 	public class ES3Type_InheritVelocityModule : ES3Type

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using UnityEngine;
-
+using System;using System.IO;using System.Text;
 public class CheckLVLButton : MonoBehaviour
 {
 	public TextAsset ServiceBinder;

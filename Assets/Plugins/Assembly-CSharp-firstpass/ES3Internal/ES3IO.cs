@@ -1,5 +1,5 @@
 using System;
-
+using System.IO;using System.Runtime.CompilerServices;using UnityEngine;
 namespace ES3Internal
 {
 	public static class ES3IO
@@ -18,38 +18,45 @@ namespace ES3Internal
 
 		public static string GetExtension(string path)
 		{
-			return null;
+			return Path.GetExtension(path);
 		}
 
 		public static void DeleteFile(string filePath)
 		{
+			if (File.Exists(filePath))
+			{
+				File.Delete(filePath);
+			}
 		}
 
 		public static bool FileExists(string filePath)
 		{
-			return false;
+			return File.Exists(filePath);
 		}
 
 		public static void MoveFile(string sourcePath, string destPath)
 		{
+			File.Move(sourcePath, destPath);
 		}
 
 		public static void CopyFile(string sourcePath, string destPath)
 		{
+			File.Copy(sourcePath, destPath);
 		}
 
 		public static void CreateDirectory(string directoryPath)
 		{
+			DirectoryInfo directoryInfo = Directory.CreateDirectory(directoryPath);
 		}
 
 		public static bool DirectoryExists(string directoryPath)
 		{
-			return false;
+			return Directory.Exists(directoryPath);
 		}
 
 		public static string GetDirectoryName(string path)
 		{
-			return null;
+			return Path.GetDirectoryName(path);
 		}
 
 		public static string[] GetDirectories(string path, bool getFullPaths = true)
@@ -59,6 +66,10 @@ namespace ES3Internal
 
 		public static void DeleteDirectory(string directoryPath)
 		{
+			if (Directory.Exists(directoryPath))
+			{
+				Directory.Delete(directoryPath, recursive: true);
+			}
 		}
 
 		public static string[] GetFiles(string path, bool getFullPaths = true)
@@ -68,11 +79,12 @@ namespace ES3Internal
 
 		public static byte[] ReadAllBytes(string path)
 		{
-			return null;
+			return File.ReadAllBytes(path);
 		}
 
 		public static void WriteAllBytes(string path, byte[] bytes)
 		{
+			File.WriteAllBytes(path, bytes);
 		}
 
 		public static void CommitBackup(ES3Settings settings)

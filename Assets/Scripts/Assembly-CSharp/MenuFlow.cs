@@ -3,7 +3,7 @@ using LSTools;
 using Rewired;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-
+using UnityEngine.Events;
 public class MenuFlow : AFSMModule
 {
 	public readonly AEvent OnQuitRequested;
@@ -24,14 +24,21 @@ public class MenuFlow : AFSMModule
 
 	protected override void HandleInitialization()
 	{
+		base.HandleInitialization();
+		InitializeStates();
+		ShowLevelSelect();
 	}
 
 	protected override void Update()
 	{
+		base.Update();
+		UpdateInput();
 	}
 
 	protected override void HandleUninitialization()
 	{
+		m_StateBinder.Unbind();
+		base.HandleUninitialization();
 	}
 
 	private void InitializeStates()
@@ -40,6 +47,13 @@ public class MenuFlow : AFSMModule
 
 	private void UpdateInput()
 	{
+		ControllerType lastActiveControllerType = InputManager.GetLastActiveControllerType();
+		if (lastActiveControllerType != ControllerType.Custom)
+		{
+			Player rewiredPlayer = InputManager.GetRewiredPlayer();
+			UpdateCreditsInput(rewiredPlayer);
+			UpdateAchievementMenuInput(rewiredPlayer);
+		}
 	}
 
 	private void UpdateCreditsInput(Player player)
@@ -76,6 +90,7 @@ public class MenuFlow : AFSMModule
 
 	private void HandleQuitGameRequested()
 	{
+		OnQuitRequested.Invoke();
 	}
 
 	public void HandleTransitionFromGame(LevelData data)

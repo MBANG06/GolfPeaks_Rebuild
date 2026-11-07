@@ -8,6 +8,7 @@ namespace LSTools
 
 		public AStringListAttribute(params string[] list)
 		{
+			List = list;
 		}
 	}
 }

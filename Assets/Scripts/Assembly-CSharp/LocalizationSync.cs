@@ -24,26 +24,23 @@ public class LocalizationSync : MonoBehaviour
 		private UnityWebRequest _003Cwww_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CCoroutine_003Ed__6(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -90,6 +87,8 @@ public class LocalizationSync : MonoBehaviour
 
 	public void DestroySelf()
 	{
+		GameObject obj = gameObject;
+		UnityEngine.Object.DestroyImmediate(obj);
 	}
 
 	private static string CleanupText(string text)

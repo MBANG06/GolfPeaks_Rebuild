@@ -15,9 +15,26 @@ public class UIGolfButton : UIButton
 
 	private void PlayClickSound()
 	{
+		if (!(m_ClickSFX != null))
+		{
+			return;
+		}
+		AudioClip clip = m_ClickSFX.clip;
+		if (clip != null)
+		{
+			if (m_ClickSFX.isPlaying)
+			{
+				m_ClickSFX.Stop();
+			}
+			m_ClickSFX.Play();
+		}
 	}
 
 	public void ResetAnimator()
 	{
+		if (m_Animator != null)
+		{
+			m_Animator.Rebind();
+		}
 	}
 }

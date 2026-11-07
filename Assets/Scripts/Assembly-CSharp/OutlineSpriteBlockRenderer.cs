@@ -1,6 +1,6 @@
 using LSTools;
 using UnityEngine;
-
+using System;
 public class OutlineSpriteBlockRenderer : ASpriteBlockRenderer
 {
 	[SerializeField]
@@ -61,16 +61,19 @@ public class OutlineSpriteBlockRenderer : ASpriteBlockRenderer
 	[ContextMenu("Verify Neighbor Blend")]
 	private void VerifyNeighborBlend()
 	{
+		bool flag = CheckBlend(m_OutlineBlendDirection);
 	}
 
 	[ContextMenu("Verify Pillar Blend")]
 	private void VerifyPillarBlend()
 	{
+		bool flag = CheckBlend(m_PillarBlendDirection);
 	}
 
 	[ContextMenu("Verify Black Pillar Blend")]
 	private void VerifyBlackPillarBlend()
 	{
+		CheckBlackPillar();
 	}
 
 	private void SetOutlineBlend(bool set)

@@ -1,7 +1,7 @@
 using LSTools;
 using TMPro;
 using UnityEngine;
-
+using System;using System.Collections.Generic;
 public class UILevelCompletionCounter : AUIBehaviour
 {
 	[SerializeField]
@@ -19,6 +19,8 @@ public class UILevelCompletionCounter : AUIBehaviour
 
 	public override void Initialize()
 	{
+		base.Initialize();
+		UpdateLevelCompletionCounter();
 	}
 
 	private void UpdateLevelCompletionCounter()

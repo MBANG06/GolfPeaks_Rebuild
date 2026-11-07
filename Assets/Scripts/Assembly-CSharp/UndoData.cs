@@ -1,4 +1,4 @@
-public struct UndoData
+using System;public struct UndoData
 {
 	public ABlock PrevPosition;
 
@@ -6,8 +6,8 @@ public struct UndoData
 
 	public UndoData(ABlock block, Card card)
 	{
-		PrevPosition = null;
-		Card = null;
+		PrevPosition = block;
+		Card = card;
 	}
 
 	public override string ToString()

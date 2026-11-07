@@ -1,6 +1,6 @@
 using LSTools;
 using Rewired;
-
+using System;using UnityEngine;
 public class MenuOptionsState : AGameState
 {
 	public readonly AEvent OnLevelSelectRequested;
@@ -26,14 +26,29 @@ public class MenuOptionsState : AGameState
 
 	protected override void HandleUpdate()
 	{
+		base.HandleUpdate();
+		UpdateInput();
 	}
 
 	protected override void HandleLeave(AState nextState)
 	{
+		if (~(m_ShouldHidePanel ? 1u : 0u) == 0 && m_Panel != null)
+		{
+			m_Panel.Hide();
+		}
+		m_ShouldHidePanel = true;
+		m_Binder.Unbind();
 	}
 
 	private void UpdateInput()
 	{
+		ControllerType lastActiveControllerType = InputManager.GetLastActiveControllerType();
+		if (lastActiveControllerType != ControllerType.Custom)
+		{
+			Player rewiredPlayer = InputManager.GetRewiredPlayer();
+			UpdateLevelSelectInput(rewiredPlayer);
+		}
+		UpdateScroll();
 	}
 
 	private void UpdateScroll()
@@ -50,10 +65,13 @@ public class MenuOptionsState : AGameState
 
 	private void HandleLevelSelectInputRequested()
 	{
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
+		OnLevelSelectRequested.Invoke();
 	}
 
 	public void SetShouldHidePanel(bool set)
 	{
+		m_ShouldHidePanel = set;
 	}
 
 	protected void HandleClearSavePopupRequested()
@@ -66,5 +84,7 @@ public class MenuOptionsState : AGameState
 
 	protected void HandleClearSaveNoRequested()
 	{
+		FSM.Reset();
+		m_Panel.ResetSelectionToClearSave();
 	}
 }

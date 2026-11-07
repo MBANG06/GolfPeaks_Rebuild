@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-
+using System;using UnityEngine;
 namespace LSTools
 {
 	public abstract class AGameManager : ASISingleton<AGameManager>
@@ -8,7 +8,12 @@ namespace LSTools
 
 		protected readonly AEventBinder m_Binder;
 
-		protected virtual bool m_InitializeOnAwake => false;
+		protected virtual bool m_InitializeOnAwake 		{
+			get
+			{
+				return true;
+			}
+		}
 
 		protected override void Awake()
 		{
@@ -28,6 +33,14 @@ namespace LSTools
 
 		private void RemoveModule(AModule module, bool isClearing = false)
 		{
+			if (module != null)
+			{
+				module.Uninitialize();
+				if (!isClearing)
+				{
+					bool flag = ((List<object>)(object)m_InitializedModules).Remove((object)module);
+				}
+			}
 		}
 
 		private void ClearModules()

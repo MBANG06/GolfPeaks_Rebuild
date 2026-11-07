@@ -1,6 +1,6 @@
 using LSTools;
 using Rewired;
-
+using System;using System.Collections.Generic;using UnityEngine;
 public class PlaySelectState : AGameState
 {
 	public readonly AEvent<Card, EDirection> OnFinished;
@@ -30,14 +30,29 @@ public class PlaySelectState : AGameState
 
 	protected override void HandleUpdate()
 	{
+		base.HandleUpdate();
+		UpdateInput();
 	}
 
 	protected override void HandleLeave(AState nextState)
 	{
+		//IL_0016: Expected I4, but got I8
+		m_CurrentCard = null;
+		m_CurrentDirection = EDirection.None;
+		m_Binder.Unbind();
 	}
 
 	private void UpdateInput()
 	{
+		ControllerType lastActiveControllerType = InputManager.GetLastActiveControllerType();
+		if (lastActiveControllerType != ControllerType.Custom)
+		{
+			Player rewiredPlayer = InputManager.GetRewiredPlayer();
+			UpdateDirectionInput(rewiredPlayer, lastActiveControllerType);
+			UpdateCardInput(rewiredPlayer);
+			UpdateUndoInput(rewiredPlayer);
+			UpdateExecuteInput(rewiredPlayer);
+		}
 	}
 
 	private void UpdateDirectionInput(Player player, ControllerType type)
@@ -75,10 +90,22 @@ public class PlaySelectState : AGameState
 
 	private void HandleCardClicked(Card card)
 	{
+		HandleCardClicked(card, skipSFX: false);
 	}
 
 	public void HandleCardClicked(Card card, bool skipSFX)
 	{
+		if (card != m_CurrentCard)
+		{
+			m_CurrentCard = card;
+			m_HandPanel.SelectCard(card, skipSFX);
+		}
+		if (m_TouchPanel != null)
+		{
+			bool flag = m_CurrentCard == null;
+			bool markerValid = !flag;
+			m_TouchPanel.SetMarkerValid(markerValid);
+		}
 	}
 
 	private void HandleDirectionSelected(EDirection dir, bool canLaunch = true)
@@ -87,6 +114,7 @@ public class PlaySelectState : AGameState
 
 	private void HandleUndoClicked()
 	{
+		OnUndoRequested.Invoke();
 	}
 
 	private void HandleAimStarted()

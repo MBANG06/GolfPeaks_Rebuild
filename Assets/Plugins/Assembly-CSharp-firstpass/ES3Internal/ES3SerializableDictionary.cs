@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-
+using System.Runtime.CompilerServices;
 namespace ES3Internal
 {
 	[Serializable]
@@ -16,8 +16,7 @@ namespace ES3Internal
 
 			private KeyValuePair<TKey, TVal> _Current;
 
-			public KeyValuePair<TKey, TVal> Current => default;
-
+			public KeyValuePair<TKey, TVal> Current 			=> default;
 			object IEnumerator.Current => null;
 
 			public Enumerator(ES3SerializableDictionary<TKey, TVal> dictionary)
@@ -47,12 +46,21 @@ namespace ES3Internal
 		[SerializeField]
 		private List<TVal> _Values;
 
-		public List<TKey> Keys => null;
+		public List<TKey> Keys 		{
+			get
+			{
+				return _Keys;
+			}
+		}
 
-		public List<TVal> Values => null;
+		public List<TVal> Values 		{
+			get
+			{
+				return _Values;
+			}
+		}
 
-		public int Count => 0;
-
+		public int Count 		=> 0;
 		public TVal this[TKey key]
 		{
 			get

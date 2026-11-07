@@ -18,13 +18,33 @@ public class GameManager : ASceneManager
 	[SerializeField]
 	private AudioManager m_Audio;
 
-	public LevelManager LevelMgr => null;
+	public LevelManager LevelMgr 	{
+		get
+		{
+			return m_LevelMgr;
+		}
+	}
 
-	public GameFlow Flow => null;
+	public GameFlow Flow 	{
+		get
+		{
+			return m_Flow;
+		}
+	}
 
-	public CameraController Camera => null;
+	public CameraController Camera 	{
+		get
+		{
+			return m_Camera;
+		}
+	}
 
-	public GameUIManager UI => null;
+	public GameUIManager UI 	{
+		get
+		{
+			return m_UI;
+		}
+	}
 
 	private void Awake()
 	{
@@ -32,6 +52,7 @@ public class GameManager : ASceneManager
 
 	private void OnDestroy()
 	{
+		Uninitialize();
 	}
 
 	protected override void HandleInitialization()

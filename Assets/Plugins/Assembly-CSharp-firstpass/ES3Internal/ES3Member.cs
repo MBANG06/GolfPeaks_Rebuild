@@ -1,5 +1,5 @@
 using System;
-
+using ES3Types;
 namespace ES3Internal
 {
 	public class ES3Member
@@ -16,6 +16,9 @@ namespace ES3Internal
 
 		public ES3Member(string name, Type type, bool isProperty)
 		{
+			this.name = name;
+			this.type = type;
+			this.isProperty = isProperty;
 		}
 
 		public ES3Member(ES3Reflection.ES3ReflectedMember reflectedMember)

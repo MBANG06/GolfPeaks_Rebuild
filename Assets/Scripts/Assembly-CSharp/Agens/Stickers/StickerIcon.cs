@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System;
 namespace Agens.Stickers
 {
 	public class StickerIcon

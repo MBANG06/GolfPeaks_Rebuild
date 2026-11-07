@@ -1,4 +1,4 @@
-public class HoleResetMoveAction : AResetMoveAction
+using System;using UnityEngine;public class HoleResetMoveAction : AResetMoveAction
 {
 	private HoleBlock m_HoleBlock;
 
@@ -9,9 +9,13 @@ public class HoleResetMoveAction : AResetMoveAction
 
 	public override void HandleStart()
 	{
+		base.HandleStart();
+		m_HoleBlock.PlayHoleParticles();
+		GolfManager.PlaySFX(ESFXType.BallFallAbyss);
 	}
 
 	public override void HandleFinished()
 	{
+		m_Ball.SetOutOfBounds(set: true);
 	}
 }

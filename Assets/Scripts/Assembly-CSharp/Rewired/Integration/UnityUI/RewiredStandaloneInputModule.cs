@@ -4,7 +4,7 @@ using Rewired.Components;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
-
+using System.Runtime.CompilerServices;using Rewired.UI;using Rewired.Utils;
 namespace Rewired.Integration.UnityUI
 {
 	[AddComponentMenu("Rewired/Rewired Standalone Input Module")]
@@ -157,38 +157,43 @@ namespace Rewired.Integration.UnityUI
 		private bool m_HasFocus;
 
 		public InputManager_Base RewiredInputManager
-		{
-			get
+{			get
 			{
-				return null;
+				return rewiredInputManager;
 			}
 			set
 			{
+				rewiredInputManager = value;
 			}
-		}
-
+}
 		public bool UseAllRewiredGamePlayers
-		{
-			get
+{			get
 			{
-				return false;
+				return useAllRewiredGamePlayers;
 			}
 			set
 			{
+				useAllRewiredGamePlayers = value;
+				if (useAllRewiredGamePlayers != value)
+				{
+					SetupRewiredVars();
+				}
 			}
-		}
-
+}
 		public bool UseRewiredSystemPlayer
-		{
-			get
+{			get
 			{
-				return false;
+				return useRewiredSystemPlayer;
 			}
 			set
 			{
+				useRewiredSystemPlayer = value;
+				if (useRewiredSystemPlayer != value)
+				{
+					SetupRewiredVars();
+				}
 			}
-		}
-
+}
 		public int[] RewiredPlayerIds
 		{
 			get
@@ -201,16 +206,15 @@ namespace Rewired.Integration.UnityUI
 		}
 
 		public bool UsePlayingPlayersOnly
-		{
-			get
+{			get
 			{
-				return false;
+				return usePlayingPlayersOnly;
 			}
 			set
 			{
+				usePlayingPlayersOnly = value;
 			}
-		}
-
+}
 		public List<Rewired.Components.PlayerMouse> PlayerMice
 		{
 			get
@@ -223,219 +227,215 @@ namespace Rewired.Integration.UnityUI
 		}
 
 		public bool MoveOneElementPerAxisPress
-		{
-			get
+{			get
 			{
-				return false;
+				return moveOneElementPerAxisPress;
 			}
 			set
 			{
+				moveOneElementPerAxisPress = value;
 			}
-		}
-
+}
 		public bool allowMouseInput
-		{
-			get
+{			get
 			{
-				return false;
+				return m_allowMouseInput;
 			}
 			set
 			{
+				m_allowMouseInput = value;
 			}
-		}
-
+}
 		public bool allowMouseInputIfTouchSupported
-		{
-			get
+{			get
 			{
-				return false;
+				return m_allowMouseInputIfTouchSupported;
 			}
 			set
 			{
+				m_allowMouseInputIfTouchSupported = value;
 			}
-		}
-
+}
 		public bool allowTouchInput
-		{
-			get
+{			get
 			{
-				return false;
+				return m_allowTouchInput;
 			}
 			set
 			{
+				m_allowTouchInput = value;
 			}
-		}
-
+}
 		public bool deselectIfBackgroundClicked
-		{
-			get
+{			get
 			{
-				return false;
+				return m_deselectIfBackgroundClicked;
 			}
 			set
 			{
+				m_deselectIfBackgroundClicked = value;
 			}
-		}
-
+}
 		private bool deselectBeforeSelecting
-		{
-			get
+{			get
 			{
-				return false;
+				return m_deselectBeforeSelecting;
 			}
 			set
 			{
+				m_deselectBeforeSelecting = value;
 			}
-		}
-
+}
 		public bool SetActionsById
-		{
+{			get
+			{
+				return setActionsById;
+			}
+			set
+			{
+				if (setActionsById != value)
+				{
+					setActionsById = value;
+					SetupRewiredVars();
+				}
+			}
+}
+		public int HorizontalActionId
+{			get
+			{
+				return horizontalActionId;
+			}
+			set
+			{
+			}
+}
+		public int VerticalActionId
+{			get
+			{
+				return verticalActionId;
+			}
+			set
+			{
+			}
+}
+		public int SubmitActionId
+{			get
+			{
+				return submitActionId;
+			}
+			set
+			{
+			}
+}
+		public int CancelActionId
+{			get
+			{
+				return cancelActionId;
+			}
+			set
+			{
+			}
+}
+		protected override bool isMouseSupported 		{
 			get
 			{
+				if (base.isMouseSupported && ~(m_allowMouseInput ? 1u : 0u) == 0)
+				{
+					if (~(isTouchSupported ? 1u : 0u) == 0)
+					{
+						bool flag = !m_allowMouseInputIfTouchSupported;
+						return !flag;
+					}
+					return true;
+				}
 				return false;
 			}
-			set
-			{
-			}
 		}
 
-		public int HorizontalActionId
-		{
+		private bool isTouchAllowed 		{
 			get
 			{
-				return 0;
-			}
-			set
-			{
+				return m_allowTouchInput;
 			}
 		}
-
-		public int VerticalActionId
-		{
-			get
-			{
-				return 0;
-			}
-			set
-			{
-			}
-		}
-
-		public int SubmitActionId
-		{
-			get
-			{
-				return 0;
-			}
-			set
-			{
-			}
-		}
-
-		public int CancelActionId
-		{
-			get
-			{
-				return 0;
-			}
-			set
-			{
-			}
-		}
-
-		protected override bool isMouseSupported => false;
-
-		private bool isTouchAllowed => false;
 
 		[Obsolete("allowActivationOnMobileDevice has been deprecated. Use forceModuleActive instead")]
 		public bool allowActivationOnMobileDevice
-		{
-			get
+{			get
 			{
-				return false;
+				return m_ForceModuleActive;
 			}
 			set
 			{
+				m_ForceModuleActive = value;
 			}
-		}
-
+}
 		public bool forceModuleActive
-		{
-			get
+{			get
 			{
-				return false;
+				return m_ForceModuleActive;
 			}
 			set
 			{
+				m_ForceModuleActive = value;
 			}
-		}
-
+}
 		public float inputActionsPerSecond
-		{
-			get
+{			get
 			{
-				return 0f;
+				return m_InputActionsPerSecond;
 			}
 			set
 			{
+				m_InputActionsPerSecond = value;
 			}
-		}
-
+}
 		public float repeatDelay
-		{
-			get
+{			get
 			{
-				return 0f;
+				return m_RepeatDelay;
 			}
 			set
 			{
+				m_RepeatDelay = value;
 			}
-		}
-
+}
 		public string horizontalAxis
-		{
-			get
+{			get
 			{
-				return null;
+				return m_HorizontalAxis;
 			}
 			set
 			{
 			}
-		}
-
+}
 		public string verticalAxis
-		{
-			get
+{			get
 			{
-				return null;
+				return m_VerticalAxis;
 			}
 			set
 			{
 			}
-		}
-
+}
 		public string submitButton
-		{
-			get
+{			get
 			{
-				return null;
+				return m_SubmitButton;
 			}
 			set
 			{
 			}
-		}
-
+}
 		public string cancelButton
-		{
-			get
+{			get
 			{
-				return null;
+				return m_CancelButton;
 			}
 			set
 			{
 			}
-		}
-
+}
 		private RewiredStandaloneInputModule()
 		{
 		}
@@ -450,7 +450,7 @@ namespace Rewired.Integration.UnityUI
 
 		public override bool IsModuleSupported()
 		{
-			return false;
+			return true;
 		}
 
 		public override bool ShouldActivateModule()
@@ -464,6 +464,8 @@ namespace Rewired.Integration.UnityUI
 
 		public override void DeactivateModule()
 		{
+			base.DeactivateModule();
+			ClearSelection();
 		}
 
 		public override void Process()
@@ -523,6 +525,7 @@ namespace Rewired.Integration.UnityUI
 
 		private void OnApplicationFocus(bool hasFocus)
 		{
+			m_HasFocus = hasFocus;
 		}
 
 		private bool ShouldIgnoreEventsOnNoFocus()
@@ -577,6 +580,16 @@ namespace Rewired.Integration.UnityUI
 
 		private float GetAxis(Player player, int actionId)
 		{
+			//IL_0012: Expected I4, but got I8
+			//IL_002c: Expected Obj, but got I4
+			//IL_0056: Expected F4, but got I4
+			int num = (int)(actionId & 0x80000000L);
+			bool flag = num == 0;
+			object obj = !flag;
+			if (obj == null)
+			{
+				return player.GetAxis(actionId);
+			}
 			return 0f;
 		}
 
@@ -586,6 +599,8 @@ namespace Rewired.Integration.UnityUI
 
 		private void OnEditorRecompile()
 		{
+			recompiling = true;
+			ClearRewiredVars();
 		}
 
 		private void ClearRewiredVars()
@@ -604,10 +619,12 @@ namespace Rewired.Integration.UnityUI
 
 		private void OnRewiredInitialized()
 		{
+			InitializeRewired();
 		}
 
 		private void OnRewiredShutDown()
 		{
+			ClearRewiredVars();
 		}
 	}
 }

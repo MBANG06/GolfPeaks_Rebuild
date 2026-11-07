@@ -1,6 +1,6 @@
 using LSTools;
 using Rewired;
-
+using System;using UnityEngine;
 public class PlayExecuteState : AGameState
 {
 	public readonly AEvent OnFinished;
@@ -28,6 +28,8 @@ public class PlayExecuteState : AGameState
 
 	protected override void HandleUpdate()
 	{
+		base.HandleUpdate();
+		UpdateInput();
 	}
 
 	protected override void HandleLeave(AState nextState)
@@ -36,6 +38,12 @@ public class PlayExecuteState : AGameState
 
 	private void UpdateInput()
 	{
+		ControllerType lastActiveControllerType = InputManager.GetLastActiveControllerType();
+		if (lastActiveControllerType != ControllerType.Custom)
+		{
+			Player rewiredPlayer = InputManager.GetRewiredPlayer();
+			UpdateUndoInput(rewiredPlayer);
+		}
 	}
 
 	private void UpdateUndoInput(Player player)
@@ -44,6 +52,8 @@ public class PlayExecuteState : AGameState
 
 	public void SetAction(Card card, EDirection dir)
 	{
+		m_Card = card;
+		m_Direction = dir;
 	}
 
 	private void Execute()
@@ -56,5 +66,10 @@ public class PlayExecuteState : AGameState
 
 	private void HandleUndoClicked()
 	{
+		if (m_Ball.CancelExecution())
+		{
+			m_LevelMgr.RemoveCard(m_Card, force: true);
+			OnUndoRequested.Invoke();
+		}
 	}
 }

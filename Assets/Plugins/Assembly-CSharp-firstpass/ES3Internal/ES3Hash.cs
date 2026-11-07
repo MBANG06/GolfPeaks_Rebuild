@@ -1,4 +1,4 @@
-namespace ES3Internal
+using System;using System.Security.Cryptography;using System.Text;namespace ES3Internal
 {
 	public static class ES3Hash
 	{

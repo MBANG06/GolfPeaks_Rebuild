@@ -1,5 +1,5 @@
 using System.ComponentModel;
-
+using System;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed class ES2_Color : ES2Type
 {

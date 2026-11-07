@@ -1,4 +1,4 @@
-public class PortalExitMoveAction : ExitMoveAction
+using System;using UnityEngine;public class PortalExitMoveAction : ExitMoveAction
 {
 	private const float RATIO_MOD = 1.2f;
 

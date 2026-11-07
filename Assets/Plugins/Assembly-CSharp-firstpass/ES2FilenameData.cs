@@ -1,5 +1,5 @@
 using System.ComponentModel;
-
+using System;using System.IO;using System.Runtime.CompilerServices;using UnityEngine;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public struct ES2FilenameData
 {
@@ -74,7 +74,11 @@ public struct ES2FilenameData
 
 	private static PathType GetPathType(string path)
 	{
-		return PathType.File;
+		if (PathIsURL(path))
+		{
+			return PathType.URL;
+		}
+		return PathIsFolder(path) ? PathType.Folder : PathType.File;
 	}
 
 	private static bool PathIsURL(string path)
@@ -104,22 +108,26 @@ public struct ES2FilenameData
 
 	public bool IsURL()
 	{
-		return false;
+		//IL_0010: Expected Obj, but got I4
+		object obj = pathType - 2;
+		return obj == null;
 	}
 
 	public bool IsFolder()
 	{
-		return false;
+		//IL_0010: Expected Obj, but got I4
+		object obj = pathType - 1;
+		return obj == null;
 	}
 
 	public bool IsFile()
 	{
-		return false;
+		return pathType == PathType.File;
 	}
 
 	public bool IsAbsolute()
 	{
-		return false;
+		return isAbsolute;
 	}
 
 	public string GetSavePath(ES2Settings.SaveLocation saveLocation)

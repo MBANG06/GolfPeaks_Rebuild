@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;namespace ES3Types
 {
 	public class ES3Type_double : ES3Type
 	{

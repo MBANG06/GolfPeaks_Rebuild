@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-
+using System;
 public static class LocalizationCodes
 {
 	public const string ENGLISH = "en-US";

@@ -1,4 +1,4 @@
-namespace LSTools
+using UnityEngine;namespace LSTools
 {
 	public abstract class APoolable : CachedMonoBehaviour
 	{
@@ -16,6 +16,8 @@ namespace LSTools
 
 		public void Spawn()
 		{
+			HandleSpawn();
+			IsSpawned = true;
 		}
 
 		protected virtual void HandleSpawn()
@@ -24,10 +26,13 @@ namespace LSTools
 
 		public void PoolDespawn()
 		{
+			HandleDespawn();
+			IsSpawned = false;
 		}
 
 		public void Despawn()
 		{
+			m_ParentPool.Despawn(this);
 		}
 
 		protected virtual void HandleDespawn()

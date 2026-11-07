@@ -1,4 +1,4 @@
-public sealed class ES2_RawTexture2D : ES2Type
+using System;using System.IO;using UnityEngine;public sealed class ES2_RawTexture2D : ES2Type
 {
 	public ES2_RawTexture2D()
 		: base(null)

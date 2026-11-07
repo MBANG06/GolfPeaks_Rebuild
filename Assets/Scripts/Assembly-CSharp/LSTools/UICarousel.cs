@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
-
+using System.Runtime.CompilerServices;
 namespace LSTools
 {
 	public class UICarousel : AUIBehaviour, IBeginDragHandler, IEventSystemHandler, IDragHandler, IEndDragHandler
@@ -45,6 +45,8 @@ namespace LSTools
 
 		public override void Initialize()
 		{
+			base.Initialize();
+			ForcePosition(0f);
 		}
 
 		protected void LateUpdate()
@@ -53,6 +55,9 @@ namespace LSTools
 
 		public void OnBeginDrag(PointerEventData data)
 		{
+			IsDragging = true;
+			m_DragBuffer = 0f;
+			m_DragStartPosition = Position;
 		}
 
 		public void OnDrag(PointerEventData data)
@@ -69,6 +74,13 @@ namespace LSTools
 
 		public void RemoveElement(AUICarouselElement element)
 		{
+			if (((List<object>)(object)m_Elements).Contains((object)element))
+			{
+				bool flag = ((List<object>)(object)m_Elements).Remove((object)element);
+				Transform transform = element.Transform;
+				transform.SetParent(null);
+				IsDirty = true;
+			}
 		}
 
 		public void SetPosition(float pos)
@@ -77,6 +89,12 @@ namespace LSTools
 
 		public void ForcePosition(float pos)
 		{
+			if (~(IsDirty ? 1u : 0u) == 0)
+			{
+				RepositionElements();
+			}
+			SetTargetPosition(pos);
+			SetPosition(pos);
 		}
 
 		public void SetTargetPosition(float target)

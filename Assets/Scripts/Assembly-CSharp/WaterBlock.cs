@@ -8,12 +8,23 @@ public class WaterBlock : ABlock
 	[SerializeField]
 	private ParticleSystem m_RippleParticles;
 
-	public override bool CanBeSafe => false;
+	public override bool CanBeSafe 	{
+		get
+		{
+			return false;
+		}
+	}
 
-	public override bool AvoidBounceWhenLanding => false;
+	public override bool AvoidBounceWhenLanding 	{
+		get
+		{
+			return true;
+		}
+	}
 
 	protected override void HandleInitialization()
 	{
+		m_WaterSpriteScroller.Initialize(this);
 	}
 
 	protected override void HandleEnter(Ball ball)
@@ -22,9 +33,20 @@ public class WaterBlock : ABlock
 
 	protected override void HandleReset()
 	{
+		base.HandleReset();
+		if (m_RippleParticles != null && m_RippleParticles.isPlaying)
+		{
+			m_RippleParticles.Stop();
+			m_RippleParticles.Clear();
+		}
+		GolfManager.StopSFX(ESFXType.WaterSplash);
 	}
 
 	public void PlayRippleParticles()
 	{
+		if (m_RippleParticles != null)
+		{
+			m_RippleParticles.Play();
+		}
 	}
 }

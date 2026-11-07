@@ -1,24 +1,24 @@
 using System.Collections.Generic;
-
+using System;using System.Text;
 public class ES2SpreadsheetRow
 {
 	private List<string> cells;
 
-	public int cellCount => 0;
-
+	public int cellCount 	=> 0;
 	public string this[int col]
-	{
-		get
+{		get
 		{
-			return null;
+			return GetCell(col);
 		}
 		set
 		{
+			SetCell(col, value);
 		}
-	}
-
+}
 	public void SetCell(int col, string value)
 	{
+		SizeRowToFitColumn(col);
+		((List<object>)(object)cells)[col] = value;
 	}
 
 	public string GetCell(int col)
@@ -28,7 +28,8 @@ public class ES2SpreadsheetRow
 
 	public byte[] GetCellBytes(int col)
 	{
-		return null;
+		string cell = GetCell(col);
+		return ((ES2SpreadsheetRow)(object)cell).GetBytes(cell);
 	}
 
 	private void SizeRowToFitColumn(int col)

@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;using UnityEngine;namespace ES3Types
 {
 	[ES3Properties(new string[] { "colorKeys", "alphaKeys", "mode" })]
 	public class ES3Type_LayerMask : ES3Type

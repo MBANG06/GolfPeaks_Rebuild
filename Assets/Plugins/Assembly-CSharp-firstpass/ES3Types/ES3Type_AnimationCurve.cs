@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;using UnityEngine;namespace ES3Types
 {
 	[ES3Properties(new string[] { "keys", "preWrapMode", "postWrapMode" })]
 	public class ES3Type_AnimationCurve : ES3Type

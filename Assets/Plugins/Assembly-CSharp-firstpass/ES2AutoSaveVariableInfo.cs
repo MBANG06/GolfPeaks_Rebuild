@@ -35,56 +35,62 @@ public class ES2AutoSaveVariableInfo : IES2Selectable
 	public ES2AutoSave _autoSave;
 
 	public bool selected
-	{
-		get
+{		get
 		{
-			return false;
+			return _selected;
 		}
 		set
 		{
+			_selected = value;
+			selectionChanged = true;
 		}
-	}
-
+}
 	[SerializeField]
 	public bool selectionChanged { get; set; }
 
 	public bool buttonSelected
-	{
-		get
+{		get
 		{
-			return false;
+			return saveButtonSelected;
 		}
 		set
 		{
+			saveButtonSelected = value;
+			buttonSelectionChanged = true;
 		}
-	}
-
+}
 	public bool buttonSelectionChanged { get; set; }
 
 	public ES2AutoSave autoSave
-	{
-		get
+{		get
 		{
 			return null;
 		}
 		set
 		{
+			_autoSave = value;
+			GameObject gameObject = value.gameObject;
+			this.gameObject = gameObject;
+		}
+}
+	public UnityEngine.Object undoRecordObject 	{
+		get
+		{
+			return autoSave;
 		}
 	}
-
-	public UnityEngine.Object undoRecordObject => null;
 
 	public Type type
-	{
-		get
+{		get
 		{
 			return null;
 		}
 		set
 		{
+			string assemblyQualifiedName = value.AssemblyQualifiedName;
+			assemblyQualifiedTypeName = assemblyQualifiedName;
 		}
-	}
-
+}
 	public bool HasButtonSelectedVariables => false;
 
 	public ES2AutoSaveVariableInfo()
@@ -107,5 +113,8 @@ public class ES2AutoSaveVariableInfo : IES2Selectable
 
 	public void DeleteVariableInfo(string id)
 	{
+		bool flag = ((List<object>)(object)variableIDs).Remove((object)id);
+		ES2AutoSave eS2AutoSave = autoSave;
+		eS2AutoSave.RemoveCachedVariableInfo(id);
 	}
 }

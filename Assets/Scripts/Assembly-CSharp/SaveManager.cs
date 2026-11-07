@@ -1,5 +1,5 @@
 using LSTools;
-
+using System;using UnityEngine;
 public class SaveManager
 {
 	public readonly AEvent OnSaveLoaded;
@@ -111,6 +111,7 @@ public class SaveManager
 
 	private void RequestWriteCloudSave()
 	{
+		WriteCloudSave();
 	}
 
 	private void WriteCloudSave()

@@ -1,5 +1,5 @@
 using LSTools;
-
+using UnityEngine;
 public class UnloadState : AGameState
 {
 	public readonly AEvent OnUnloadFinished;
@@ -21,5 +21,6 @@ public class UnloadState : AGameState
 
 	public void SetReloading(bool isReloading)
 	{
+		m_IsReloading = isReloading;
 	}
 }

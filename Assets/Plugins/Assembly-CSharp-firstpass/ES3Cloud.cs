@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using ES3Internal;
 using UnityEngine.Networking;
-
+using UnityEngine;
 public class ES3Cloud : ES3WebClass
 {
 	[CompilerGenerated]
@@ -27,31 +27,41 @@ public class ES3Cloud : ES3WebClass
 		private UnityWebRequest _003CwebRequest_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CDeleteFile_003Ed__50(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
 		void IDisposable.Dispose()
 		{
+			//IL_002f: Expected Obj, but got I4
+			//IL_0049: Expected Obj, but got I4
+			if (_003C_003E1__state != 1)
+			{
+				object obj = _003C_003E1__state + 3;
+				bool flag = obj == null;
+				object obj2 = !flag;
+				if (obj2 != null)
+				{
+					return;
+				}
+			}
+			_003C_003Em__Finally1();
 		}
 
 		private bool MoveNext()
@@ -95,31 +105,41 @@ public class ES3Cloud : ES3WebClass
 		private UnityWebRequest _003CwebRequest_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CDownloadFile_003Ed__41(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
 		void IDisposable.Dispose()
 		{
+			//IL_002f: Expected Obj, but got I4
+			//IL_0049: Expected Obj, but got I4
+			if (_003C_003E1__state != 1)
+			{
+				object obj = _003C_003E1__state + 3;
+				bool flag = obj == null;
+				object obj2 = !flag;
+				if (obj2 != null)
+				{
+					return;
+				}
+			}
+			_003C_003Em__Finally1();
 		}
 
 		private bool MoveNext()
@@ -163,31 +183,41 @@ public class ES3Cloud : ES3WebClass
 		private UnityWebRequest _003CwebRequest_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CDownloadFile_003Ed__42(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
 		void IDisposable.Dispose()
 		{
+			//IL_002f: Expected Obj, but got I4
+			//IL_0049: Expected Obj, but got I4
+			if (_003C_003E1__state != 1)
+			{
+				object obj = _003C_003E1__state + 3;
+				bool flag = obj == null;
+				object obj2 = !flag;
+				if (obj2 != null)
+				{
+					return;
+				}
+			}
+			_003C_003Em__Finally1();
 		}
 
 		private bool MoveNext()
@@ -227,31 +257,41 @@ public class ES3Cloud : ES3WebClass
 		private UnityWebRequest _003CwebRequest_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CDownloadFilenames_003Ed__60(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
 		void IDisposable.Dispose()
 		{
+			//IL_002f: Expected Obj, but got I4
+			//IL_0049: Expected Obj, but got I4
+			if (_003C_003E1__state != 1)
+			{
+				object obj = _003C_003E1__state + 3;
+				bool flag = obj == null;
+				object obj2 = !flag;
+				if (obj2 != null)
+				{
+					return;
+				}
+			}
+			_003C_003Em__Finally1();
 		}
 
 		private bool MoveNext()
@@ -293,31 +333,41 @@ public class ES3Cloud : ES3WebClass
 		private UnityWebRequest _003CwebRequest_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CDownloadTimestamp_003Ed__68(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
 		void IDisposable.Dispose()
 		{
+			//IL_002f: Expected Obj, but got I4
+			//IL_0049: Expected Obj, but got I4
+			if (_003C_003E1__state != 1)
+			{
+				object obj = _003C_003E1__state + 3;
+				bool flag = obj == null;
+				object obj2 = !flag;
+				if (obj2 != null)
+				{
+					return;
+				}
+			}
+			_003C_003Em__Finally1();
 		}
 
 		private bool MoveNext()
@@ -361,31 +411,41 @@ public class ES3Cloud : ES3WebClass
 		private UnityWebRequest _003CwebRequest_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CRenameFile_003Ed__57(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
 		void IDisposable.Dispose()
 		{
+			//IL_002f: Expected Obj, but got I4
+			//IL_0049: Expected Obj, but got I4
+			if (_003C_003E1__state != 1)
+			{
+				object obj = _003C_003E1__state + 3;
+				bool flag = obj == null;
+				object obj2 = !flag;
+				if (obj2 != null)
+				{
+					return;
+				}
+			}
+			_003C_003Em__Finally1();
 		}
 
 		private bool MoveNext()
@@ -425,26 +485,23 @@ public class ES3Cloud : ES3WebClass
 		public string password;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CSync_003Ed__18(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -489,31 +546,41 @@ public class ES3Cloud : ES3WebClass
 		private UnityWebRequest _003CwebRequest_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CUploadFile_003Ed__30(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
 		void IDisposable.Dispose()
 		{
+			//IL_002f: Expected Obj, but got I4
+			//IL_0049: Expected Obj, but got I4
+			if (_003C_003E1__state != 1)
+			{
+				object obj = _003C_003E1__state + 3;
+				bool flag = obj == null;
+				object obj2 = !flag;
+				if (obj2 != null)
+				{
+					return;
+				}
+			}
+			_003C_003Em__Finally1();
 		}
 
 		private bool MoveNext()
@@ -537,11 +604,16 @@ public class ES3Cloud : ES3WebClass
 		}
 	}
 
-	public Encoding encoding;
+	public Encoding encoding= Encoding.UTF8;
 
 	private byte[] _data;
 
-	public byte[] data => null;
+	public byte[] data 	{
+		get
+		{
+			return _data;
+		}
+	}
 
 	public string text => null;
 
@@ -550,7 +622,7 @@ public class ES3Cloud : ES3WebClass
 	public DateTime timestamp => default;
 
 	public ES3Cloud(string url, string apiKey)
-		: base(null, null)
+		: base(url, apiKey)
 	{
 	}
 
@@ -642,12 +714,18 @@ public class ES3Cloud : ES3WebClass
 
 	public IEnumerator UploadFile(ES3File es3File, string user, string password)
 	{
-		return null;
+		if (es3File != null)
+		{
+			byte[] bytes = es3File.LoadRawBytes();
+			return UploadFile(bytes, es3File.settings, user, password);
+		}
+		return (IEnumerator)new NullReferenceException();
 	}
 
 	public IEnumerator UploadFile(ES3Settings settings, string user, string password)
 	{
-		return null;
+		byte[] bytes = ES3.LoadRawBytes(settings);
+		return UploadFile(bytes, settings, user, password);
 	}
 
 	[IteratorStateMachine(typeof(_003CUploadFile_003Ed__30))]
@@ -703,7 +781,8 @@ public class ES3Cloud : ES3WebClass
 
 	public IEnumerator DownloadFile(ES3File es3File, string user, string password)
 	{
-		return null;
+		//IL_0017: Expected I8, but got I4
+		return DownloadFile(es3File, user, password, 0L);
 	}
 
 	[IteratorStateMachine(typeof(_003CDownloadFile_003Ed__41))]
@@ -864,5 +943,7 @@ public class ES3Cloud : ES3WebClass
 
 	protected override void Reset()
 	{
+		_data = null;
+		base.Reset();
 	}
 }

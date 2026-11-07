@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-
+using System;
 [CreateAssetMenu(fileName = "NewWorldPalette", menuName = "GolfPeaks/New World Palette", order = 4)]
 public class WorldPaletteData : ScriptableObject
 {

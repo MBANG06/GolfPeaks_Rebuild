@@ -1,5 +1,5 @@
 using System.ComponentModel;
-
+using System;using System.IO;using System.Runtime.CompilerServices;using UnityEngine;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class ES2File
 {
@@ -27,6 +27,7 @@ public static class ES2File
 
 	public static void CreateFolder(string identifier)
 	{
+		DirectoryInfo directoryInfo = Directory.CreateDirectory(identifier);
 	}
 
 	public static void Rename(ES2Settings settings, ES2Settings newSettings)

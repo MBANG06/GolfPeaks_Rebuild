@@ -1,17 +1,19 @@
 using System;
-
+using System.Collections.Generic;using ES3Internal;
 namespace ES3Types
 {
 	public class ES3ArrayType : ES3CollectionType
 	{
 		public ES3ArrayType(Type type)
-			: base(null)
+			: base(type)
 		{
 		}
 
 		public ES3ArrayType(Type type, ES3Type elementType)
-			: base(null)
+			: base(type)
 		{
+			base.elementType = elementType;
+			isCollection = true;
 		}
 
 		public override void Write(object obj, ES3Writer writer, ES3.ReferenceMode memberReferenceMode)

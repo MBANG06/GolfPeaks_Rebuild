@@ -16,6 +16,7 @@ public class BillboardDecal : CachedMonoBehaviour
 
 	private void Awake()
 	{
+		FindReferences();
 	}
 
 	public void Initialize(ABlock block)
@@ -24,6 +25,7 @@ public class BillboardDecal : CachedMonoBehaviour
 
 	private void OnValidate()
 	{
+		FindReferences();
 	}
 
 	private void FindReferences()

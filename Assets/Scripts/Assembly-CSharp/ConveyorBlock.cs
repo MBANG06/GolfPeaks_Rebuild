@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using LSTools;
 public class ConveyorBlock : ABlock
 {
 	[SerializeField]

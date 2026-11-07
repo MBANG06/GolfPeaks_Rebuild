@@ -1,5 +1,5 @@
 using LSTools;
-
+using System;using Rewired;using UnityEngine;
 public class MenuQuitConfirmState : AGameState
 {
 	public readonly AEvent OnYesRequested;
@@ -21,10 +21,18 @@ public class MenuQuitConfirmState : AGameState
 
 	protected override void HandleUpdate()
 	{
+		base.HandleUpdate();
+		if (~(m_OneFrameInputWaitFinished ? 1u : 0u) == 0)
+		{
+			UpdateInput();
+		}
+		m_OneFrameInputWaitFinished = true;
 	}
 
 	protected override void HandleLeave(AState nextState)
 	{
+		m_Panel.Hide();
+		m_Binder.Unbind();
 	}
 
 	private void UpdateInput()
@@ -33,9 +41,13 @@ public class MenuQuitConfirmState : AGameState
 
 	private void HandleYesRequested()
 	{
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
+		OnYesRequested.Invoke();
 	}
 
 	private void HandleNoRequested()
 	{
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
+		OnNoRequested.Invoke();
 	}
 }

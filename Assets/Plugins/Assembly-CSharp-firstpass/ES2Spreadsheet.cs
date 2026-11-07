@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-
+using System;using System.Text;
 public class ES2Spreadsheet
 {
 	private List<ES2SpreadsheetRow> sheet;
@@ -11,16 +11,15 @@ public class ES2Spreadsheet
 	private static byte[] newline;
 
 	public string this[int col, int row]
-	{
-		get
+{		get
 		{
-			return null;
+			return GetCell(col, row);
 		}
 		set
 		{
+			SetCell(col, row, value);
 		}
-	}
-
+}
 	public void SetCell(int col, int row, object value)
 	{
 	}

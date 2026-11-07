@@ -1,4 +1,4 @@
-public class SpringAnimateBounceAction : ABlockAction
+using UnityEngine;public class SpringAnimateBounceAction : ABlockAction
 {
 	private bool m_SmallBounce;
 

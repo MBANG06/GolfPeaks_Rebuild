@@ -1,10 +1,11 @@
 using System;
-
+using ES3Internal;
 namespace ES3Types
 {
 	public abstract class ES3ObjectType : ES3Type
 	{
 		public ES3ObjectType(Type type)
+			: base(type)
 		{
 		}
 

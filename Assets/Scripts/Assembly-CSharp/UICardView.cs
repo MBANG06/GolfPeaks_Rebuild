@@ -8,7 +8,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-
+using UnityEngine.Events;
 [RequireComponent(typeof(Button))]
 public class UICardView : AUIBehaviour, IPointerEnterHandler, IEventSystemHandler, ISelectHandler
 {
@@ -24,26 +24,23 @@ public class UICardView : AUIBehaviour, IPointerEnterHandler, IEventSystemHandle
 		public int extraOffset;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CHandleDelayedInitialization_003Ed__49(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -80,26 +77,23 @@ public class UICardView : AUIBehaviour, IPointerEnterHandler, IEventSystemHandle
 		private float _003Ctimer_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CHandleFlashingInvalidColor_003Ed__50(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -212,6 +206,11 @@ public class UICardView : AUIBehaviour, IPointerEnterHandler, IEventSystemHandle
 
 	protected override void Update()
 	{
+		base.Update();
+		if (IsVisible)
+		{
+			UpdatePosition();
+		}
 	}
 
 	public void Setup(Card card, UICardAnchor anchor, int cardsAddedThisFrame = 0)
@@ -228,10 +227,19 @@ public class UICardView : AUIBehaviour, IPointerEnterHandler, IEventSystemHandle
 
 	public void UnparentAnchor()
 	{
+		Transform transform = Anchor.Transform;
+		transform.SetParent(null);
 	}
 
 	public void FlashInvalidColor()
 	{
+		if (m_InvalidColorFlashCoroutine != null)
+		{
+			StopCoroutine(m_InvalidColorFlashCoroutine);
+		}
+		IEnumerator routine = HandleFlashingInvalidColor();
+		Coroutine invalidColorFlashCoroutine = StartCoroutine(routine);
+		m_InvalidColorFlashCoroutine = invalidColorFlashCoroutine;
 	}
 
 	private void ResetPosition(int extraOffset = 0)
@@ -240,6 +248,34 @@ public class UICardView : AUIBehaviour, IPointerEnterHandler, IEventSystemHandle
 
 	private void InitializeCounters()
 	{
+		Card card = m_Card;
+		GameObject gameObject = m_AirDir.gameObject;
+		int num = default;
+		if (card.Air >= 1)
+		{
+			gameObject.SetActive(value: true);
+			Card card2 = m_Card;
+			string text = num.ToString();
+			m_AirCounter.text = text;
+			num = card2.Air;
+		}
+		else
+		{
+			gameObject.SetActive(value: false);
+			num = 0;
+		}
+		Card card3 = m_Card;
+		GameObject gameObject2 = m_RollDir.gameObject;
+		if (card3.Roll >= 1)
+		{
+			gameObject2.SetActive(value: true);
+			string text2 = num.ToString();
+			m_RollCounter.text = text2;
+		}
+		else
+		{
+			gameObject2.SetActive(value: false);
+		}
 	}
 
 	private void InitializeBackground()
@@ -248,6 +284,10 @@ public class UICardView : AUIBehaviour, IPointerEnterHandler, IEventSystemHandle
 
 	private void SetBackgroundSprites(UICardViewBGSet set)
 	{
+		m_Background.sprite = set.BGSprite;
+		m_BackgroundBall.sprite = set.BallSprite;
+		m_Frame.sprite = set.FrameSprite;
+		m_FrameSelected.sprite = set.FrameSelectedSprite;
 	}
 
 	private void SetBackgroundColor(Color col)
@@ -276,14 +316,17 @@ public class UICardView : AUIBehaviour, IPointerEnterHandler, IEventSystemHandle
 
 	public virtual void OnPointerEnter(PointerEventData eventData)
 	{
+		OnEnter.Invoke();
 	}
 
 	public void OnSelect(BaseEventData eventData)
 	{
+		OnSelected.Invoke();
 	}
 
 	private void HandleButtonClicked()
 	{
+		((AEvent<object>)(object)OnClicked).Invoke((object)m_Card);
 	}
 
 	private void OnValidate()

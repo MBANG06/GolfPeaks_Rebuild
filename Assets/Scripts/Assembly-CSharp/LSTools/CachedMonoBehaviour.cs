@@ -8,6 +8,11 @@ namespace LSTools
 		[NonSerialized]
 		private Transform m_Transform;
 
-		public Transform Transform => null;
+		public Transform Transform 		{
+			get
+			{
+				return (!(m_Transform == null)) ? m_Transform : (m_Transform = transform);
+			}
+		}
 	}
 }

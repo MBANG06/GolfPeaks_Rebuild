@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-
+using System.Globalization;using System.Text;
 namespace ES3Internal
 {
 	public class ES3JSONReader : ES3Reader
@@ -30,11 +30,12 @@ namespace ES3Internal
 
 		internal override bool StartReadObject()
 		{
-			return false;
+			return ReadNullOrCharIgnoreWhitespace('{');
 		}
 
 		internal override void EndReadObject()
 		{
+			char c = ReadCharIgnoreWhitespace('}');
 		}
 
 		internal override bool StartReadDictionary()
@@ -48,11 +49,21 @@ namespace ES3Internal
 
 		internal override bool StartReadDictionaryKey()
 		{
-			return false;
+			//IL_0055: Expected Obj, but got I4
+			char c = PeekCharIgnoreWhitespace();
+			int num = c & 0xFFFF;
+			if (num == 125)
+			{
+				char c2 = ReadCharIgnoreWhitespace();
+			}
+			object obj = num - 125;
+			bool flag = obj == null;
+			return !flag;
 		}
 
 		internal override void EndReadDictionaryKey()
 		{
+			char c = ReadCharIgnoreWhitespace(':');
 		}
 
 		internal override void StartReadDictionaryValue()
@@ -66,7 +77,7 @@ namespace ES3Internal
 
 		internal override bool StartReadCollection()
 		{
-			return false;
+			return ReadNullOrCharIgnoreWhitespace('[');
 		}
 
 		internal override void EndReadCollection()
@@ -75,7 +86,16 @@ namespace ES3Internal
 
 		internal override bool StartReadCollectionItem()
 		{
-			return false;
+			//IL_0055: Expected Obj, but got I4
+			char c = PeekCharIgnoreWhitespace();
+			int num = c & 0xFFFF;
+			if (num == 93)
+			{
+				char c2 = ReadCharIgnoreWhitespace();
+			}
+			object obj = num - 93;
+			bool flag = obj == null;
+			return !flag;
 		}
 
 		internal override bool EndReadCollectionItem()
@@ -90,6 +110,16 @@ namespace ES3Internal
 
 		protected void Reset()
 		{
+			//IL_0060: Expected I8, but got I4
+			Stream baseStream = baseReader.BaseStream;
+			long position = baseStream.Position;
+			if (position != 0)
+			{
+				Stream baseStream2 = baseReader.BaseStream;
+				baseStream2.Position = 0L;
+				baseReader.DiscardBufferedData();
+				SkipOpeningBraceOfFile();
+			}
 		}
 
 		private void ReadString(StreamWriter writer, bool skip = false)
@@ -151,7 +181,10 @@ namespace ES3Internal
 
 		private static bool IsOpeningBrace(char c)
 		{
-			return false;
+			//IL_001c: Expected Obj, but got I4
+			int num = c & 0xFFDF;
+			object obj = num - 91;
+			return obj == null;
 		}
 
 		private static bool IsEndOfValue(char c)
@@ -161,7 +194,10 @@ namespace ES3Internal
 
 		private static bool IsTerminator(char c)
 		{
-			return false;
+			//IL_001c: Expected Obj, but got I4
+			int num = c & 0xFFDF;
+			object obj = num - 93;
+			return obj == null;
 		}
 
 		private static bool IsQuotationMark(char c)
@@ -171,7 +207,9 @@ namespace ES3Internal
 
 		private static bool IsEndOfStream(char c)
 		{
-			return false;
+			int num = ~(int)c;
+			int num2 = 0xFFFF & num;
+			return num2 == 0;
 		}
 
 		private string GetValueString()
@@ -186,76 +224,94 @@ namespace ES3Internal
 
 		internal override char Read_char()
 		{
-			return '\0';
+			string s = Read_string();
+			return char.Parse(s);
 		}
 
 		internal override float Read_float()
 		{
-			return 0f;
+			string valueString = GetValueString();
+			CultureInfo invariantCulture = CultureInfo.InvariantCulture;
+			return float.Parse(valueString, invariantCulture);
 		}
 
 		internal override int Read_int()
 		{
-			return 0;
+			string valueString = GetValueString();
+			return int.Parse(valueString);
 		}
 
 		internal override bool Read_bool()
 		{
-			return false;
+			string valueString = GetValueString();
+			return bool.Parse(valueString);
 		}
 
 		internal override decimal Read_decimal()
 		{
-			return 0m;
+			string valueString = GetValueString();
+			CultureInfo invariantCulture = CultureInfo.InvariantCulture;
+			return decimal.Parse(valueString, invariantCulture);
 		}
 
 		internal override double Read_double()
 		{
-			return 0.0;
+			string valueString = GetValueString();
+			CultureInfo invariantCulture = CultureInfo.InvariantCulture;
+			return double.Parse(valueString, invariantCulture);
 		}
 
 		internal override long Read_long()
 		{
-			return 0L;
+			string valueString = GetValueString();
+			return long.Parse(valueString);
 		}
 
 		internal override ulong Read_ulong()
 		{
-			return 0uL;
+			string valueString = GetValueString();
+			return ulong.Parse(valueString);
 		}
 
 		internal override uint Read_uint()
 		{
-			return 0u;
+			string valueString = GetValueString();
+			return uint.Parse(valueString);
 		}
 
 		internal override byte Read_byte()
 		{
-			return 0;
+			string valueString = GetValueString();
+			return (byte)int.Parse(valueString);
 		}
 
 		internal override sbyte Read_sbyte()
 		{
-			return 0;
+			string valueString = GetValueString();
+			return (sbyte)int.Parse(valueString);
 		}
 
 		internal override short Read_short()
 		{
-			return 0;
+			string valueString = GetValueString();
+			return (short)int.Parse(valueString);
 		}
 
 		internal override ushort Read_ushort()
 		{
-			return 0;
+			string valueString = GetValueString();
+			return (ushort)int.Parse(valueString);
 		}
 
 		internal override byte[] Read_byteArray()
 		{
-			return null;
+			string s = Read_string();
+			return Convert.FromBase64String(s);
 		}
 
 		public override void Dispose()
 		{
+			baseReader.Dispose();
 		}
 	}
 }

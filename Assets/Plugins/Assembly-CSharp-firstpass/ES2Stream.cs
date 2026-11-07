@@ -1,6 +1,6 @@
 using System.ComponentModel;
 using System.IO;
-
+using System;using UnityEngine;
 public abstract class ES2Stream
 {
 	public enum Operation

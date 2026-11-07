@@ -1,6 +1,6 @@
 using Rewired.UI;
 using UnityEngine.EventSystems;
-
+using System;using System.Text;
 namespace Rewired.Integration.UnityUI
 {
 	public class PlayerPointerEventData : PointerEventData
@@ -18,8 +18,11 @@ namespace Rewired.Integration.UnityUI
 		public int buttonIndex { get; set; }
 
 		public PlayerPointerEventData(EventSystem eventSystem)
-			: base(null)
+			: base(eventSystem)
 		{
+			//IL_0024: Expected I4, but got I8
+			playerId = -1;
+			buttonIndex = -1;
 		}
 
 		public override string ToString()

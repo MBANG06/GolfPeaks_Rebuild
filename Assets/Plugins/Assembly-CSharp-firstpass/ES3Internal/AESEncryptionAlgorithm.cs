@@ -1,5 +1,5 @@
 using System.IO;
-
+using System;using System.Security.Cryptography;
 namespace ES3Internal
 {
 	public class AESEncryptionAlgorithm : EncryptionAlgorithm

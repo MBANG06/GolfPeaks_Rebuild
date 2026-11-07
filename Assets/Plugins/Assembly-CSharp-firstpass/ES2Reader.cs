@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using UnityEngine;
-
+using System.Runtime.CompilerServices;using MoodkieSecurity;
 public class ES2Reader : IDisposable
 {
 	[EditorBrowsable(EditorBrowsableState.Never)]
@@ -20,8 +20,7 @@ public class ES2Reader : IDisposable
 
 	public BinaryReader reader;
 
-	public int Length => 0;
-
+	public int Length 	=> 0;
 	public T Read<T>(ES2Type es2type)
 	{
 		return default;
@@ -62,6 +61,25 @@ public class ES2Reader : IDisposable
 
 	public void ReadList<T>(ES2Type type, List<T> c) where T : class
 	{
+		ES2Settings eS2Settings = settings;
+		if (~(eS2Settings.encrypt ? 1u : 0u) == 0)
+		{
+			ReadEncryptedList(type, c);
+			return;
+		}
+		byte b = reader.ReadByte();
+		int num = reader.ReadInt32();
+		if (num >= 1)
+		{
+			int num2 = 0;
+			do
+			{
+				object c2 = ((List<object>)(object)c)[num2];
+				Read(type, (T)c2);
+				num2++;
+			}
+			while (num != num2);
+		}
 	}
 
 	public HashSet<T> ReadHashSet<T>(ES2Type type)
@@ -283,7 +301,9 @@ public class ES2Reader : IDisposable
 
 	public bool TagExists(string tag)
 	{
-		return false;
+		bool result = ScanToTag(tag);
+		Reset();
+		return result;
 	}
 
 	[EditorBrowsable(EditorBrowsableState.Never)]
@@ -294,7 +314,14 @@ public class ES2Reader : IDisposable
 
 	public byte[] ReadRaw()
 	{
-		return null;
+		//IL_005d: Expected I4, but got I8
+		ES2Stream eS2Stream = stream;
+		if (stream != null && eS2Stream.stream != null)
+		{
+			int count = (int)eS2Stream.stream.Length;
+			return stream.ReadBytes(count);
+		}
+		return (byte[])(object)new NullReferenceException();
 	}
 
 	public T Read<T>()
@@ -429,11 +456,29 @@ public class ES2Reader : IDisposable
 
 	public object ReadObject(string tag)
 	{
+		int length = Length;
+		if (length >= 1)
+		{
+			Reset();
+			if (ScanToTag(tag))
+			{
+				return ReadObject();
+			}
+		}
 		return null;
 	}
 
 	public void ReadObject(string tag, object obj)
 	{
+		int length = Length;
+		if (length >= 1)
+		{
+			Reset();
+			if (ScanToTag(tag))
+			{
+				ReadObject(obj);
+			}
+		}
 	}
 
 	public void ReadComponent(GameObject go)
@@ -442,6 +487,15 @@ public class ES2Reader : IDisposable
 
 	public void ReadComponent(string tag, GameObject go)
 	{
+		int length = Length;
+		if (length >= 1)
+		{
+			Reset();
+			if (ScanToTag(tag))
+			{
+				ReadComponent(go);
+			}
+		}
 	}
 
 	[EditorBrowsable(EditorBrowsableState.Never)]
@@ -459,7 +513,21 @@ public class ES2Reader : IDisposable
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	public T ReadProperty<T>(T obj) where T : class
 	{
-		return null;
+		bool flag = stream == null;
+		T val = obj;
+		if (!flag)
+		{
+			long position = stream.Position;
+			bool flag2 = reader == null;
+			val = null;
+			if (!flag2)
+			{
+				int num = reader.ReadInt32();
+				Read(obj);
+				return obj;
+			}
+		}
+		throw new NullReferenceException();
 	}
 
 	[EditorBrowsable(EditorBrowsableState.Never)]
@@ -471,7 +539,21 @@ public class ES2Reader : IDisposable
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	public T[] ReadPropertyArray<T>(T[] obj) where T : class
 	{
-		return null;
+		bool flag = stream == null;
+		T[] array = obj;
+		if (!flag)
+		{
+			long position = stream.Position;
+			bool flag2 = reader == null;
+			array = null;
+			if (!flag2)
+			{
+				int num = reader.ReadInt32();
+				ReadArray(obj);
+				return obj;
+			}
+		}
+		throw new NullReferenceException();
 	}
 
 	[EditorBrowsable(EditorBrowsableState.Never)]
@@ -522,7 +604,12 @@ public class ES2Reader : IDisposable
 
 	public static ES2Reader Create(string identifier, ES2Settings settings)
 	{
-		return null;
+		if (settings != null)
+		{
+			ES2Settings eS2Settings = settings.Clone(identifier);
+			return Create(eS2Settings);
+		}
+		return (ES2Reader)(object)new NullReferenceException();
 	}
 
 	public static ES2Reader Create(ES2Settings settings)

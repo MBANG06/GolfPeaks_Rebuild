@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System;using System.Text;
 [CreateAssetMenu(fileName = "NewCreditsData", menuName = "GolfPeaks/New Credits Data", order = 3)]
 public class CreditsData : ScriptableObject
 {

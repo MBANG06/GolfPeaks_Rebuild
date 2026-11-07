@@ -143,7 +143,7 @@ namespace Rewired
 		IControllerTemplateDPad IGamepadTemplate.dPad => null;
 
 		public GamepadTemplate(object payload)
-			: base(null)
+			: base(payload)
 		{
 		}
 	}

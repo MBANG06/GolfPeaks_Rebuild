@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
-
+using System;
 [RequireComponent(typeof(Text))]
 public class LSDebug : MonoBehaviour
 {
@@ -39,6 +39,10 @@ public class LSDebug : MonoBehaviour
 
 	private void CheckEnabled()
 	{
+		if (Input.GetKeyDown(KeyCode.KeypadMinus))
+		{
+			SetEnabled(set: false);
+		}
 	}
 
 	public static void Write(string txt)

@@ -1,5 +1,5 @@
 using System.ComponentModel;
-
+using System;using System.Runtime.CompilerServices;using UnityEngine;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed class ES2_SkinnedMeshRenderer : ES2Type
 {

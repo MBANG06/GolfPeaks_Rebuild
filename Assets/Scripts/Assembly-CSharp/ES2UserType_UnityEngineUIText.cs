@@ -1,4 +1,4 @@
-public class ES2UserType_UnityEngineUIText : ES2Type
+using System;using UnityEngine;using UnityEngine.UI;public class ES2UserType_UnityEngineUIText : ES2Type
 {
 	public override void Write(object obj, ES2Writer writer)
 	{

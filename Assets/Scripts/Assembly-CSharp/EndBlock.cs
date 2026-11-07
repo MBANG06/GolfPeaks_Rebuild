@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using LSTools;
 public class EndBlock : ABlock
 {
 	[SerializeField]
@@ -10,7 +10,12 @@ public class EndBlock : ABlock
 
 	private const string HIDE_PARAM = "Hide";
 
-	public override bool CanBeSafe => false;
+	public override bool CanBeSafe 	{
+		get
+		{
+			return false;
+		}
+	}
 
 	protected override void HandleEnter(Ball ball)
 	{
@@ -22,5 +27,11 @@ public class EndBlock : ABlock
 
 	public void PlayConfetti()
 	{
+		if (m_ConfettiParticles != null)
+		{
+			m_ConfettiParticles.Play();
+			GolfManager.PlaySFX(ESFXType.EndConfetti);
+			GolfManager.PlaySFX(ESFXType.CameraOutro);
+		}
 	}
 }

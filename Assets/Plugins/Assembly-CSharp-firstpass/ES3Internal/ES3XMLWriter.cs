@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
-
+using System;using System.Text;
 namespace ES3Internal
 {
 	internal class ES3XMLWriter : ES3Writer
@@ -8,7 +8,7 @@ namespace ES3Internal
 		internal StreamWriter baseWriter;
 
 		public ES3XMLWriter(Stream stream, ES3Settings settings)
-			: base(null, writeHeaderAndFooter: false, overwriteKeys: false)
+			: this(stream, settings, writeHeaderAndFooter: true, overwriteKeys: true)
 		{
 		}
 
@@ -91,6 +91,7 @@ namespace ES3Internal
 
 		internal override void StartWriteObject(string name)
 		{
+			StartWriteProperty(name);
 		}
 
 		internal override void EndWriteObject(string name)
@@ -155,6 +156,7 @@ namespace ES3Internal
 
 		public override void Dispose()
 		{
+			baseWriter.Dispose();
 		}
 	}
 }

@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;using System.Collections;using UnityEngine;namespace ES3Types
 {
 	[ES3Properties(new string[] { "size", "density", "isTrigger", "usedByEffector", "offset", "sharedMaterial", "enabled" })]
 	public class ES3Type_BoxCollider2D : ES3ComponentType

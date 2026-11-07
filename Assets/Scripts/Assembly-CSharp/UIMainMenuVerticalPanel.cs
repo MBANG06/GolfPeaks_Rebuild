@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System;
 public class UIMainMenuVerticalPanel : AUIMainMenuPanel
 {
 	[SerializeField]

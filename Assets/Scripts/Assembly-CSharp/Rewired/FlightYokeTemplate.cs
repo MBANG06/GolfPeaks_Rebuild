@@ -259,7 +259,7 @@ namespace Rewired
 		IControllerTemplateHat IFlightYokeTemplate.rightGripHat => null;
 
 		public FlightYokeTemplate(object payload)
-			: base(null)
+			: base(payload)
 		{
 		}
 	}

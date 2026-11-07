@@ -1,9 +1,11 @@
 using System.IO;
-
+using System;using UnityEngine;
 internal sealed class ES2PlayerPrefsStream : ES2Stream
 {
 	public ES2PlayerPrefsStream(ES2Settings settings, Operation operation)
 	{
+		base.settings = settings;
+		stream = ((operation == Operation.Read) ? CreateReadStream() : CreateWriteStream());
 	}
 
 	public override void Store()

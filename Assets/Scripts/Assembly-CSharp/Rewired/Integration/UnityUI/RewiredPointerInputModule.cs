@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Rewired.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
-
+using System;using System.Runtime.CompilerServices;using System.Text;using Rewired.Utils;
 namespace Rewired.Integration.UnityUI
 {
 	public abstract class RewiredPointerInputModule : BaseInputModule
@@ -39,7 +39,9 @@ namespace Rewired.Integration.UnityUI
 
 			public bool PressedThisFrame()
 			{
-				return false;
+				//IL_0014: Expected Obj, but got I8
+				object obj = (long)buttonState & 0xFFFFFFFDL;
+				return obj == null;
 			}
 
 			public bool ReleasedThisFrame()
@@ -55,27 +57,25 @@ namespace Rewired.Integration.UnityUI
 			private MouseButtonEventData m_EventData;
 
 			public MouseButtonEventData eventData
-			{
-				get
+{				get
 				{
-					return null;
+					return m_EventData;
 				}
 				set
 				{
+					m_EventData = value;
 				}
-			}
-
+}
 			public int button
-			{
-				get
+{				get
 				{
-					return 0;
+					return m_Button;
 				}
 				set
 				{
+					m_Button = value;
 				}
-			}
-		}
+}		}
 
 		private sealed class UnityInputSource : IMouseInputSource, ITouchInputSource
 		{
@@ -83,41 +83,100 @@ namespace Rewired.Integration.UnityUI
 
 			private Vector2 m_MousePositionPrev;
 
-			private int m_LastUpdatedFrame;
+			private int m_LastUpdatedFrame= -1;
 
-			int IMouseInputSource.playerId => 0;
+			int IMouseInputSource.playerId 			{
+				get
+				{
+					TryUpdate();
+					return 0;
+				}
+			}
 
-			int ITouchInputSource.playerId => 0;
+			int ITouchInputSource.playerId 			{
+				get
+				{
+					TryUpdate();
+					return 0;
+				}
+			}
 
-			bool IMouseInputSource.enabled => false;
+			bool IMouseInputSource.enabled 			{
+				get
+				{
+					TryUpdate();
+					return Input.mousePresent;
+				}
+			}
 
-			bool IMouseInputSource.locked => false;
+			bool IMouseInputSource.locked 			{
+				get
+				{
+					//IL_0022: Expected Obj, but got I4
+					TryUpdate();
+					CursorLockMode lockState = Cursor.lockState;
+					object obj = lockState - 1;
+					return obj == null;
+				}
+			}
 
-			int IMouseInputSource.buttonCount => 0;
+			int IMouseInputSource.buttonCount 			{
+				get
+				{
+					TryUpdate();
+					return 3;
+				}
+			}
 
-			Vector2 IMouseInputSource.screenPosition => default;
+			Vector2 IMouseInputSource.screenPosition 			{
+				get
+				{
+					TryUpdate();
+					return Input.mousePosition;
+				}
+			}
 
-			Vector2 IMouseInputSource.screenPositionDelta => default;
+			Vector2 IMouseInputSource.screenPositionDelta 			=> default;
+			Vector2 IMouseInputSource.wheelDelta 			{
+				get
+				{
+					TryUpdate();
+					return Input.mouseScrollDelta;
+				}
+			}
 
-			Vector2 IMouseInputSource.wheelDelta => default;
+			bool ITouchInputSource.touchSupported 			{
+				get
+				{
+					TryUpdate();
+					return Input.touchSupported;
+				}
+			}
 
-			bool ITouchInputSource.touchSupported => false;
-
-			int ITouchInputSource.touchCount => 0;
+			int ITouchInputSource.touchCount 			{
+				get
+				{
+					TryUpdate();
+					return Input.touchCount;
+				}
+			}
 
 			bool IMouseInputSource.GetButtonDown(int button)
 			{
-				return false;
+				TryUpdate();
+				return Input.GetMouseButtonDown(button);
 			}
 
 			bool IMouseInputSource.GetButtonUp(int button)
 			{
-				return false;
+				TryUpdate();
+				return Input.GetMouseButtonUp(button);
 			}
 
 			bool IMouseInputSource.GetButton(int button)
 			{
-				return false;
+				TryUpdate();
+				return Input.GetMouseButton(button);
 			}
 
 			Touch ITouchInputSource.GetTouch(int index)
@@ -127,6 +186,16 @@ namespace Rewired.Integration.UnityUI
 
 			private void TryUpdate()
 			{
+				int frameCount = Time.frameCount;
+				if (frameCount != m_LastUpdatedFrame)
+				{
+					int frameCount2 = Time.frameCount;
+					m_LastUpdatedFrame = frameCount2;
+					m_MousePositionPrev = m_MousePosition;
+					Vector3 mousePosition = Input.mousePosition;
+					Vector2 mousePosition2 = default;
+					m_MousePosition = mousePosition2;
+				}
 			}
 		}
 
@@ -156,9 +225,19 @@ namespace Rewired.Integration.UnityUI
 
 		private UnityInputSource defaultInputSource => null;
 
-		private IMouseInputSource defaultMouseInputSource => null;
+		private IMouseInputSource defaultMouseInputSource 		{
+			get
+			{
+				return defaultInputSource;
+			}
+		}
 
-		protected ITouchInputSource defaultTouchInputSource => null;
+		protected ITouchInputSource defaultTouchInputSource 		{
+			get
+			{
+				return defaultInputSource;
+			}
+		}
 
 		protected virtual bool isMouseSupported => false;
 
@@ -200,7 +279,7 @@ namespace Rewired.Integration.UnityUI
 
 		public int GetTouchInputSourceCount(int playerId)
 		{
-			return 0;
+			return IsDefaultPlayer(playerId) ? 1 : 0;
 		}
 
 		protected void ClearMouseInputSources()

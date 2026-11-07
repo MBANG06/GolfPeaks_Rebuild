@@ -48,7 +48,7 @@ public sealed class ES2GlobalSettings : MonoBehaviour
 
 	public string webPassword;
 
-	public int bufferSize;
+	public int bufferSize= 4098;
 
 	public static ES2Settings.SaveLocation defaultSaveLocation
 	{

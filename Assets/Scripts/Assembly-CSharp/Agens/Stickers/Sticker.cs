@@ -9,7 +9,7 @@ namespace Agens.Stickers
 		public string Name;
 
 		[Tooltip("Frames per second. Apple recommends 15+ FPS")]
-		public int Fps;
+		public int Fps= 15;
 
 		[Tooltip("Number of repetitions (0 being infinite cycles")]
 		public int Repetitions;
@@ -22,6 +22,12 @@ namespace Agens.Stickers
 
 		public void CopyFrom(Sticker sticker, int i)
 		{
+			name = sticker.Name;
+			Name = sticker.Name;
+			Index = i;
+			Fps = sticker.Fps;
+			Sequence = sticker.Sequence;
+			Frames = sticker.Frames;
 		}
 	}
 }

@@ -1,4 +1,4 @@
-namespace MoodkieSecurity
+using System;using System.IO;using System.Runtime.CompilerServices;using System.Security.Cryptography;namespace MoodkieSecurity
 {
 	public class AESEncryptor
 	{
@@ -9,38 +9,35 @@ namespace MoodkieSecurity
 		private byte[] fSalt;
 
 		public string Password
-		{
-			get
+{			get
 			{
-				return null;
+				return fPassword;
 			}
 			set
 			{
+				fPassword = value;
 			}
-		}
-
+}
 		public AESBits EncryptionBits
-		{
-			get
+{			get
 			{
-				return AESBits.BITS128;
+				return fEncryptionBits;
 			}
 			set
 			{
+				fEncryptionBits = value;
 			}
-		}
-
+}
 		public byte[] Salt
-		{
-			get
+{			get
 			{
-				return null;
+				return fSalt;
 			}
 			set
 			{
+				fSalt = value;
 			}
-		}
-
+}
 		public AESEncryptor(string password, AESBits encryptionBits)
 		{
 		}

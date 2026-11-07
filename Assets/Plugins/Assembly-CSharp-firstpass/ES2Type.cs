@@ -5,7 +5,7 @@ using UnityEngine;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public abstract class ES2Type
 {
-	public byte key;
+	public byte key= byte.MaxValue;
 
 	public int hash;
 
@@ -13,6 +13,9 @@ public abstract class ES2Type
 
 	public ES2Type(Type type)
 	{
+		this.type = type;
+		int num = GetHash(type);
+		hash = num;
 	}
 
 	public abstract void Write(object data, ES2Writer writer);

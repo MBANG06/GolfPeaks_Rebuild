@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using LSTools;
 public class SpringBlock : ABlock
 {
 	[SerializeField]
@@ -15,6 +15,12 @@ public class SpringBlock : ABlock
 
 	protected override void HandleReset()
 	{
+		if (m_Animator != null && m_Animator.isInitialized)
+		{
+			m_Animator.Rebind();
+		}
+		GolfManager.StopSFX(ESFXType.SpringSmall);
+		GolfManager.StopSFX(ESFXType.SpringLarge);
 	}
 
 	public void PlaySmallBounce()

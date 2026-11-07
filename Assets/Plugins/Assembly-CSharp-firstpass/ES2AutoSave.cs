@@ -48,38 +48,42 @@ public class ES2AutoSave : MonoBehaviour, IES2Selectable
 	[SerializeField]
 	public new Transform transform;
 
-	public UnityEngine.Object undoRecordObject => null;
-
-	public bool selected
-	{
+	public UnityEngine.Object undoRecordObject 	{
 		get
 		{
-			return false;
-		}
-		set
-		{
+			return this;
 		}
 	}
 
+	public bool selected
+{		get
+		{
+			return _selected;
+		}
+		set
+		{
+			_selected = value;
+			selectionChanged = true;
+		}
+}
 	public bool selectionChanged { get; set; }
 
 	public bool buttonSelected
-	{
-		get
+{		get
 		{
-			return false;
+			return saveButtonSelected;
 		}
 		set
 		{
+			saveButtonSelected = value;
+			buttonSelectionChanged = true;
 		}
-	}
-
+}
 	public bool buttonSelectionChanged { get; set; }
 
 	public bool hasButtonSelectedComponents => false;
 
-	public bool isPrefab => false;
-
+	public bool isPrefab 	=> false;
 	public ES2AutoSaveVariableInfo GetCachedVariableInfo(string id)
 	{
 		return null;

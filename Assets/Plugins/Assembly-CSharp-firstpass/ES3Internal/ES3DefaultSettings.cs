@@ -7,7 +7,7 @@ namespace ES3Internal
 		[SerializeField]
 		public ES3SerializableSettings settings;
 
-		public bool addMgrToSceneAutomatically;
+		public bool addMgrToSceneAutomatically= true;
 
 		public bool autoUpdateReferences;
 	}

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ES3Internal;
-
+using System.Collections;using System.IO;using System.Runtime.CompilerServices;using System.Text;using ES3Types;
 public class ES3File
 {
 	public ES3Settings settings;
@@ -23,6 +23,7 @@ public class ES3File
 	}
 
 	public ES3File(ES3Settings settings)
+		: this(settings, syncWithFile: true)
 	{
 	}
 
@@ -52,6 +53,7 @@ public class ES3File
 
 	public void Sync()
 	{
+		Sync(settings);
 	}
 
 	public void Sync(string filePath)
@@ -68,6 +70,7 @@ public class ES3File
 
 	public void Clear()
 	{
+		((Dictionary<object, ES3Data>)(object)cache).Clear();
 	}
 
 	public string[] GetKeys()
@@ -81,6 +84,7 @@ public class ES3File
 
 	public void SaveRaw(byte[] bytes)
 	{
+		SaveRaw(bytes, settings);
 	}
 
 	public void SaveRaw(byte[] bytes, ES3Settings settings)
@@ -113,6 +117,7 @@ public class ES3File
 
 	public void DeleteKey(string key)
 	{
+		bool flag = ((Dictionary<object, ES3Data>)(object)cache).Remove((object)key);
 	}
 
 	public bool KeyExists(string key)

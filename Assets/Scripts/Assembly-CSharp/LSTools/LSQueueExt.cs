@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-
+using System;using System.Runtime.CompilerServices;
 namespace LSTools
 {
 	public static class LSQueueExt

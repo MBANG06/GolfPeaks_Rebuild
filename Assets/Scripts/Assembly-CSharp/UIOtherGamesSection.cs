@@ -1,6 +1,6 @@
 using LSTools;
 using UnityEngine;
-
+using System;
 public class UIOtherGamesSection : AUIBehaviour
 {
 	[SerializeField]

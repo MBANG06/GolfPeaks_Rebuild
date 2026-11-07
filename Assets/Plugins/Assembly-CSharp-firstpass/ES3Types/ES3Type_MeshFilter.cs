@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;using System.Collections;using UnityEngine;namespace ES3Types
 {
 	[ES3Properties(new string[] { "sharedMesh" })]
 	public class ES3Type_MeshFilter : ES3ComponentType

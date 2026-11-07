@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel;
 using ES3Internal;
-
+using System.Collections;
 namespace ES3Types
 {
 	[EditorBrowsable(EditorBrowsableState.Never)]
@@ -31,6 +31,8 @@ namespace ES3Types
 
 		protected ES3Type(Type type)
 		{
+			this.type = type;
+			isValueType = ES3Reflection.IsValueType(type);
 		}
 
 		public abstract void Write(object obj, ES3Writer writer);
@@ -66,6 +68,7 @@ namespace ES3Types
 
 		protected void GetMembers(bool safe)
 		{
+			GetMembers(safe, null);
 		}
 
 		protected void GetMembers(bool safe, string[] memberNames)

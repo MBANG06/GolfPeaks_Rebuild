@@ -1,5 +1,5 @@
 using LSTools;
-
+using System;using System.Runtime.CompilerServices;using GooglePlayGames;using GooglePlayGames.BasicApi;using Rewired;using UnityEngine;
 public class PlatformManager : AModule
 {
 	public ACloudSaveManager CloudSaveManager;
@@ -8,30 +8,64 @@ public class PlatformManager : AModule
 
 	public static bool IsHorizontal { get; private set; }
 
-	public bool IsDesktop => false;
+	public bool IsDesktop 	{
+		get
+		{
+			return false;
+		}
+	}
 
-	public static bool IsMobile => false;
+	public static bool IsMobile 	{
+		get
+		{
+			return true;
+		}
+	}
 
-	public static bool IsTablet => false;
+	public static bool IsTablet 	=> false;
+	public bool IsEditorOrNotMobile 	{
+		get
+		{
+			return Application.isEditor;
+		}
+	}
 
-	public bool IsEditorOrNotMobile => false;
+	public bool IsDevelopmentBuildOrEditor 	{
+		get
+		{
+			if (Debug.isDebugBuild)
+			{
+				return true;
+			}
+			return Application.isEditor;
+		}
+	}
 
-	public bool IsDevelopmentBuildOrEditor => false;
+	public bool IsSteamDeck 	{
+		get
+		{
+			return false;
+		}
+	}
 
-	public bool IsSteamDeck => false;
-
-	public static bool WidescreenPhoneCheck => false;
-
+	public static bool WidescreenPhoneCheck 	=> false;
 	protected override void HandleInitialization()
 	{
+		InitializeScreen();
+		if (!Application.isEditor)
+		{
+			InitializeAndroid();
+		}
 	}
 
 	protected override void HandleUninitialization()
 	{
+		bool isEditor = Application.isEditor;
 	}
 
 	private void Update()
 	{
+		bool isEditor = Application.isEditor;
 	}
 
 	private void InitializeScreen()

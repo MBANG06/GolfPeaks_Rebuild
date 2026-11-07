@@ -31,6 +31,7 @@ public class SpriteScroller : MonoBehaviour
 
 	protected virtual void Awake()
 	{
+		FindReferences();
 	}
 
 	public void Initialize(ABlock block)
@@ -39,6 +40,7 @@ public class SpriteScroller : MonoBehaviour
 
 	protected virtual void Update()
 	{
+		UpdateScroll();
 	}
 
 	private void UpdateScroll()
@@ -47,6 +49,7 @@ public class SpriteScroller : MonoBehaviour
 
 	private void OnValidate()
 	{
+		FindReferences();
 	}
 
 	private void FindReferences()

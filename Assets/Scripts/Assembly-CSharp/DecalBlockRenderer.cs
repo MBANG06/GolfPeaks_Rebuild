@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-
+using System;using LSTools;
 public class DecalBlockRenderer : ABlockRenderer
 {
 	[SerializeField]
@@ -19,10 +19,23 @@ public class DecalBlockRenderer : ABlockRenderer
 
 	public override void Initialize(ABlock block)
 	{
+		m_Block = block;
+		int num = UnityEngine.Random.Range(0, m_DecalCount);
+		if (num >= 1)
+		{
+			int num2 = num;
+			do
+			{
+				SpawnDecal();
+				num2--;
+			}
+			while (num2 != 1);
+		}
 	}
 
 	public override void Uninitialize()
 	{
+		ClearDecals();
 	}
 
 	private void SpawnDecal()

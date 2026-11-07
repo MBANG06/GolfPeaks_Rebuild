@@ -1,7 +1,7 @@
 using LSTools;
 using TMPro;
 using UnityEngine;
-
+using System;
 [RequireComponent(typeof(TMP_Text))]
 public class LocalizedTMP_Text : MonoBehaviour
 {
@@ -20,6 +20,7 @@ public class LocalizedTMP_Text : MonoBehaviour
 
 	private void Awake()
 	{
+		FindReferences();
 	}
 
 	public void Start()
@@ -28,6 +29,7 @@ public class LocalizedTMP_Text : MonoBehaviour
 
 	public void OnDestroy()
 	{
+		m_Binder.Unbind();
 	}
 
 	public string GetText()
@@ -37,14 +39,30 @@ public class LocalizedTMP_Text : MonoBehaviour
 
 	public void SetText(string text, bool isKey)
 	{
+		if (isKey)
+		{
+			m_LocalizationKey = text;
+			m_DynamicLocalization = true;
+			Localize();
+		}
+		else
+		{
+			SetStaticText(text);
+		}
 	}
 
 	public void SetKey(string key)
 	{
+		m_LocalizationKey = key;
+		m_DynamicLocalization = true;
+		Localize();
 	}
 
 	public void SetStaticText(string text)
 	{
+		m_DynamicLocalization = false;
+		m_TMPText.text = text;
+		UpdateFont();
 	}
 
 	private void Localize()
@@ -57,6 +75,7 @@ public class LocalizedTMP_Text : MonoBehaviour
 
 	private void OnValidate()
 	{
+		FindReferences();
 	}
 
 	private void FindReferences()

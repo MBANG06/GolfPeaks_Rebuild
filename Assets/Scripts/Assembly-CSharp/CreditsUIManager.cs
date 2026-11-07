@@ -38,7 +38,12 @@ public class CreditsUIManager : AUIManager
 
 	public static readonly Color TRANSITION_COLOR;
 
-	public UITransitionPanel TransitionPanel => null;
+	public UITransitionPanel TransitionPanel 	{
+		get
+		{
+			return m_TransitionPanel;
+		}
+	}
 
 	public float SCROLL_OFFSET { get; private set; }
 
@@ -48,6 +53,7 @@ public class CreditsUIManager : AUIManager
 
 	private void Update()
 	{
+		UpdateInput();
 	}
 
 	private void PreparePanel()
@@ -60,6 +66,13 @@ public class CreditsUIManager : AUIManager
 
 	private void UpdateInput()
 	{
+		ControllerType lastActiveControllerType = InputManager.GetLastActiveControllerType();
+		if (lastActiveControllerType != ControllerType.Custom)
+		{
+			Player rewiredPlayer = InputManager.GetRewiredPlayer();
+			UpdateBackInput(rewiredPlayer);
+			UpdateScrollInput(rewiredPlayer);
+		}
 	}
 
 	private void UpdateScrollInput(Player player)
@@ -76,10 +89,16 @@ public class CreditsUIManager : AUIManager
 
 	private void HandleCreditsLevelTransitionFinished()
 	{
+		((AEvent<object>)(object)OnCreditsLevelTransitionFinished).Invoke((object)m_TargetLevel);
 	}
 
 	private void HandleBackSelected(UIButton button)
 	{
+		int touchCount = InputManager.GetTouchCount();
+		if (touchCount == 0)
+		{
+			GolfManager.PlaySFX((ESFXType)touchCount);
+		}
 	}
 
 	private void HandleBackRequested()
@@ -88,5 +107,6 @@ public class CreditsUIManager : AUIManager
 
 	private void HandleMenuTransitionFinished()
 	{
+		OnBackRequested.Invoke();
 	}
 }

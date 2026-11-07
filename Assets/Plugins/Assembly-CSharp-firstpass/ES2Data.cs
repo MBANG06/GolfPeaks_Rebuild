@@ -1,11 +1,12 @@
 using System.Collections.Generic;
-
+using System;using System.Runtime.CompilerServices;using UnityEngine;
 public class ES2Data
 {
 	public Dictionary<string, object> loadedData;
 
 	public void Add(string tag, object value)
 	{
+		((Dictionary<object, object>)(object)loadedData)[(object)tag] = value;
 	}
 
 	public bool TagExists(string tag)

@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System;using System.Collections.Generic;using System.Runtime.CompilerServices;
 namespace GolfEditor
 {
 	[CreateAssetMenu(fileName = "GolfEditorSettings", menuName = "Golf Editor/Create settings file")]
@@ -13,7 +13,7 @@ namespace GolfEditor
 
 		public bool IsIDAvailable(int id)
 		{
-			return false;
+			return true;
 		}
 
 		public int AddItem()

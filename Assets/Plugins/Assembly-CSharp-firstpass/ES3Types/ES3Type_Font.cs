@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;using UnityEngine;namespace ES3Types
 {
 	[ES3Properties(new string[] { "material", "name" })]
 	public class ES3Type_Font : ES3Type

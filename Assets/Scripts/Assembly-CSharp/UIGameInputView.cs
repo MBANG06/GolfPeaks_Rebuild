@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using LSTools;
 using UnityEngine;
 using UnityEngine.UI;
-
+using System;
 public class UIGameInputView : UIInputView
 {
 	[SerializeField]
@@ -18,7 +18,12 @@ public class UIGameInputView : UIInputView
 
 	private new readonly AEventBinder m_Binder;
 
-	public UIPaletteButton Button => null;
+	public UIPaletteButton Button 	{
+		get
+		{
+			return m_Button;
+		}
+	}
 
 	public void SetInteractable(bool set)
 	{

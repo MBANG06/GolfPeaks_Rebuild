@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System;using LSTools;
 public abstract class AMoveAction : ABlockAction
 {
 	protected Ball m_Ball;
@@ -20,7 +20,17 @@ public abstract class AMoveAction : ABlockAction
 
 	protected override float m_Duration => 0f;
 
-	protected bool StartAirOrHigher => false;
+	protected bool StartAirOrHigher 	{
+		get
+		{
+			if (~(m_StartAir ? 1u : 0u) == 0)
+			{
+				return true;
+			}
+			bool flag = !m_StartHigherElevation;
+			return !flag;
+		}
+	}
 
 	public AMoveAction(ABlock block, Ball ball)
 		: base(null)

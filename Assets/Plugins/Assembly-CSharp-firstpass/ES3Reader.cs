@@ -6,7 +6,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.CompilerServices;
 using ES3Types;
-
+using ES3Internal;
 public abstract class ES3Reader : IDisposable
 {
 	[EditorBrowsable(EditorBrowsableState.Never)]
@@ -22,26 +22,23 @@ public abstract class ES3Reader : IDisposable
 			public ES3ReaderPropertyEnumerator _003C_003E4__this;
 
 			object IEnumerator<object>.Current
-			{
-				[DebuggerHidden]
+{				[DebuggerHidden]
 				get
 				{
-					return null;
+					return _003C_003E2__current;
 				}
-			}
-
+}
 			object IEnumerator.Current
-			{
-				[DebuggerHidden]
+{				[DebuggerHidden]
 				get
 				{
-					return null;
+					return _003C_003E2__current;
 				}
-			}
-
+}
 			[DebuggerHidden]
 			public _003CGetEnumerator_003Ed__2(int _003C_003E1__state)
 			{
+				this._003C_003E1__state = _003C_003E1__state;
 			}
 
 			[DebuggerHidden]
@@ -70,6 +67,7 @@ public abstract class ES3Reader : IDisposable
 
 		public ES3ReaderPropertyEnumerator(ES3Reader reader)
 		{
+			this.reader = reader;
 		}
 
 		[IteratorStateMachine(typeof(_003CGetEnumerator_003Ed__2))]
@@ -92,26 +90,23 @@ public abstract class ES3Reader : IDisposable
 			public ES3ReaderRawEnumerator _003C_003E4__this;
 
 			object IEnumerator<object>.Current
-			{
-				[DebuggerHidden]
+{				[DebuggerHidden]
 				get
 				{
-					return null;
+					return _003C_003E2__current;
 				}
-			}
-
+}
 			object IEnumerator.Current
-			{
-				[DebuggerHidden]
+{				[DebuggerHidden]
 				get
 				{
-					return null;
+					return _003C_003E2__current;
 				}
-			}
-
+}
 			[DebuggerHidden]
 			public _003CGetEnumerator_003Ed__2(int _003C_003E1__state)
 			{
+				this._003C_003E1__state = _003C_003E1__state;
 			}
 
 			[DebuggerHidden]
@@ -140,6 +135,7 @@ public abstract class ES3Reader : IDisposable
 
 		public ES3ReaderRawEnumerator(ES3Reader reader)
 		{
+			this.reader = reader;
 		}
 
 		[IteratorStateMachine(typeof(_003CGetEnumerator_003Ed__2))]
@@ -226,6 +222,7 @@ public abstract class ES3Reader : IDisposable
 
 	internal ES3Reader(ES3Settings settings, bool readHeaderAndFooter = true)
 	{
+		this.settings = settings;
 	}
 
 	[EditorBrowsable(EditorBrowsableState.Never)]

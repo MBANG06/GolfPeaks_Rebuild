@@ -23,6 +23,10 @@ public class BallAimVisual : CachedMonoBehaviour
 
 	public void Update()
 	{
+		if (~(IsVisible ? 1u : 0u) == 0)
+		{
+			UpdateScrolling();
+		}
 	}
 
 	public void SetVisible(bool set)

@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-
+using System;
 public class Card
 {
 	public class CardSorter : IComparer<Card>
@@ -23,6 +23,9 @@ public class Card
 
 	public Card(int id, int air, int roll)
 	{
+		Id = id;
+		Air = air;
+		Roll = roll;
 	}
 
 	public override string ToString()

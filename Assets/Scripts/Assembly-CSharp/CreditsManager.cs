@@ -2,7 +2,7 @@ using System;
 using LSTools;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-
+using UnityEngine.Events;
 public class CreditsManager : ASceneManager
 {
 	public readonly AEvent OnBackRequested;
@@ -18,9 +18,19 @@ public class CreditsManager : ASceneManager
 
 	private readonly AEventBinder m_Binder;
 
-	public CreditsUIManager UI => null;
+	public CreditsUIManager UI 	{
+		get
+		{
+			return m_UI;
+		}
+	}
 
-	public AudioManager Audio => null;
+	public AudioManager Audio 	{
+		get
+		{
+			return (AudioManager)(object)this;
+		}
+	}
 
 	private void Awake()
 	{
@@ -28,6 +38,8 @@ public class CreditsManager : ASceneManager
 
 	private void OnDestroy()
 	{
+		Uninitialize();
+		m_Binder.Unbind();
 	}
 
 	protected override void HandleInitialization()

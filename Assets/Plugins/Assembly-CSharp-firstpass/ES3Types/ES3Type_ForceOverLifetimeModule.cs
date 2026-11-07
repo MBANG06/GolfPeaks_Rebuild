@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;using UnityEngine;namespace ES3Types
 {
 	[ES3Properties(new string[] { "enabled", "x", "y", "z", "xMultiplier", "yMultiplier", "zMultiplier", "space", "randomized" })]
 	public class ES3Type_ForceOverLifetimeModule : ES3Type

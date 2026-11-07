@@ -1,11 +1,11 @@
 using System;
-
+using System.Collections.Generic;using System.Reflection;using ES3Internal;
 namespace ES3Types
 {
 	public class ES3HashSetType : ES3CollectionType
 	{
 		public ES3HashSetType(Type type)
-			: base(null)
+			: base(type)
 		{
 		}
 

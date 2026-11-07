@@ -1,6 +1,6 @@
 using System;
 using AOT;
-
+using System.Runtime.InteropServices;using UnityEngine;
 public class GKNativeExtensions
 {
 	private static bool isInited;

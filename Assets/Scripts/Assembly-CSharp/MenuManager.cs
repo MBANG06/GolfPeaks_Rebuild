@@ -1,6 +1,6 @@
 using LSTools;
 using UnityEngine;
-
+using System;
 public class MenuManager : ASceneManager
 {
 	public readonly AEvent OnQuitRequested;
@@ -16,11 +16,26 @@ public class MenuManager : ASceneManager
 
 	private readonly AEventBinder m_Binder;
 
-	public MenuUIManager UI => null;
+	public MenuUIManager UI 	{
+		get
+		{
+			return m_UI;
+		}
+	}
 
-	public MenuFlow Flow => null;
+	public MenuFlow Flow 	{
+		get
+		{
+			return m_Flow;
+		}
+	}
 
-	public AudioManager Audio => null;
+	public AudioManager Audio 	{
+		get
+		{
+			return m_Audio;
+		}
+	}
 
 	private void Awake()
 	{
@@ -28,6 +43,8 @@ public class MenuManager : ASceneManager
 
 	private void OnDestroy()
 	{
+		Uninitialize();
+		m_Binder.Unbind();
 	}
 
 	protected override void HandleInitialization()
@@ -40,5 +57,6 @@ public class MenuManager : ASceneManager
 
 	private void HandleQuitRequested()
 	{
+		OnQuitRequested.Invoke();
 	}
 }

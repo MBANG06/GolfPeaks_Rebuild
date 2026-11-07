@@ -1,5 +1,5 @@
 using Rewired;
-
+using System;using LSTools;using UnityEngine;
 public static class InputManager
 {
 	public const string ACT_LSTICK_HOR = "act_LStickHor";
@@ -74,7 +74,12 @@ public static class InputManager
 
 	public static Player GetRewiredPlayer()
 	{
-		return null;
+		ReInput.PlayerHelper players = ReInput.players;
+		if (players != null)
+		{
+			return players.GetPlayer(0);
+		}
+		return (Player)(object)new NullReferenceException();
 	}
 
 	public static ControllerType GetLastActiveControllerType()

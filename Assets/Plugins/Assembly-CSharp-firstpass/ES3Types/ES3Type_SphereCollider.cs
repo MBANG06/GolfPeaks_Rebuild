@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;using System.Collections;using UnityEngine;namespace ES3Types
 {
 	[ES3Properties(new string[] { "center", "radius", "enabled", "isTrigger", "contactOffset", "material" })]
 	public class ES3Type_SphereCollider : ES3ComponentType

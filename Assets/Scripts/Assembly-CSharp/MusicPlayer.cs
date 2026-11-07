@@ -23,26 +23,23 @@ public class MusicPlayer : MonoBehaviour
 		private float _003CstartVolume_003E5__3;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CHandleFadeOut_003Ed__12(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -89,22 +86,55 @@ public class MusicPlayer : MonoBehaviour
 
 	private void OnDestroy()
 	{
+		m_Binder.Unbind();
 	}
 
 	public void Initialize(AudioManager am)
 	{
+		m_AudioManager = am;
+		Play();
 	}
 
 	public void Play()
 	{
+		if (m_AudioManager != null)
+		{
+			m_AudioManager.PlaySource(m_AudioSource);
+		}
 	}
 
 	public void PlayClip(AudioClip clip)
 	{
+		if (m_AudioSource.isPlaying)
+		{
+			if (!m_AudioSource.isPlaying)
+			{
+				return;
+			}
+			AudioClip clip2 = m_AudioSource.clip;
+			if (!(clip != clip2))
+			{
+				return;
+			}
+		}
+		m_AudioSource.Stop();
+		m_AudioSource.clip = clip;
+		m_AudioSource.volume = 1f;
+		if (clip != null)
+		{
+			Play();
+		}
 	}
 
 	public void FadeOut()
 	{
+		if (m_ActiveCoroutine != null)
+		{
+			StopCoroutine(m_ActiveCoroutine);
+		}
+		IEnumerator routine = HandleFadeOut();
+		Coroutine activeCoroutine = StartCoroutine(routine);
+		m_ActiveCoroutine = activeCoroutine;
 	}
 
 	[IteratorStateMachine(typeof(_003CHandleFadeOut_003Ed__12))]

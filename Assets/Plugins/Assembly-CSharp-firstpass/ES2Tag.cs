@@ -12,10 +12,10 @@ public struct ES2Tag
 
 	public ES2Tag(string tag, long position, long settingsPosition, long nextTagPosition)
 	{
-		this.tag = null;
-		this.position = 0L;
-		this.settingsPosition = 0L;
-		this.nextTagPosition = 0L;
+		this.tag = tag;
+		this.position = position;
+		this.settingsPosition = settingsPosition;
+		this.nextTagPosition = nextTagPosition;
 		isNull = false;
 	}
 

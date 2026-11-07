@@ -20,6 +20,15 @@ namespace ES3Internal
 
 		protected override void Dispose(bool disposing)
 		{
+			//IL_0016: Expected Obj, but got I4
+			bool flag = (byte)(~(isReadStream ? 1u : 0u)) != 0;
+			object obj = !flag;
+			if (obj == null)
+			{
+				alg.Encrypt(this, stream, password, bufferSize);
+			}
+			stream.Dispose();
+			base.Dispose(disposing);
 		}
 	}
 }

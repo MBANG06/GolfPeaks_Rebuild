@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System;
 namespace ES3Types
 {
 	[ES3Properties(new string[] { "r", "g", "b", "a" })]

@@ -8,6 +8,7 @@ public abstract class ABlockRenderer : CachedMonoBehaviour
 
 	public virtual void Initialize(ABlock block)
 	{
+		m_Block = block;
 	}
 
 	public virtual void Uninitialize()

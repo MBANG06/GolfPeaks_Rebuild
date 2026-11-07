@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using LSTools;
 using UnityEngine;
-
+using System.Text;
 public class LicenseManager
 {
 	public readonly AEvent OnProcessingFinished;

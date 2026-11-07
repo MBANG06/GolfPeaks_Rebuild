@@ -1,6 +1,6 @@
 using LSTools;
 using Rewired;
-
+using System;using System.Runtime.CompilerServices;using UnityEngine;
 public class MenuLevelSelectState : AGameState
 {
 	public readonly AEvent<LevelData> OnLevelRequested;
@@ -26,14 +26,30 @@ public class MenuLevelSelectState : AGameState
 
 	protected override void HandleUpdate()
 	{
+		base.HandleUpdate();
+		UpdateInput();
 	}
 
 	protected override void HandleLeave(AState nextState)
 	{
+		if (~(m_ShouldHidePanel ? 1u : 0u) == 0 && m_Panel != null)
+		{
+			m_Panel.Hide();
+		}
+		m_ShouldHidePanel = true;
+		m_Binder.Unbind();
 	}
 
 	private void UpdateInput()
 	{
+		ControllerType lastActiveControllerType = InputManager.GetLastActiveControllerType();
+		if (lastActiveControllerType != ControllerType.Custom)
+		{
+			Player rewiredPlayer = InputManager.GetRewiredPlayer();
+			UpdateWorldInput(rewiredPlayer);
+			UpdateOptionsInput(rewiredPlayer);
+		}
+		UpdateQuitInput();
 	}
 
 	private void UpdateWorldInput(Player player)
@@ -50,6 +66,7 @@ public class MenuLevelSelectState : AGameState
 
 	public void SetShouldHidePanel(bool set)
 	{
+		m_ShouldHidePanel = set;
 	}
 
 	private void UpdateCarouselScrollWheel()
@@ -58,9 +75,26 @@ public class MenuLevelSelectState : AGameState
 
 	private void HandleLevelRequested(LevelData data)
 	{
+		((AEvent<object>)(object)OnLevelRequested).Invoke((object)data);
 	}
 
 	private void HandleInputSourceChanged(Controller controller)
 	{
+		if (controller == null)
+		{
+			return;
+		}
+		ControllerType type = controller.type;
+		if (type != ControllerType.Joystick && controller.type != ControllerType.Keyboard)
+		{
+			if (m_Panel != null)
+			{
+				m_Panel.ClearNavigation();
+			}
+		}
+		else if (m_Panel != null)
+		{
+			m_Panel.ResetNavigation();
+		}
 	}
 }

@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System;
 public class AndroidTaptic
 {
 	public static long LightDuration;
@@ -42,6 +42,7 @@ public class AndroidTaptic
 
 	private void Vib()
 	{
+		Handheld.Vibrate();
 	}
 
 	public static void Vibrate()

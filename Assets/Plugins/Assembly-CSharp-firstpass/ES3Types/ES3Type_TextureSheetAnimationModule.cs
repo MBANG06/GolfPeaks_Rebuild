@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;using UnityEngine;using UnityEngine.Rendering;namespace ES3Types
 {
 	[ES3Properties(new string[]
 	{

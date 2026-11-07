@@ -1,7 +1,7 @@
 using LSTools;
 using Rewired;
 using UnityEngine;
-
+using System;
 public class UIInputView : AUIBehaviour
 {
 	[SerializeField]

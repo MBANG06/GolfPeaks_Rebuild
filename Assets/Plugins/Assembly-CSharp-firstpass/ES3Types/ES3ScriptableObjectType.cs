@@ -1,11 +1,11 @@
 using System;
-
+using System.Collections;using ES3Internal;using UnityEngine;
 namespace ES3Types
 {
 	public abstract class ES3ScriptableObjectType : ES3ObjectType
 	{
 		public ES3ScriptableObjectType(Type type)
-			: base(null)
+			: base(type)
 		{
 		}
 

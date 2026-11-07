@@ -15,11 +15,29 @@ namespace ES3Types
 		public abstract void Write(object obj, ES3Writer writer, ES3.ReferenceMode memberReferenceMode);
 
 		public ES3CollectionType(Type type)
+			: base(type)
 		{
+			//IL_007a: Expected Obj, but got I4
+			Type[] elementTypes = ES3Reflection.GetElementTypes(type);
+			if (elementTypes != null)
+			{
+				ES3Type eS3Type = (elementType = ES3TypeMgr.GetOrCreateES3Type(elementTypes[0], throwException: false));
+				isCollection = true;
+				if ((object)(eS3Type != null) == null)
+				{
+					base.type = null;
+				}
+				return;
+			}
+			NullReferenceException ex = new NullReferenceException();
+			throw new IndexOutOfRangeException();
 		}
 
 		public ES3CollectionType(Type type, ES3Type elementType)
+			: base(type)
 		{
+			this.elementType = elementType;
+			isCollection = true;
 		}
 
 		public override void Write(object obj, ES3Writer writer)

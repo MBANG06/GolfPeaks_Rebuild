@@ -30,26 +30,23 @@ public class ES2Auto : MonoBehaviour
 		public ES2Auto _003C_003E4__this;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CSaveRoutine_003Ed__44(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -210,10 +207,74 @@ public class ES2Auto : MonoBehaviour
 
 	public void Save()
 	{
+		if (~(savePosition ? 1u : 0u) == 0)
+		{
+			SavePosition();
+		}
+		if (~(saveRotation ? 1u : 0u) == 0)
+		{
+			SaveRotation();
+		}
+		if (~(saveScale ? 1u : 0u) == 0)
+		{
+			SaveScale();
+		}
+		if (~(saveMesh ? 1u : 0u) == 0)
+		{
+			SaveMesh();
+		}
+		if (~(saveSphereCollider ? 1u : 0u) == 0)
+		{
+			SaveSphereCollider();
+		}
+		if (~(saveBoxCollider ? 1u : 0u) == 0)
+		{
+			SaveBoxCollider();
+		}
+		if (~(saveCapsuleCollider ? 1u : 0u) == 0)
+		{
+			SaveCapsuleCollider();
+		}
+		if (~(saveMeshCollider ? 1u : 0u) == 0)
+		{
+			SaveMeshCollider();
+		}
 	}
 
 	public void Load()
 	{
+		if (~(savePosition ? 1u : 0u) == 0)
+		{
+			LoadPosition();
+		}
+		if (~(saveRotation ? 1u : 0u) == 0)
+		{
+			LoadRotation();
+		}
+		if (~(saveScale ? 1u : 0u) == 0)
+		{
+			LoadScale();
+		}
+		if (~(saveMesh ? 1u : 0u) == 0)
+		{
+			LoadMesh();
+		}
+		if (~(saveSphereCollider ? 1u : 0u) == 0)
+		{
+			LoadSphereCollider();
+		}
+		if (~(saveBoxCollider ? 1u : 0u) == 0)
+		{
+			LoadBoxCollider();
+		}
+		if (~(saveCapsuleCollider ? 1u : 0u) == 0)
+		{
+			LoadCapsuleCollider();
+		}
+		if (~(saveMeshCollider ? 1u : 0u) == 0)
+		{
+			LoadMeshCollider();
+		}
 	}
 
 	[IteratorStateMachine(typeof(_003CSaveRoutine_003Ed__44))]
@@ -224,22 +285,58 @@ public class ES2Auto : MonoBehaviour
 
 	private void OnApplicationQuit()
 	{
+		if (~(isPlayMaker ? 1u : 0u) != 0)
+		{
+			isQuitting = true;
+			Save();
+		}
 	}
 
 	private void OnDisable()
 	{
+		//IL_0049: Expected Obj, but got I4
+		if (~(isPlayMaker ? 1u : 0u) != 0 && ~(saveOnDisable ? 1u : 0u) == 0)
+		{
+			bool flag = (byte)(~(isQuitting ? 1u : 0u)) != 0;
+			object obj = !flag;
+			if (obj == null)
+			{
+				Save();
+			}
+		}
 	}
 
 	private void Awake()
 	{
+		InitializeSettings();
+		if (~(isPlayMaker ? 1u : 0u) != 0)
+		{
+			if (~(saveOnInterval ? 1u : 0u) == 0)
+			{
+				IEnumerator routine = SaveRoutine();
+				Coroutine coroutine = StartCoroutine(routine);
+			}
+			if (~(loadOnAwake ? 1u : 0u) == 0)
+			{
+				Load();
+			}
+		}
 	}
 
 	private void Start()
 	{
+		if (~(isPlayMaker ? 1u : 0u) != 0 && ~(loadOnStart ? 1u : 0u) == 0)
+		{
+			Load();
+		}
 	}
 
 	private void OnEnable()
 	{
+		if (~(isPlayMaker ? 1u : 0u) != 0 && ~(loadOnEnable ? 1u : 0u) == 0)
+		{
+			Load();
+		}
 	}
 
 	private string GetFullFilename(string tagExtension)

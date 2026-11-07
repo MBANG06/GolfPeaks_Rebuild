@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;using UnityEngine;namespace ES3Types
 {
 	[ES3Properties(new string[] { "time", "value", "inTangent", "outTangent" })]
 	public class ES3Type_Keyframe : ES3Type

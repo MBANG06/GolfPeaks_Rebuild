@@ -1,5 +1,5 @@
 using System;
-
+using ES3Internal;
 namespace ES3Types
 {
 	public class ES3Type_enum : ES3Type

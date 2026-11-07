@@ -4,7 +4,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Rewired.Utils.Interfaces;
 using UnityEngine;
-
+using Rewired.Internal;using Rewired.Utils.Platforms.Android;
 namespace Rewired.Utils
 {
 	[EditorBrowsable(EditorBrowsableState.Never)]
@@ -34,9 +34,19 @@ namespace Rewired.Utils
 			}
 		}
 
-		public bool isEditorPaused => false;
+		public bool isEditorPaused 		{
+			get
+			{
+				return _isEditorPaused;
+			}
+		}
 
-		public bool UnityInput_IsTouchPressureSupported => false;
+		public bool UnityInput_IsTouchPressureSupported 		{
+			get
+			{
+				return Input.touchPressureSupported;
+			}
+		}
 
 		public event Action<bool> EditorPausedStateChangedEvent
 		{
@@ -66,7 +76,7 @@ namespace Rewired.Utils
 
 		public object GetPlatformInitializer()
 		{
-			return null;
+			return Main.GetPlatformInitializer();
 		}
 
 		public string GetFocusedEditorWindowTitle()
@@ -91,6 +101,7 @@ namespace Rewired.Utils
 
 		public ulong XboxOneInput_GetControllerId(uint unityJoystickId)
 		{
+			//IL_0006: Expected I8, but got I4
 			return 0uL;
 		}
 
@@ -148,17 +159,17 @@ namespace Rewired.Utils
 
 		public float UnityInput_GetTouchPressure(ref Touch touch)
 		{
-			return 0f;
+			return touch.pressure;
 		}
 
 		public float UnityInput_GetTouchMaximumPossiblePressure(ref Touch touch)
 		{
-			return 0f;
+			return touch.maximumPossiblePressure;
 		}
 
 		public IControllerTemplate CreateControllerTemplate(Guid typeGuid, object payload)
 		{
-			return null;
+			return ControllerTemplateFactory.Create(typeGuid, payload);
 		}
 
 		public Type[] GetControllerTemplateTypes()

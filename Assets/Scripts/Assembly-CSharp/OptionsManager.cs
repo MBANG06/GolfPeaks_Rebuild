@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-
+using System;using LSTools;using Rewired;
 public class OptionsManager
 {
 	private SaveManager m_Save;
@@ -125,16 +125,14 @@ public class OptionsManager
 	}
 
 	public bool DEBUG_ExpoMode
-	{
-		get
+{		get
 		{
 			return false;
 		}
 		set
 		{
 		}
-	}
-
+}
 	public bool DEBUG_UnlockAll
 	{
 		get
@@ -146,34 +144,39 @@ public class OptionsManager
 		}
 	}
 
-	public bool DirtyVisuals => false;
+	public bool DirtyVisuals 	{
+		get
+		{
+			return m_DirtyVisuals;
+		}
+	}
 
 	public List<Resolution> AvailableResolutions => null;
 
 	private Resolution BiggestResolution => default;
 
 	public string Resolution
-	{
-		get
+{		get
 		{
 			return null;
 		}
 		set
 		{
+			m_DirtyResolution = value;
+			m_DirtyVisuals = true;
 		}
-	}
-
+}
 	public int WindowMode
-	{
-		get
+{		get
 		{
 			return 0;
 		}
 		set
 		{
+			m_DirtyWindowMode = value;
+			m_DirtyVisuals = true;
 		}
-	}
-
+}
 	public bool IsReduceMotionOn
 	{
 		get
@@ -191,6 +194,8 @@ public class OptionsManager
 
 	private void UpdateLanguage()
 	{
+		string language = Language;
+		LocalizationManager.Language = language;
 	}
 
 	private void UpdateMusicVolume()
@@ -215,6 +220,7 @@ public class OptionsManager
 
 	private void UpdateVSync()
 	{
+		QualitySettings.vSyncCount = 0;
 	}
 
 	public string Res2Str(Resolution res)
@@ -233,6 +239,13 @@ public class OptionsManager
 
 	private void UpdateResolution()
 	{
+		string resolution = Resolution;
+		Resolution resolution2 = Str2Res(resolution);
+		Resolution resolution3 = default;
+		int width = resolution3.width;
+		int height = resolution3.height;
+		int windowMode = WindowMode;
+		Screen.SetResolution(width, height, (FullScreenMode)windowMode);
 	}
 
 	private void UpdateWindowMode()

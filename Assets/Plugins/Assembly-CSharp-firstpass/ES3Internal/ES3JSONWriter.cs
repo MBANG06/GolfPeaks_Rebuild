@@ -1,5 +1,5 @@
 using System.IO;
-
+using System;using System.Globalization;using System.Text;
 namespace ES3Internal
 {
 	internal class ES3JSONWriter : ES3Writer
@@ -9,7 +9,7 @@ namespace ES3Internal
 		private bool isFirstProperty;
 
 		public ES3JSONWriter(Stream stream, ES3Settings settings)
-			: base(null, writeHeaderAndFooter: false, overwriteKeys: false)
+			: this(stream, settings, writeHeaderAndFooter: true, mergeKeys: true)
 		{
 		}
 
@@ -24,6 +24,10 @@ namespace ES3Internal
 
 		internal override void WritePrimitive(float value)
 		{
+			CultureInfo invariantCulture = CultureInfo.InvariantCulture;
+			float num = default;
+			string value2 = num.ToString(invariantCulture);
+			baseWriter.Write(value2);
 		}
 
 		internal override void WritePrimitive(bool value)
@@ -36,6 +40,10 @@ namespace ES3Internal
 
 		internal override void WritePrimitive(double value)
 		{
+			CultureInfo invariantCulture = CultureInfo.InvariantCulture;
+			double num = default;
+			string value2 = num.ToString(invariantCulture);
+			baseWriter.Write(value2);
 		}
 
 		internal override void WritePrimitive(long value)
@@ -68,6 +76,9 @@ namespace ES3Internal
 
 		internal override void WritePrimitive(char value)
 		{
+			char c = default;
+			string value2 = c.ToString();
+			WritePrimitive(value2);
 		}
 
 		internal override void WritePrimitive(byte[] value)
@@ -161,6 +172,7 @@ namespace ES3Internal
 
 		public override void Dispose()
 		{
+			baseWriter.Dispose();
 		}
 	}
 }

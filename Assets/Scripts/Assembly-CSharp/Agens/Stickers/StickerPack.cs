@@ -20,41 +20,38 @@ namespace Agens.Stickers
 
 		[SerializeField]
 		[Tooltip("Small: (300px * 300px), 4 sticker a row \nMedium: (408px * 408px), 3 sticker a row \nLarge: (618px * 618px), 2 sticker a row \n")]
-		private StickerSize size;
+		private StickerSize size= StickerSize.Medium;
 
 		public List<Sticker> Stickers;
 
 		public string Title
-		{
-			get
+{			get
 			{
 				return null;
 			}
 			set
 			{
+				title = value;
 			}
-		}
-
+}
 		public string BundleId
-		{
-			get
+{			get
 			{
 				return null;
 			}
 			set
 			{
+				bundleId = value;
 			}
-		}
-
+}
 		public StickerSize Size
-		{
-			get
+{			get
 			{
-				return StickerSize.Small;
+				return size;
 			}
 			set
 			{
+				size = value;
 			}
-		}
-	}
+}	}
 }

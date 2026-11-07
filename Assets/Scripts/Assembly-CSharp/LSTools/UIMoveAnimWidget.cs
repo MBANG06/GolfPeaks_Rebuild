@@ -9,7 +9,7 @@ namespace LSTools
 		protected RectTransform m_AnimTransform;
 
 		[SerializeField]
-		private AnimationCurve m_MovementCurve;
+		private AnimationCurve m_MovementCurve= AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
 		[SerializeField]
 		private bool m_UseAbsolute;

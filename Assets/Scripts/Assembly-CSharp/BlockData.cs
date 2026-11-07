@@ -1,4 +1,4 @@
-public struct BlockData
+using System;public struct BlockData
 {
 	public int X;
 
@@ -18,12 +18,12 @@ public struct BlockData
 
 	public BlockData(int x, int y, int type, int elevation, EDirection direction, int additional = 0)
 	{
-		X = 0;
-		Y = 0;
-		Type = 0;
-		Elevation = 0;
-		Direction = EDirection.NW;
-		Additional = 0;
+		X = x;
+		Y = y;
+		Type = type;
+		Elevation = elevation;
+		Direction = direction;
+		Additional = additional;
 	}
 
 	public BlockData(int x, int y, string[] data)

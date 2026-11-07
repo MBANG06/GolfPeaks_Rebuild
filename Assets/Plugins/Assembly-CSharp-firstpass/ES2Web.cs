@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using UnityEngine;
-
+using System.Buffers;using System.Text;using MoodkieSecurity;
 public class ES2Web
 {
 	public enum HashType
@@ -23,26 +23,23 @@ public class ES2Web
 		public ES2Web _003C_003E4__this;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CDelete_003Ed__51(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -77,26 +74,23 @@ public class ES2Web
 		public ES2Web _003C_003E4__this;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CDownload_003Ed__50(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -131,26 +125,23 @@ public class ES2Web
 		public ES2Web _003C_003E4__this;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CDownloadFilenames_003Ed__48(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -251,26 +242,23 @@ public class ES2Web
 		private ES2Writer _003Cwriter_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CUpload_003Ed__19(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -313,26 +301,23 @@ public class ES2Web
 		private ES2Writer _003Cwriter_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CUpload_003Ed__20(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -375,26 +360,23 @@ public class ES2Web
 		private ES2Writer _003Cwriter_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CUpload_003Ed__21(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -437,26 +419,23 @@ public class ES2Web
 		private ES2Writer _003Cwriter_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CUpload_003Ed__22(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -499,26 +478,23 @@ public class ES2Web
 		private ES2Writer _003Cwriter_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CUpload_003Ed__23(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -561,26 +537,23 @@ public class ES2Web
 		private ES2Writer _003Cwriter_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CUpload_003Ed__24(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -623,26 +596,23 @@ public class ES2Web
 		private ES2Writer _003Cwriter_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CUpload_003Ed__25(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -685,26 +655,23 @@ public class ES2Web
 		private ES2Writer _003Cwriter_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CUpload_003Ed__26(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -745,26 +712,23 @@ public class ES2Web
 		public string file;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CUploadFile_003Ed__30(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -801,26 +765,23 @@ public class ES2Web
 		public Texture2D tex;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CUploadImage_003Ed__29(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -857,26 +818,23 @@ public class ES2Web
 		public byte[] data;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CUploadRaw_003Ed__28(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -915,13 +873,41 @@ public class ES2Web
 
 	public WWW www;
 
-	public byte[] data => null;
+	public byte[] data 	{
+		get
+		{
+			if (www != null)
+			{
+				return www.bytes;
+			}
+			return (byte[])(object)new NullReferenceException();
+		}
+	}
 
-	public string text => null;
+	public string text 	{
+		get
+		{
+			if (www != null)
+			{
+				return www.text;
+			}
+			return (string)(object)new NullReferenceException();
+		}
+	}
 
-	public float progress => 0f;
+	public float progress 	{
+		get
+		{
+			return www.progress;
+		}
+	}
 
-	public float uploadProgress => 0f;
+	public float uploadProgress 	{
+		get
+		{
+			return www.uploadProgress;
+		}
+	}
 
 	public ES2Web(string identifier)
 	{
@@ -987,7 +973,13 @@ public class ES2Web
 
 	public IEnumerator UploadRaw(string data)
 	{
-		return null;
+		Encoding uTF = Encoding.UTF8;
+		if (uTF != null)
+		{
+			byte[] bytes = uTF.GetBytes(data);
+			return UploadRaw(bytes);
+		}
+		return (IEnumerator)new NullReferenceException();
 	}
 
 	[IteratorStateMachine(typeof(_003CUploadRaw_003Ed__28))]
@@ -1010,12 +1002,25 @@ public class ES2Web
 
 	public Texture2D LoadImage()
 	{
-		return null;
+		CheckWWWUsage();
+		CheckDownloadUsage();
+		if (www != null)
+		{
+			byte[] bytes = www.bytes;
+			return ES2.LoadImage(bytes);
+		}
+		return (Texture2D)(object)new NullReferenceException();
 	}
 
 	public byte[] LoadRaw()
 	{
-		return null;
+		CheckWWWUsage();
+		CheckDownloadUsage();
+		if (www != null)
+		{
+			return www.bytes;
+		}
+		return (byte[])(object)new NullReferenceException();
 	}
 
 	public T Load<T>(string tag)
@@ -1073,18 +1078,30 @@ public class ES2Web
 
 	public void SaveToFile(string identifier)
 	{
+		ES2.Delete(identifier);
+		byte[] bytes = www.bytes;
+		ES2.SaveRaw(bytes, identifier);
 	}
 
 	public void SaveToFile(string identifier, ES2Settings settings)
 	{
+		ES2.Delete(identifier);
+		byte[] bytes = www.bytes;
+		ES2Settings eS2Settings = settings.Clone(identifier);
+		ES2.SaveRaw(bytes, identifier, eS2Settings);
 	}
 
 	public void AppendToFile(string identifier)
 	{
+		byte[] bytes = www.bytes;
+		ES2.AppendRaw(bytes, identifier);
 	}
 
 	public void AppendToFile(string identifier, ES2Settings settings)
 	{
+		byte[] bytes = www.bytes;
+		ES2Settings eS2Settings = settings.Clone(identifier);
+		ES2.AppendRaw(bytes, identifier, eS2Settings);
 	}
 
 	[IteratorStateMachine(typeof(_003CDownloadFilenames_003Ed__48))]

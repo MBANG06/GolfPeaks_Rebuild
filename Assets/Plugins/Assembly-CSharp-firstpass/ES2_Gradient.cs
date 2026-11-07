@@ -1,5 +1,5 @@
 using System.ComponentModel;
-
+using System;using UnityEngine;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed class ES2_Gradient : ES2Type
 {

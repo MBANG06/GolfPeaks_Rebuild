@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using LSTools;
 using UnityEngine;
 using UnityEngine.UI;
-
+using System.Runtime.CompilerServices;using Rewired;using TMPro;using UnityEngine.EventSystems;using UnityEngine.SceneManagement;using UnityEngine.SocialPlatforms;
 public class UIMenuOptionsPanel : AUIPanel
 {
 	public readonly AEvent OnClearSaveRequested;
@@ -151,20 +151,45 @@ public class UIMenuOptionsPanel : AUIPanel
 	[SerializeField]
 	private RectTransform m_Contents;
 
-	protected override bool m_InitializeVisible => false;
+	protected override bool m_InitializeVisible 	{
+		get
+		{
+			return false;
+		}
+	}
 
-	public RectTransform Contents => null;
+	public RectTransform Contents 	{
+		get
+		{
+			return m_Contents;
+		}
+	}
 
 	protected override void Awake()
 	{
+		base.Awake();
+		GameObject gameObject = m_OptionButtonTemplate.gameObject;
+		gameObject.SetActive(value: false);
+		GameObject gameObject2 = m_ButtonTemplate.gameObject;
+		gameObject2.SetActive(value: false);
+		GameObject gameObject3 = m_ShuffleButtonTemplate.gameObject;
+		gameObject3.SetActive(value: false);
+		GameObject gameObject4 = m_MessageTemplate.gameObject;
+		gameObject4.SetActive(value: false);
+		GameObject gameObject5 = m_CategoryTemplate.gameObject;
+		gameObject5.SetActive(value: false);
 	}
 
 	public override void Initialize()
 	{
+		base.Initialize();
+		InitializeOptions();
 	}
 
 	protected override void HandleShow()
 	{
+		base.HandleShow();
+		ResetSelection();
 	}
 
 	public void ResetSelection()
@@ -173,6 +198,18 @@ public class UIMenuOptionsPanel : AUIPanel
 
 	public void ResetSelectionToClearSave()
 	{
+		if (m_ClearButton != null)
+		{
+			EventSystem current = EventSystem.current;
+			if (current != null)
+			{
+				EventSystem current2 = EventSystem.current;
+				GameObject selectedGameObject = m_ClearButton.gameObject;
+				current2.SetSelectedGameObject(selectedGameObject);
+				return;
+			}
+		}
+		ResetSelection();
 	}
 
 	protected void InitializeOptions()
@@ -215,6 +252,13 @@ public class UIMenuOptionsPanel : AUIPanel
 
 	private void HandleButtonSelected(UIButton button)
 	{
+		RectTransform rectTransform = button.RectTransform;
+		AdjustScrollRectPosition(rectTransform);
+		int touchCount = InputManager.GetTouchCount();
+		if (touchCount == 0)
+		{
+			GolfManager.PlaySFX((ESFXType)touchCount);
+		}
 	}
 
 	private void HandleShuffleSelected(UIOptionShuffle shuffle)
@@ -223,6 +267,7 @@ public class UIMenuOptionsPanel : AUIPanel
 
 	private void HandleButtonClicked()
 	{
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
 	}
 
 	private void HandleLanguageChanged(int value)
@@ -289,10 +334,42 @@ public class UIMenuOptionsPanel : AUIPanel
 
 	private void HandleClearDataRequested()
 	{
+		OnClearSaveRequested.Invoke();
 	}
 
 	private void HandleApplyChangesRequested()
 	{
+		//IL_007e: Expected Obj, but got I4
+		m_Options.ApplyChanges();
+		GameObject gameObject = m_VSyncButton.gameObject;
+		EventSystem current;
+		Component component;
+		if (gameObject != null)
+		{
+			current = EventSystem.current;
+			bool flag = (object)m_VSyncButton == null;
+			object obj = !flag;
+			component = m_VSyncButton;
+			if (obj == null)
+			{
+				throw new NullReferenceException();
+			}
+		}
+		else
+		{
+			GameObject gameObject2 = m_MusicShuffle.gameObject;
+			if (!(gameObject2 != null))
+			{
+				goto IL_011b;
+			}
+			current = EventSystem.current;
+			component = m_MusicShuffle;
+		}
+		GameObject selectedGameObject = component.gameObject;
+		current.SetSelectedGameObject(selectedGameObject);
+		goto IL_011b;
+		IL_011b:
+		m_ApplyChangesButton.DeactivateButton();
 	}
 
 	private void HandleLevelUnlockRequested()
@@ -305,6 +382,7 @@ public class UIMenuOptionsPanel : AUIPanel
 
 	private void HandleLVLTestRequested()
 	{
+		SceneManager.LoadScene(4);
 	}
 
 	protected void SetShuffleState(UIOptionShuffle shuffle, int value, int upBorder, int downBorder = 0)

@@ -46,7 +46,12 @@ public class AudioManager : MonoBehaviour
 
 	public static readonly Vector2 VOLUME_RANGE;
 
-	public MusicPlayer MusicPlayer => null;
+	public MusicPlayer MusicPlayer 	{
+		get
+		{
+			return m_MusicPlayer;
+		}
+	}
 
 	public void Initialize()
 	{
@@ -58,14 +63,23 @@ public class AudioManager : MonoBehaviour
 
 	private void Start()
 	{
+		if (m_Options != null)
+		{
+			UpdateMusicVolume();
+			UpdateSFXVolume();
+		}
 	}
 
 	public void PlaySFX(ESFXType type)
 	{
+		AudioManager sourceSFX = (AudioManager)(object)GetSourceSFX(type);
+		sourceSFX.PlaySource((AudioSource)(object)sourceSFX);
 	}
 
 	public void StopSFX(ESFXType type)
 	{
+		AudioManager sourceSFX = (AudioManager)(object)GetSourceSFX(type);
+		sourceSFX.StopSource((AudioSource)(object)sourceSFX);
 	}
 
 	protected virtual AudioSource GetSourceSFX(ESFXType type)
@@ -75,14 +89,50 @@ public class AudioManager : MonoBehaviour
 
 	public void PlaySource(AudioSource source)
 	{
+		//IL_00be: Expected Obj, but got I4
+		if (!(source != null))
+		{
+			return;
+		}
+		AudioClip clip = source.clip;
+		if (!(clip != null))
+		{
+			return;
+		}
+		if (source.isPlaying)
+		{
+			bool loop = source.loop;
+			bool flag = !loop;
+			object obj = !flag;
+			if (obj == null)
+			{
+				source.Stop();
+			}
+		}
+		if (!source.isPlaying)
+		{
+			source.Play();
+		}
 	}
 
 	public void StopSource(AudioSource source)
 	{
+		if (source != null)
+		{
+			AudioClip clip = source.clip;
+			if (clip != null && source.isPlaying)
+			{
+				source.Stop();
+			}
+		}
 	}
 
 	public void FadeOutMusic()
 	{
+		if (m_MusicPlayer != null)
+		{
+			m_MusicPlayer.FadeOut();
+		}
 	}
 
 	public bool IsMusicActive()
@@ -101,6 +151,14 @@ public class AudioManager : MonoBehaviour
 
 	public void ToggleMusicVolume()
 	{
+		if (m_Mixer != null && m_Options != null)
+		{
+			int musicVolume = m_Options.MusicVolume;
+			int num = musicVolume - 10;
+			int musicVolume2 = ((num < 0) ? 100 : num);
+			m_Options.MusicVolume = musicVolume2;
+			UpdateMusicVolume();
+		}
 	}
 
 	public bool IsSFXActive()
@@ -119,16 +177,38 @@ public class AudioManager : MonoBehaviour
 
 	public void ToggleSFXVolume()
 	{
+		if (m_Mixer != null && m_Options != null)
+		{
+			int sFXVolume = m_Options.SFXVolume;
+			int num = sFXVolume - 10;
+			int sFXVolume2 = ((num < 0) ? 100 : num);
+			m_Options.SFXVolume = sFXVolume2;
+			UpdateSFXVolume();
+		}
 	}
 
 	private float GetMixerValue(string name)
 	{
-		return 0f;
+		//IL_002d: Expected F4, but got I4
+		bool flag = m_Mixer != null;
+		bool flag2 = !flag;
+		float result = 0f;
+		if (!flag2)
+		{
+			bool flag3 = m_Mixer.GetFloat(name, out var value);
+			result = value;
+		}
+		return result;
 	}
 
 	private int ToggleIntVolume(int value)
 	{
-		return 0;
+		int num = value - 10;
+		if (num >= 0)
+		{
+			return num;
+		}
+		return 100;
 	}
 
 	private float CalculateFloatVolume(int value)

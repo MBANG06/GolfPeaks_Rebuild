@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using LSTools;
 [RequireComponent(typeof(SpriteRenderer))]
 public abstract class ASpriteBlockRenderer : ABlockRenderer
 {
@@ -8,10 +8,13 @@ public abstract class ASpriteBlockRenderer : ABlockRenderer
 
 	public override void Initialize(ABlock block)
 	{
+		m_Block = block;
+		FindReferences();
 	}
 
 	private void OnValidate()
 	{
+		FindReferences();
 	}
 
 	private void FindReferences()

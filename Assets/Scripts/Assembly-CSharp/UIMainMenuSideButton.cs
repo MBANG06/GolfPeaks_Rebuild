@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
-
+using System;using LSTools;
 public class UIMainMenuSideButton : UIMainMenuButton
 {
 	[SerializeField]
@@ -17,6 +17,8 @@ public class UIMainMenuSideButton : UIMainMenuButton
 
 	protected override void Awake()
 	{
+		base.Awake();
+		SetHighlight(set: false);
 	}
 
 	public void SetData(UIMainMenuSideButtonData data)
@@ -25,13 +27,26 @@ public class UIMainMenuSideButton : UIMainMenuButton
 
 	public void SetHighlight(bool set)
 	{
+		if ((object)m_Highlight != null)
+		{
+			GameObject gameObject = m_Highlight.gameObject;
+			gameObject.SetActive(set);
+		}
 	}
 
 	public void SetGamepad(Sprite gamepadIcon)
 	{
+		if (m_GamepadIcon != null)
+		{
+			m_GamepadIcon.sprite = gamepadIcon;
+		}
 	}
 
 	public void SetKeyboard(Sprite keyboardIcon)
 	{
+		if (m_KeyboardIcon != null)
+		{
+			m_KeyboardIcon.sprite = keyboardIcon;
+		}
 	}
 }

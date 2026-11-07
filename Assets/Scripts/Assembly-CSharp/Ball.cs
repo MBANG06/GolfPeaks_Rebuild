@@ -20,26 +20,23 @@ public class Ball : CachedMonoBehaviour
 		private float _003Ctimer_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CCor_MoveRotationAnim_003Ed__106(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -80,26 +77,23 @@ public class Ball : CachedMonoBehaviour
 		private Vector3 _003Cscale_003E5__3;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CCor_WallBounceAnim_003Ed__103(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -136,26 +130,23 @@ public class Ball : CachedMonoBehaviour
 		private bool _003Cresult_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CExecuteActionQueue_003Ed__91(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -240,7 +231,12 @@ public class Ball : CachedMonoBehaviour
 
 	private const float BALL_ROTATION_OFFSET = 30f;
 
-	public BallAimVisual AimVisual => null;
+	public BallAimVisual AimVisual 	{
+		get
+		{
+			return m_AimVisual;
+		}
+	}
 
 	public EDirection Direction { get; set; }
 
@@ -250,23 +246,22 @@ public class Ball : CachedMonoBehaviour
 
 	public bool InAir { get; private set; }
 
-	public bool IsLanding => false;
-
+	public bool IsLanding 	=> false;
 	public bool IsOutOfBounds { get; private set; }
 
 	public bool JustBouncedOffWall { get; private set; }
 
 	public ABlock CurrentLogicBlock
-	{
-		get
+{		get
 		{
-			return null;
+			return m_CurrentLogicBlock;
 		}
 		set
 		{
+			m_CurrentLogicBlock = value;
+			PrevLogicBlock = m_CurrentLogicBlock;
 		}
-	}
-
+}
 	public ABlock PrevLogicBlock { get; set; }
 
 	public ABlock StartMoveBlock { get; private set; }
@@ -283,10 +278,24 @@ public class Ball : CachedMonoBehaviour
 
 	public void Initialize(ABlock block)
 	{
+		//IL_001d: Expected I4, but got I8
+		//IL_001d: Expected I4, but got I8
+		SetCurrentTerrainType(EBlockTerrainType.None, -1, isLanding: true);
+		Vector3 localScale = m_ShadowTransform.localScale;
+		Vector3 initialShadowScale = default;
+		m_InitialShadowScale = initialShadowScale;
+		ForcePosition(block);
+		Air = 0;
+		Roll = 0;
+		GameObject gameObject = m_TrailTemplate.gameObject;
+		gameObject.SetActive(value: false);
+		UnparentCurrentTrail();
 	}
 
 	public void Uninitialize()
 	{
+		GolfManager.StopSFX(ESFXType.IceSlide);
+		GolfManager.StopSFX(ESFXType.Conveyor);
 	}
 
 	public void ForcePosition(ABlock block, bool forcePrev = true)
@@ -303,6 +312,8 @@ public class Ball : CachedMonoBehaviour
 
 	public void SetShadowVisibility(bool set)
 	{
+		GameObject gameObject = m_ShadowTransform.gameObject;
+		gameObject.SetActive(set);
 	}
 
 	public void Launch(Card card, EDirection dir)
@@ -311,11 +322,19 @@ public class Ball : CachedMonoBehaviour
 
 	public void AddAction(AAction action)
 	{
+		m_ActionQueue.AddAction(action);
 	}
 
 	public bool CancelExecution()
 	{
-		return false;
+		if (m_ActionQueueCoroutine != null)
+		{
+			StopCoroutine(m_ActionQueueCoroutine);
+			ResetWallBounceAnim();
+			FinishExecution();
+		}
+		bool flag = m_ActionQueueCoroutine == null;
+		return !flag;
 	}
 
 	[IteratorStateMachine(typeof(_003CExecuteActionQueue_003Ed__91))]
@@ -326,6 +345,17 @@ public class Ball : CachedMonoBehaviour
 
 	private void FinishExecution()
 	{
+		//IL_006c: Expected I4, but got I8
+		//IL_006c: Expected I4, but got I8
+		m_ActionQueueCoroutine = null;
+		UnparentCurrentTrail();
+		if (m_MoveRotationAnimCoroutine != null)
+		{
+			StopCoroutine(m_MoveRotationAnimCoroutine);
+			m_MoveRotationAnimCoroutine = null;
+		}
+		SetShadowVisibility(set: true);
+		SetCurrentTerrainType(EBlockTerrainType.None, -1, isLanding: true);
 	}
 
 	public void ConsumeMove()
@@ -334,6 +364,8 @@ public class Ball : CachedMonoBehaviour
 
 	public void AbsorbMove()
 	{
+		Air = 0;
+		Roll = 0;
 	}
 
 	public void SetOutOfBounds(bool set)
@@ -346,6 +378,12 @@ public class Ball : CachedMonoBehaviour
 
 	public void UnparentCurrentTrail()
 	{
+		if (m_CurrentTrail != null)
+		{
+			Transform transform = m_CurrentTrail.transform;
+			transform.parent = null;
+			m_CurrentTrail = null;
+		}
 	}
 
 	public void ClearActiveTrails()
@@ -354,18 +392,73 @@ public class Ball : CachedMonoBehaviour
 
 	public void SetCurrentTerrainType(EBlockTerrainType type)
 	{
+		//IL_001d: Expected I4, but got I8
+		//IL_001d: Expected I4, but got I8
+		SetCurrentTerrainType(EBlockTerrainType.None, -1, isLanding: true);
 	}
 
 	public void SetCurrentTerrainType(EBlockTerrainType type, int air, bool isLanding)
 	{
+		if (CurrentTerrainType == type && !isLanding)
+		{
+			return;
+		}
+		ESFXType type2;
+		if (CurrentTerrainType != EBlockTerrainType.Ice)
+		{
+			if (CurrentTerrainType != EBlockTerrainType.Conveyor)
+			{
+				goto IL_009b;
+			}
+			type2 = ESFXType.Conveyor;
+		}
+		else
+		{
+			type2 = ESFXType.IceSlide;
+		}
+		GolfManager.StopSFX(type2);
+		goto IL_009b;
+		IL_009b:
+		CurrentTerrainType = type;
+		if (air < 1 || isLanding)
+		{
+			ESFXType type3;
+			switch (type)
+			{
+			case EBlockTerrainType.Ice:
+				type3 = ESFXType.IceSlide;
+				break;
+			default:
+				return;
+			case EBlockTerrainType.Conveyor:
+				type3 = ESFXType.Conveyor;
+				break;
+			}
+			GolfManager.PlaySFX(type3);
+		}
 	}
 
 	public void StopTerrainTypeSounds()
 	{
+		GolfManager.StopSFX(ESFXType.IceSlide);
+		GolfManager.StopSFX(ESFXType.Conveyor);
 	}
 
 	public void PlayWallBounceAnim(EDirection dir)
 	{
+		//IL_0024: Expected Obj, but got I4
+		//IL_0053: Expected Obj, but got I8
+		ResetWallBounceAnim();
+		m_WallBounceParticles.Play();
+		object obj = dir + 1;
+		if (obj != null)
+		{
+			object obj2 = (long)dir & 0xFFFFFFFDL;
+			bool useX = obj2 == null;
+			IEnumerator routine = Cor_WallBounceAnim(useX);
+			Coroutine wallBounceAnimCoroutine = StartCoroutine(routine);
+			m_WallBounceAnimCoroutine = wallBounceAnimCoroutine;
+		}
 	}
 
 	[IteratorStateMachine(typeof(_003CCor_WallBounceAnim_003Ed__103))]
@@ -380,6 +473,14 @@ public class Ball : CachedMonoBehaviour
 
 	private void PlayMoveRotationAnim()
 	{
+		if (m_MoveRotationAnimCoroutine != null)
+		{
+			StopCoroutine(m_MoveRotationAnimCoroutine);
+			m_MoveRotationAnimCoroutine = null;
+		}
+		IEnumerator routine = Cor_MoveRotationAnim();
+		Coroutine moveRotationAnimCoroutine = StartCoroutine(routine);
+		m_MoveRotationAnimCoroutine = moveRotationAnimCoroutine;
 	}
 
 	[IteratorStateMachine(typeof(_003CCor_MoveRotationAnim_003Ed__106))]
@@ -390,5 +491,10 @@ public class Ball : CachedMonoBehaviour
 
 	private void FinishMoveRotationAnim()
 	{
+		if (m_MoveRotationAnimCoroutine != null)
+		{
+			StopCoroutine(m_MoveRotationAnimCoroutine);
+			m_MoveRotationAnimCoroutine = null;
+		}
 	}
 }

@@ -1,6 +1,6 @@
 using LSTools;
 using Rewired;
-
+using System;
 public class PlayForceUndoState : AGameState
 {
 	public readonly AEvent OnFinished;
@@ -26,6 +26,8 @@ public class PlayForceUndoState : AGameState
 
 	protected override void HandleUpdate()
 	{
+		base.HandleUpdate();
+		UpdateInput();
 	}
 
 	protected override void HandleLeave(AState nextState)
@@ -34,6 +36,12 @@ public class PlayForceUndoState : AGameState
 
 	private void UpdateInput()
 	{
+		ControllerType lastActiveControllerType = InputManager.GetLastActiveControllerType();
+		if (lastActiveControllerType != ControllerType.Custom)
+		{
+			Player rewiredPlayer = InputManager.GetRewiredPlayer();
+			UpdateUndoInput(rewiredPlayer);
+		}
 	}
 
 	private void UpdateUndoInput(Player player)
@@ -42,5 +50,6 @@ public class PlayForceUndoState : AGameState
 
 	private void HandleUndoClicked()
 	{
+		OnFinished.Invoke();
 	}
 }

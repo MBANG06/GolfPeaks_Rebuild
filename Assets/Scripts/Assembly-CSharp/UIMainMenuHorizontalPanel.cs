@@ -1,6 +1,6 @@
 using LSTools;
 using UnityEngine;
-
+using System;using UnityEngine.SocialPlatforms;
 public class UIMainMenuHorizontalPanel : AUIMainMenuPanel
 {
 	public readonly AEvent OnAchievementMenuRequested;
@@ -24,9 +24,11 @@ public class UIMainMenuHorizontalPanel : AUIMainMenuPanel
 
 	private void HandleAchievementMenuClicked()
 	{
+		OnAchievementMenuRequested.Invoke();
 	}
 
 	private void HandleQuitClicked()
 	{
+		OnQuitRequested.Invoke();
 	}
 }

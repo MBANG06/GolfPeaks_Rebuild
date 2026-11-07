@@ -1,5 +1,5 @@
 using System.ComponentModel;
-
+using System;using UnityEngine;
 public sealed class ES2Settings
 {
 	public enum OptimizeMode
@@ -80,16 +80,14 @@ public sealed class ES2Settings
 	public int bufferSize;
 
 	public string tag
-	{
-		get
+{		get
 		{
 			return null;
 		}
 		set
 		{
 		}
-	}
-
+}
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	public bool IsImageFile => false;
 

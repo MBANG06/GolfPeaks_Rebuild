@@ -13,10 +13,15 @@ public class CameraBackgroundPlane : CachedMonoBehaviour
 
 	private void Awake()
 	{
+		FindReferences();
 	}
 
 	public void Initialize()
 	{
+		Transform transform = Transform;
+		Vector3 localPosition = transform.localPosition;
+		Vector3 initialPosition = default;
+		m_InitialPosition = initialPosition;
 	}
 
 	public void UpdatePosition(CameraController cam)
@@ -25,6 +30,7 @@ public class CameraBackgroundPlane : CachedMonoBehaviour
 
 	private void OnValidate()
 	{
+		FindReferences();
 	}
 
 	private void FindReferences()

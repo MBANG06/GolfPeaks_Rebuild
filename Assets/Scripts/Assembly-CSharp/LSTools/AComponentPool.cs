@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-
+using System;
 namespace LSTools
 {
 	public class AComponentPool : CachedMonoBehaviour
@@ -21,12 +21,23 @@ namespace LSTools
 
 		public const int DEFAULT_INITIAL_COUNT = 4;
 
-		public APoolable Template => null;
+		public APoolable Template 		{
+			get
+			{
+				return m_Template;
+			}
+		}
 
 		public bool IsInitialized { get; private set; }
 
 		public void Initialize(APoolable template, int initialCount = 4, bool spawnAtRootLevel = false)
 		{
+			m_Template = template;
+			Transform transform = template.Transform;
+			Transform parent = Transform;
+			transform.SetParent(parent);
+			m_SpawnAtRootLevel = spawnAtRootLevel;
+			Initialize();
 		}
 
 		public void Initialize()
@@ -35,6 +46,8 @@ namespace LSTools
 
 		public void Uninitialize()
 		{
+			ForceDespawnAll();
+			IsInitialized = false;
 		}
 
 		public APoolable Spawn()

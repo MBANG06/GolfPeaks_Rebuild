@@ -1,7 +1,7 @@
 using LSTools;
 using Rewired.ComponentControls;
 using UnityEngine;
-
+using System;using UnityEngine.Events;
 public class UIGameTouchPanel : AUIPanel
 {
 	public readonly AEvent OnAimStarted;
@@ -38,6 +38,8 @@ public class UIGameTouchPanel : AUIPanel
 
 	public void SetMarkerValid(bool set)
 	{
+		IsValid = set;
+		m_Marker.SetValid(set);
 	}
 
 	private void HandlePadPressDown()
@@ -63,6 +65,19 @@ public class UIGameTouchPanel : AUIPanel
 
 	private Ball GetBall()
 	{
-		return null;
+		bool flag = m_LevelMgr != null;
+		bool flag2 = !flag;
+		Ball result = null;
+		if (!flag2)
+		{
+			LevelManager levelMgr = m_LevelMgr;
+			if ((object)m_LevelMgr == null)
+			{
+				return (Ball)(object)new NullReferenceException();
+			}
+			Level level = levelMgr.CurrentLevel;
+			result = ((levelMgr.CurrentLevel == null) ? null : level.Ball);
+		}
+		return result;
 	}
 }

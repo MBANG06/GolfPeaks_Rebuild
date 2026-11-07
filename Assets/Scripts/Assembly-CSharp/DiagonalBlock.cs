@@ -1,4 +1,4 @@
-public class DiagonalBlock : ABlock
+using System;using LSTools;public class DiagonalBlock : ABlock
 {
 	protected override void HandleExit(Ball ball)
 	{

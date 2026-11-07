@@ -1,6 +1,6 @@
 using LSTools;
 using UnityEngine;
-
+using System;using System.Collections.Generic;
 public class UITutorialPanel : AUIPanel
 {
 	public readonly AEvent OnCloseRequested;
@@ -36,10 +36,20 @@ public class UITutorialPanel : AUIPanel
 
 	protected override void Update()
 	{
+		base.Update();
+		if (IsVisible)
+		{
+			UpdateWindowSpawning();
+			UpdateWindowHide();
+		}
 	}
 
 	public void SetUndoPanelVisibility(bool set)
 	{
+		if (m_UndoPanel != null)
+		{
+			m_UndoPanel.SetVisibility(set);
+		}
 	}
 
 	public void RequestWindowSpawn(UITutorialWindow windowPrefab)
@@ -52,6 +62,14 @@ public class UITutorialPanel : AUIPanel
 
 	public void DespawnCurrentWindow()
 	{
+		if (m_CurrentWindow != null)
+		{
+			m_CurrentWindow.Hide();
+			GameObject obj = m_CurrentWindow.gameObject;
+			UnityEngine.Object.Destroy(obj);
+			m_CurrentWindow = null;
+		}
+		m_TargetWindowPrefab = null;
 	}
 
 	private void UpdateWindowSpawning()
@@ -76,9 +94,11 @@ public class UITutorialPanel : AUIPanel
 
 	private void HandleLevelLoaded(Level level)
 	{
+		SetUndoPanelVisibility(set: false);
 	}
 
 	private void HandleWindowCloseRequested()
 	{
+		OnCloseRequested.Invoke();
 	}
 }

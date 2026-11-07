@@ -1,5 +1,5 @@
 using System;
-
+using Rewired.Utils;
 namespace Rewired.Internal
 {
 	public static class ControllerTemplateFactory

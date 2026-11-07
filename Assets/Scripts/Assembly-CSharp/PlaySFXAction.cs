@@ -4,9 +4,11 @@ public class PlaySFXAction : AAction
 
 	public PlaySFXAction(ESFXType type)
 	{
+		m_Type = type;
 	}
 
 	public override void HandleStart()
 	{
+		GolfManager.PlaySFX(m_Type);
 	}
 }

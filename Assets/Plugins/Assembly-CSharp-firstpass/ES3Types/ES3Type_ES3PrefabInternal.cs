@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;using System.Collections.Generic;using ES3Internal;using UnityEngine;namespace ES3Types
 {
 	public class ES3Type_ES3PrefabInternal : ES3Type
 	{

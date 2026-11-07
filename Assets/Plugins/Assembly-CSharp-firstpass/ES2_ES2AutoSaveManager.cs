@@ -1,5 +1,5 @@
 using System.ComponentModel;
-
+using System;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed class ES2_ES2AutoSaveManager : ES2Type
 {
@@ -14,7 +14,12 @@ public sealed class ES2_ES2AutoSaveManager : ES2Type
 
 	public override object Read(ES2Reader reader)
 	{
-		return null;
+		if (reader != null)
+		{
+			reader.Skip();
+			return null;
+		}
+		return new NullReferenceException();
 	}
 
 	public override void Read(ES2Reader reader, object obj)

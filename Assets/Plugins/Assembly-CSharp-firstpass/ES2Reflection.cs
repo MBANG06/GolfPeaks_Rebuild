@@ -1,5 +1,5 @@
 using System;
-
+using System.Collections;using System.Reflection;
 public static class ES2Reflection
 {
 	public static bool SetValue(object obj, string name, object value, bool isProperty = false)

@@ -17,6 +17,10 @@ public class UIPlatformImageView : AUIBehaviour
 
 	private void Start()
 	{
+		if (m_Image != null)
+		{
+			m_Image.sprite = m_DefaultSprite;
+		}
 	}
 
 	protected override void FindReferences()

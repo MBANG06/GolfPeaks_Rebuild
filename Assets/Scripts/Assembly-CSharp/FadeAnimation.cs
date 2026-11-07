@@ -21,26 +21,23 @@ public class FadeAnimation : AUIBehaviour
 		public FadeAnimation _003C_003E4__this;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CStartFadeOutCoroutine_003Ed__14(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -99,6 +96,9 @@ public class FadeAnimation : AUIBehaviour
 
 	public void StartFadeOutAnimation(float delay)
 	{
+		IEnumerator routine = StartFadeOutCoroutine(delay);
+		Coroutine waitingCoroutine = StartCoroutine(routine);
+		m_WaitingCoroutine = waitingCoroutine;
 	}
 
 	[IteratorStateMachine(typeof(_003CStartFadeOutCoroutine_003Ed__14))]

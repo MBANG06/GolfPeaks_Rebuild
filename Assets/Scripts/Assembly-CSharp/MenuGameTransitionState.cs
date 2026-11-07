@@ -1,6 +1,6 @@
 using LSTools;
 using UnityEngine;
-
+using System;
 public class MenuGameTransitionState : AGameState
 {
 	public readonly AEvent OnFinished;
@@ -22,6 +22,7 @@ public class MenuGameTransitionState : AGameState
 
 	public void SetShow(bool set)
 	{
+		m_IsShowing = set;
 	}
 
 	public void SetPanelColor(Color col)
@@ -30,5 +31,6 @@ public class MenuGameTransitionState : AGameState
 
 	private void HandleTransitionFinished()
 	{
+		OnFinished.Invoke();
 	}
 }

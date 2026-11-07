@@ -6,7 +6,7 @@ public struct DebugWord
 
 	public DebugWord(string text, float time)
 	{
-		this.text = null;
-		this.time = 0f;
+		this.text = text;
+		this.time = time;
 	}
 }

@@ -19,7 +19,7 @@ namespace Rewired
 		IControllerTemplateAxis IFlightPedalsTemplate.slide => null;
 
 		public FlightPedalsTemplate(object payload)
-			: base(null)
+			: base(payload)
 		{
 		}
 	}

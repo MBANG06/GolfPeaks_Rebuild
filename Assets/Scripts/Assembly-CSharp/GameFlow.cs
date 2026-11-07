@@ -1,6 +1,6 @@
 using LSTools;
 using UnityEngine.SceneManagement;
-
+using System;using System.Collections.Generic;using UnityEngine;using UnityEngine.Events;
 public class GameFlow : AFSMModule
 {
 	public AEvent OnLoadFinished;
@@ -21,10 +21,12 @@ public class GameFlow : AFSMModule
 
 	public void SetLevelData(LevelData data)
 	{
+		m_LevelData = data;
 	}
 
 	public void ReloadLevel()
 	{
+		LoadLevel(m_LevelData, isRestarting: true, isFromMain: false);
 	}
 
 	public void LoadLevel(LevelData data, bool isRestarting, bool isFromMain)
@@ -49,6 +51,7 @@ public class GameFlow : AFSMModule
 
 	private void HandleLevelRequested(LevelData data)
 	{
+		LoadLevel(data, isRestarting: false, isFromMain: false);
 	}
 
 	private void HandleNextWorldRequested()

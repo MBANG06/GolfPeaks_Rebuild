@@ -1,4 +1,4 @@
-public class SmallBounceMoveAction : AMoveAction
+using System;using UnityEngine;public class SmallBounceMoveAction : AMoveAction
 {
 	private const float BOUNCE_HEIGHT = 0.3f;
 

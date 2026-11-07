@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-
+using System;using System.Collections;using System.Runtime.CompilerServices;using ES3Internal;
 namespace ES3Types
 {
 	[ES3Properties(new string[] { "layer", "isStatic", "tag", "name", "hideFlags", "children", "components" })]

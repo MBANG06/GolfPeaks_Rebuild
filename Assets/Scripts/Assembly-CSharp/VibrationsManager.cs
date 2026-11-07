@@ -12,14 +12,17 @@ public class VibrationsManager : AModule
 
 	public void Selection()
 	{
+		Taptic.Selection();
 	}
 
 	public void HeavyImpact()
 	{
+		Taptic.Heavy();
 	}
 
 	public void MediumImpact()
 	{
+		Taptic.Medium();
 	}
 
 	public void TurnOnVibrations()

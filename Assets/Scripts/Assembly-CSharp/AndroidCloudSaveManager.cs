@@ -1,7 +1,7 @@
 using System;
 using GooglePlayGames.BasicApi.SavedGame;
 using UnityEngine;
-
+using GooglePlayGames;using UnityEngine.SocialPlatforms;
 public class AndroidCloudSaveManager : ACloudSaveManager
 {
 	public override void Initialize()

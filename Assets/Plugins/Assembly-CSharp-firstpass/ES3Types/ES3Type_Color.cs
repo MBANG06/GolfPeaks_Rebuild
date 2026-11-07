@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;namespace ES3Types
 {
 	[ES3Properties(new string[] { "r", "g", "b", "a" })]
 	public class ES3Type_Color : ES3Type

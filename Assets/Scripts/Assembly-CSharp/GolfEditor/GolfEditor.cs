@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-
+using System;using System.Runtime.CompilerServices;using System.Text;
 namespace GolfEditor
 {
 	public class GolfEditor : MonoBehaviour
@@ -25,7 +25,17 @@ namespace GolfEditor
 
 		public List<Card> cards;
 
-		public int height => 0;
+		public int height 		{
+			get
+			{
+				int num = maxDepth - maxHeight;
+				if (maxDepth < maxHeight)
+				{
+					return -num;
+				}
+				return num;
+			}
+		}
 
 		public string CardsToString => null;
 
@@ -36,6 +46,13 @@ namespace GolfEditor
 
 		public void RebuildGrid(ABlock block)
 		{
+			BlockList blockList = this.blockList;
+			if (((List<object>)(object)blockList.Blocks).Contains((object)block))
+			{
+				BlockList blockList2 = this.blockList;
+				int defaultType = ((List<object>)(object)blockList2.Blocks).IndexOf((object)block);
+				RebuildGrid(defaultType);
+			}
 		}
 
 		public void RebuildGrid(int defaultType = 0)

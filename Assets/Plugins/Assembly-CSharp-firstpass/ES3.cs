@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-
+using System.Collections;using System.Collections.Generic;using System.IO;using System.Runtime.CompilerServices;using System.Text;using ES3Internal;
 public static class ES3
 {
 	public enum Location
@@ -85,6 +85,9 @@ public static class ES3
 
 	public static void SaveRaw(string str, ES3Settings settings)
 	{
+		Encoding encoding = settings.encoding;
+		byte[] bytes = encoding.GetBytes(str);
+		SaveRaw(bytes, settings);
 	}
 
 	public static void AppendRaw(byte[] bytes)
@@ -231,7 +234,8 @@ public static class ES3
 
 	public static Texture2D LoadImage(ES3Settings settings)
 	{
-		return null;
+		byte[] bytes = LoadRawBytes(settings);
+		return LoadImage(bytes);
 	}
 
 	public static Texture2D LoadImage(byte[] bytes)
@@ -485,5 +489,7 @@ public static class ES3
 
 	public static void Init()
 	{
+		ES3Settings.LoadDefaults();
+		ES3TypeMgr.Init();
 	}
 }

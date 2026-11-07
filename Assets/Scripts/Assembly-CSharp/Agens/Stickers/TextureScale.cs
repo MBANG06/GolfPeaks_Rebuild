@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System;using System.Runtime.CompilerServices;
 namespace Agens.Stickers
 {
 	public static class TextureScale

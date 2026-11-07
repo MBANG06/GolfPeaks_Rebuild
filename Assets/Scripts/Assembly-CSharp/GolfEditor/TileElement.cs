@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System;
 namespace GolfEditor
 {
 	public class TileElement : MonoBehaviour
@@ -12,21 +12,21 @@ namespace GolfEditor
 
 		public TileRoot root;
 
-		public int typeId => 0;
-
-		public Vector2 location => default;
-
-		public int height => 0;
-
+		public int typeId 		=> 0;
+		public Vector2 location 		=> default;
+		public int height 		=> 0;
 		public Material material
-		{
-			get
+{			get
 			{
-				return null;
+				if ((object)renderer != null)
+				{
+					return renderer.material;
+				}
+				return (Material)(object)new NullReferenceException();
 			}
 			set
 			{
+				renderer.material = value;
 			}
-		}
-	}
+}	}
 }

@@ -3,7 +3,7 @@ using LSTools;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-
+using System.Collections.Generic;
 public class UITopPanel : AUIPanel
 {
 	public readonly AEvent OnBackClicked;
@@ -44,6 +44,8 @@ public class UITopPanel : AUIPanel
 
 	protected override void Awake()
 	{
+		base.Awake();
+		m_DEBUG_EnableClickCounter = 0;
 	}
 
 	public override void Initialize()
@@ -56,6 +58,7 @@ public class UITopPanel : AUIPanel
 
 	public void SetUndoButtonActive(bool set)
 	{
+		m_UndoInput.SetInteractable(set);
 	}
 
 	public void SetLevelInfo(Level level)
@@ -68,18 +71,26 @@ public class UITopPanel : AUIPanel
 
 	private void HandleButtonSelected(UIButton button)
 	{
+		int touchCount = InputManager.GetTouchCount();
+		if (touchCount == 0)
+		{
+			GolfManager.PlaySFX((ESFXType)touchCount);
+		}
 	}
 
 	private void HandleBackClicked()
 	{
+		OnBackClicked.Invoke();
 	}
 
 	private void HandleUndoClicked()
 	{
+		OnUndoClicked.Invoke();
 	}
 
 	private void HandleRestartClicked()
 	{
+		OnRestartClicked.Invoke();
 	}
 
 	private void HandleLevelLoaded(Level level)

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using LSTools;
 using UnityEngine;
-
+using System.Runtime.CompilerServices;using GolfEditor;
 public abstract class ABlock : CachedMonoBehaviour
 {
 	[SerializeField]
@@ -49,25 +49,54 @@ public abstract class ABlock : CachedMonoBehaviour
 
 	public const int BALL_AIR_EXTRA_ELEVATION = 3;
 
-	public bool IsSloped => false;
+	public bool IsSloped 	{
+		get
+		{
+			return m_IsSloped;
+		}
+	}
 
 	public BlockData Data { get; private set; }
 
-	public int X => 0;
-
+	public int X 	=> 0;
 	public int Y => 0;
 
-	public EBlockTerrainType TerrainType => EBlockTerrainType.Grass;
+	public EBlockTerrainType TerrainType 	{
+		get
+		{
+			return m_TerrainType;
+		}
+	}
 
 	public TerrainTypePaletteData PaletteData => null;
 
-	public Sprite EditorSprite => null;
+	public Sprite EditorSprite 	{
+		get
+		{
+			return m_EditorSprite;
+		}
+	}
 
-	public virtual bool CanBeSafe => false;
+	public virtual bool CanBeSafe 	{
+		get
+		{
+			return true;
+		}
+	}
 
-	public virtual bool IsHole => false;
+	public virtual bool IsHole 	{
+		get
+		{
+			return false;
+		}
+	}
 
-	public virtual bool AvoidBounceWhenLanding => false;
+	public virtual bool AvoidBounceWhenLanding 	{
+		get
+		{
+			return false;
+		}
+	}
 
 	public Level Level { get; private set; }
 
@@ -89,6 +118,11 @@ public abstract class ABlock : CachedMonoBehaviour
 
 	public void Uninitialize()
 	{
+		if (m_BlockMesh != null)
+		{
+			UninitializeVisuals();
+			UnityEngine.Object.Destroy(m_BlockMesh);
+		}
 	}
 
 	private void UninitializeVisuals()
@@ -151,7 +185,11 @@ public abstract class ABlock : CachedMonoBehaviour
 
 	public ABlock GetNeighborBlock(EDirection dir)
 	{
-		return null;
+		if (Level != null)
+		{
+			return Level.GetBlockInDirection(this, dir);
+		}
+		return (ABlock)(object)new NullReferenceException();
 	}
 
 	public virtual bool CheckElevationDifference(ABlock block, EDirection direction)

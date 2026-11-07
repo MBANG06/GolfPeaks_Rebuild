@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using LSTools;
 public class GameUIManager : AUIManager
 {
 	[Header("Panels")]
@@ -21,19 +21,56 @@ public class GameUIManager : AUIManager
 	[SerializeField]
 	private UIGameDebugPanel m_DEBUGPanel;
 
-	public UIGameTouchPanel TouchPanel => null;
+	public UIGameTouchPanel TouchPanel 	{
+		get
+		{
+			return m_TouchPanel;
+		}
+	}
 
-	public UITopPanel TopPanel => null;
+	public UITopPanel TopPanel 	{
+		get
+		{
+			return m_TopPanel;
+		}
+	}
 
-	public UIHandPanel HandPanel => null;
+	public UIHandPanel HandPanel 	{
+		get
+		{
+			return m_HandPanel;
+		}
+	}
 
-	public UIVictoryPanel VictoryPanel => null;
+	public UIVictoryPanel VictoryPanel 	{
+		get
+		{
+			return m_VictoryPanel;
+		}
+	}
 
-	public UITutorialPanel TutorialPanel => null;
+	public UITutorialPanel TutorialPanel 	{
+		get
+		{
+			return m_TutorialPanel;
+		}
+	}
 
-	public UIGameDebugPanel DEBUGPanel => null;
+	public UIGameDebugPanel DEBUGPanel 	{
+		get
+		{
+			return m_DEBUGPanel;
+		}
+	}
 
 	protected override void HandleInitialization()
 	{
+		base.HandleInitialization();
+		AddPanel(m_TouchPanel);
+		AddPanel(m_TopPanel);
+		AddPanel(m_HandPanel);
+		AddPanel(m_VictoryPanel);
+		AddPanel(m_TutorialPanel);
+		AddPanel(m_DEBUGPanel);
 	}
 }

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using LSTools;
-
+using System;using System.Collections;using System.Linq;using System.Runtime.CompilerServices;using UnityEngine;
 public static class LocalizationManager
 {
 	public static AEvent LocalizationChanged;
@@ -42,7 +42,8 @@ public static class LocalizationManager
 
 	public static string Localize(string localizationKey, params object[] args)
 	{
-		return null;
+		string format = Localize(localizationKey);
+		return string.Format(format, args);
 	}
 
 	private static string ReplaceMarkers(string text)

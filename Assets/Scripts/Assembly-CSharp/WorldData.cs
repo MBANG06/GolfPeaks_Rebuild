@@ -26,10 +26,36 @@ public class WorldData : ScriptableObject
 
 	private void OnValidate()
 	{
+		m_Levels = null;
 	}
 
 	public LevelData GetPreviousLevel(LevelData data)
 	{
+		List<LevelData> levels = Levels;
+		if (levels != null)
+		{
+			if (!((List<object>)(object)levels).Contains((object)data))
+			{
+				goto IL_00d6;
+			}
+			List<LevelData> levels2 = Levels;
+			if (levels2 != null)
+			{
+				int num = ((List<object>)(object)levels2).IndexOf((object)data);
+				int index = num - 1;
+				if (num < 1)
+				{
+					goto IL_00d6;
+				}
+				List<LevelData> levels3 = Levels;
+				if (levels3 != null)
+				{
+					return (LevelData)((List<object>)(object)levels3)[index];
+				}
+			}
+		}
+		return (LevelData)(object)new NullReferenceException();
+		IL_00d6:
 		return null;
 	}
 
@@ -45,6 +71,10 @@ public class WorldData : ScriptableObject
 
 	public bool AreAllLevelsCompleted()
 	{
+		if (AreBaseLevelsCompleted())
+		{
+			return AreBonusLevelsCompleted();
+		}
 		return false;
 	}
 }

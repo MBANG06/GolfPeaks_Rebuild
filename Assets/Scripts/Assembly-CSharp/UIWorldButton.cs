@@ -1,7 +1,7 @@
 using LSTools;
 using UnityEngine;
 using UnityEngine.UI;
-
+using System;using System.Collections.Generic;
 public class UIWorldButton : UIGolfButton
 {
 	public readonly AEvent<WorldData> OnWorldRequested;
@@ -36,6 +36,7 @@ public class UIWorldButton : UIGolfButton
 
 	private void OnDestroy()
 	{
+		m_Binder.Unbind();
 	}
 
 	public void SetSelected(bool set)
@@ -48,13 +49,17 @@ public class UIWorldButton : UIGolfButton
 
 	protected override void HandleButtonClicked()
 	{
+		base.HandleButtonClicked();
+		((AEvent<object>)(object)OnWorldRequested).Invoke((object)Data);
 	}
 
 	protected void HandleLevelUnlockEnabled()
 	{
+		UpdateVisuals();
 	}
 
 	private void HandleSaveLoaded()
 	{
+		UpdateVisuals();
 	}
 }

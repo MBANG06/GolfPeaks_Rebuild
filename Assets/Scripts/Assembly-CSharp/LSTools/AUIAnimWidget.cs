@@ -7,7 +7,7 @@ namespace LSTools
 	{
 		[Range(0.5f, 7f)]
 		[SerializeField]
-		protected float m_AnimationDuration;
+		protected float m_AnimationDuration= 2f;
 
 		[NonSerialized]
 		protected float m_AnimationStartTime;
@@ -18,6 +18,8 @@ namespace LSTools
 
 		protected override void HandleShow()
 		{
+			float time = Time.time;
+			m_AnimationStartTime = time;
 		}
 
 		private void UpdateAnimation()

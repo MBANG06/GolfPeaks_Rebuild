@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;using System.Collections;using UnityEngine;namespace ES3Types
 {
 	[ES3Properties(new string[] { "localPosition", "localRotation", "localScale", "parent" })]
 	public class ES3Type_Transform : ES3ComponentType

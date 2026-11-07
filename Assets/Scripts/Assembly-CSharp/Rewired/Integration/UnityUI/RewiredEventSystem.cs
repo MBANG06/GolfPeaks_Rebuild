@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
-
+using System;
 namespace Rewired.Integration.UnityUI
 {
 	[AddComponentMenu("Rewired/Rewired Event System")]
@@ -11,16 +11,15 @@ namespace Rewired.Integration.UnityUI
 		private bool _alwaysUpdate;
 
 		public bool alwaysUpdate
-		{
-			get
+{			get
 			{
-				return false;
+				return _alwaysUpdate;
 			}
 			set
 			{
+				_alwaysUpdate = value;
 			}
-		}
-
+}
 		protected override void Update()
 		{
 		}

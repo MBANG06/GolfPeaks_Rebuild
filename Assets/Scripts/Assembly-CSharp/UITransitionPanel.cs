@@ -33,26 +33,23 @@ public class UITransitionPanel : AUIPanel
 		private float _003Cto_003E5__5;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CCoroutine_Transition_003Ed__14(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -91,7 +88,12 @@ public class UITransitionPanel : AUIPanel
 
 	private const float HIDE_RAYCAST_DISABLE_PROGRESS = 0.5f;
 
-	protected override bool m_InitializeVisible => false;
+	protected override bool m_InitializeVisible 	{
+		get
+		{
+			return false;
+		}
+	}
 
 	public bool IsTransitioning { get; private set; }
 

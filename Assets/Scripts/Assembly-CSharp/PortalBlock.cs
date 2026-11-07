@@ -1,5 +1,5 @@
 using System;
-
+using System.Runtime.CompilerServices;using LSTools;using UnityEngine;
 public class PortalBlock : ABlock
 {
 	[NonSerialized]
@@ -9,6 +9,7 @@ public class PortalBlock : ABlock
 
 	protected override void HandleSecondInitialization()
 	{
+		FindConnectedPortal();
 	}
 
 	protected override void HandleEnter(Ball ball)
@@ -25,5 +26,6 @@ public class PortalBlock : ABlock
 
 	private void SetHasBallExited()
 	{
+		m_HasBallExited = true;
 	}
 }

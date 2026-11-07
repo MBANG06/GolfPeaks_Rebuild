@@ -1,5 +1,5 @@
 using System.Text;
-
+using System;
 namespace MoodkieSecurity
 {
 	public sealed class MD5Core

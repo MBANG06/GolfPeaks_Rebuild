@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-
+using System.Linq;using System.Runtime.CompilerServices;using ES3Types;using UnityEngine;
 namespace ES3Internal
 {
 	public static class ES3Reflection
@@ -14,16 +14,23 @@ namespace ES3Internal
 
 			public bool isProperty;
 
-			public bool IsNull => false;
+			public bool IsNull 			{
+				get
+				{
+					if (fieldInfo == null)
+					{
+						return propertyInfo == null;
+					}
+					return false;
+				}
+			}
 
 			public string Name => null;
 
 			public Type MemberType => null;
 
-			public bool IsPublic => false;
-
-			public bool IsProtected => false;
-
+			public bool IsPublic 			=> false;
+			public bool IsProtected 			=> false;
 			public ES3ReflectedMember(object fieldPropertyInfo)
 			{
 				fieldInfo = null;
@@ -47,11 +54,18 @@ namespace ES3Internal
 
 			public ES3ReflectedMethod(Type type, string methodName, Type[] genericParameters, Type[] parameterTypes)
 			{
+				MethodInfo methodInfo = type.GetMethod(methodName, parameterTypes);
+				MethodInfo methodInfo2 = methodInfo.MakeGenericMethod(genericParameters);
+				method = methodInfo2;
 			}
 
 			public object Invoke(object obj, object[] parameters = null)
 			{
-				return null;
+				if ((object)method != null)
+				{
+					return method.Invoke(obj, parameters);
+				}
+				return new NullReferenceException();
 			}
 		}
 
@@ -112,7 +126,7 @@ namespace ES3Internal
 
 		public static Array ArrayCreateInstance(Type type, int[] dimensions)
 		{
-			return null;
+			return Array.CreateInstance(type, dimensions);
 		}
 
 		public static Type MakeGenericType(Type type, Type genericParam)
@@ -222,7 +236,11 @@ namespace ES3Internal
 
 		public static PropertyInfo GetProperty(Type type, string propertyName)
 		{
-			return null;
+			if ((object)type != null)
+			{
+				return type.GetProperty(propertyName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+			}
+			return (PropertyInfo)(object)new NullReferenceException();
 		}
 
 		public static FieldInfo GetField(Type type, string fieldName)
@@ -237,7 +255,7 @@ namespace ES3Internal
 
 		public static bool AttributeIsDefined(MemberInfo info, Type attributeType)
 		{
-			return false;
+			return Attribute.IsDefined(info, attributeType, inherit: true);
 		}
 
 		public static bool AttributeIsDefined(Type type, Type attributeType)
@@ -247,7 +265,11 @@ namespace ES3Internal
 
 		public static Type GetInterface(Type type, string interfaceName)
 		{
-			return null;
+			if ((object)type != null)
+			{
+				return type.GetInterface(interfaceName);
+			}
+			return (Type)(object)new NullReferenceException();
 		}
 	}
 }

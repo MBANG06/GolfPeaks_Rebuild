@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-
+using System;using System.Buffers;using System.Reflection;using System.Runtime.CompilerServices;using System.Text;using Rewired;
 public static class ES2
 {
 	public static bool initialised;
@@ -99,10 +99,16 @@ public static class ES2
 
 	public static void SaveRaw(string param, string identifier)
 	{
+		Encoding uTF = Encoding.UTF8;
+		byte[] bytes = uTF.GetBytes(param);
+		SaveRaw(bytes, identifier);
 	}
 
 	public static void SaveRaw(string param, string identifier, ES2Settings settings)
 	{
+		Encoding uTF = Encoding.UTF8;
+		byte[] bytes = uTF.GetBytes(param);
+		SaveRaw(bytes, identifier, settings);
 	}
 
 	public static void SaveRaw(byte[] param, string identifier)
@@ -123,10 +129,16 @@ public static class ES2
 
 	public static void AppendRaw(string param, string identifier)
 	{
+		Encoding uTF = Encoding.UTF8;
+		byte[] bytes = uTF.GetBytes(param);
+		AppendRaw(bytes, identifier);
 	}
 
 	public static void AppendRaw(string param, string identifier, ES2Settings settings)
 	{
+		Encoding uTF = Encoding.UTF8;
+		byte[] bytes = uTF.GetBytes(param);
+		AppendRaw(bytes, identifier, settings);
 	}
 
 	public static void AppendRaw(byte[] param, string identifier)
@@ -328,6 +340,8 @@ public static class ES2
 
 	public static void Delete(string identifier, ES2Settings settings)
 	{
+		ES2Settings settings2 = settings.Clone(identifier);
+		ES2File.Delete(settings2);
 	}
 
 	public static void DeleteDefaultFolder()
@@ -340,6 +354,9 @@ public static class ES2
 
 	public static void Rename(string identifier, string newIdentifier, ES2Settings settings)
 	{
+		ES2Settings settings2 = settings.Clone(identifier);
+		ES2Settings newSettings = settings.Clone(newIdentifier);
+		ES2File.Rename(settings2, newSettings);
 	}
 
 	public static string[] GetFiles(string identifier)
@@ -349,7 +366,12 @@ public static class ES2
 
 	public static string[] GetFiles(string identifier, ES2Settings settings)
 	{
-		return null;
+		if (settings != null)
+		{
+			ES2Settings settings2 = settings.Clone(identifier);
+			return ES2File.GetFiles(settings2);
+		}
+		return (string[])(object)new NullReferenceException();
 	}
 
 	public static string[] GetFiles(string identifier, string extension)
@@ -364,7 +386,12 @@ public static class ES2
 
 	public static string[] GetFolders(string identifier, ES2Settings settings)
 	{
-		return null;
+		if (settings != null)
+		{
+			ES2Settings settings2 = settings.Clone(identifier);
+			return ES2File.GetFolders(settings2);
+		}
+		return (string[])(object)new NullReferenceException();
 	}
 
 	public static string[] GetTags(string identifier)
@@ -374,6 +401,11 @@ public static class ES2
 
 	public static string[] GetTags(string identifier, ES2Settings settings)
 	{
-		return null;
+		if (settings != null)
+		{
+			ES2Settings settings2 = settings.Clone(identifier);
+			return ES2File.GetTags(settings2);
+		}
+		return (string[])(object)new NullReferenceException();
 	}
 }

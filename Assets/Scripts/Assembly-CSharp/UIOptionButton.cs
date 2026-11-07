@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System;using LSTools;
 public class UIOptionButton : UIMainMenuButton
 {
 	[SerializeField]
@@ -7,5 +7,9 @@ public class UIOptionButton : UIMainMenuButton
 
 	public void SetOptionLabelKey(string key)
 	{
+		if (m_OptionLabel != null)
+		{
+			m_OptionLabel.SetKey(key);
+		}
 	}
 }

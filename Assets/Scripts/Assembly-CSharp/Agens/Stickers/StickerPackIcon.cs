@@ -77,51 +77,159 @@ namespace Agens.Stickers
 
 		public Vector2[] Sizes => null;
 
-		public Texture2D AppStore => null;
+		public Texture2D AppStore 		{
+			get
+			{
+				if (~(Override ? 1u : 0u) == 0)
+				{
+					return appStore;
+				}
+				return GetDefaultTexture(1024, 768);
+			}
+		}
 
 		public StickerIcon AppStoreIcon => null;
 
-		public Texture2D MessagesIpadPro2 => null;
+		public Texture2D MessagesIpadPro2 		{
+			get
+			{
+				if (~(Override ? 1u : 0u) == 0)
+				{
+					return messagesiPadPro2;
+				}
+				return GetDefaultTexture(148, 110);
+			}
+		}
 
 		public StickerIcon MessagesIpadPro2Icon => null;
 
-		public Texture2D MessagesIpad2 => null;
+		public Texture2D MessagesIpad2 		{
+			get
+			{
+				if (~(Override ? 1u : 0u) == 0)
+				{
+					return messagesiPad2;
+				}
+				return GetDefaultTexture(134, 100);
+			}
+		}
 
 		public StickerIcon MessagesIpad2Icon => null;
 
-		public Texture2D MessagesiPhone2 => null;
+		public Texture2D MessagesiPhone2 		{
+			get
+			{
+				if (~(Override ? 1u : 0u) == 0)
+				{
+					return messagesiPhone2;
+				}
+				return GetDefaultTexture(120, 90);
+			}
+		}
 
 		public StickerIcon MessagesiPhone2Icon => null;
 
-		public Texture2D MessagesiPhone3 => null;
+		public Texture2D MessagesiPhone3 		{
+			get
+			{
+				if (~(Override ? 1u : 0u) == 0)
+				{
+					return messagesiPhone3;
+				}
+				return GetDefaultTexture(180, 135);
+			}
+		}
 
 		public StickerIcon MessagesiPhone3Icon => null;
 
-		public Texture2D MessagesSmall2 => null;
+		public Texture2D MessagesSmall2 		{
+			get
+			{
+				if (~(Override ? 1u : 0u) == 0)
+				{
+					return messagesSmall2;
+				}
+				return GetDefaultTexture(54, 40);
+			}
+		}
 
 		public StickerIcon MessagesSmall2Icon => null;
 
-		public Texture2D MessagesSmall3 => null;
+		public Texture2D MessagesSmall3 		{
+			get
+			{
+				if (~(Override ? 1u : 0u) == 0)
+				{
+					return messagesSmall3;
+				}
+				return GetDefaultTexture(81, 60);
+			}
+		}
 
 		public StickerIcon MessagesSmall3Icon => null;
 
-		public Texture2D Messages2 => null;
+		public Texture2D Messages2 		{
+			get
+			{
+				if (~(Override ? 1u : 0u) == 0)
+				{
+					return messages2;
+				}
+				return GetDefaultTexture(64, 48);
+			}
+		}
 
 		public StickerIcon Messages2Icon => null;
 
-		public Texture2D Messages3 => null;
+		public Texture2D Messages3 		{
+			get
+			{
+				if (~(Override ? 1u : 0u) == 0)
+				{
+					return messages3;
+				}
+				return GetDefaultTexture(96, 72);
+			}
+		}
 
 		public StickerIcon Messages3Icon => null;
 
-		public Texture2D IPhoneSettings2 => null;
+		public Texture2D IPhoneSettings2 		{
+			get
+			{
+				if (~(Override ? 1u : 0u) == 0)
+				{
+					return iPhoneSettings2;
+				}
+				return GetDefaultTexture(58, 58);
+			}
+		}
 
 		public StickerIcon IPhoneSettings2Icon => null;
 
-		public Texture2D IPhoneSettings3 => null;
+		public Texture2D IPhoneSettings3 		{
+			get
+			{
+				if (~(Override ? 1u : 0u) == 0)
+				{
+					return iPhoneSettings3;
+				}
+				return GetDefaultTexture(87, 87);
+			}
+		}
 
 		public StickerIcon IPhoneSettings3Icon => null;
 
-		public Texture2D IPadSettings2 => null;
+		public Texture2D IPadSettings2 		{
+			get
+			{
+				if (~(Override ? 1u : 0u) == 0)
+				{
+					return iPadSettings2;
+				}
+				return GetDefaultTexture(58, 58);
+			}
+		}
 
 		public StickerIcon IPadSettings2Icon => null;
 

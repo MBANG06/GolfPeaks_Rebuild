@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-
+using System.Text;using GooglePlayGames.BasicApi;using GooglePlayGames.BasicApi.SavedGame;using UnityEngine;
 public abstract class ACloudSaveManager
 {
 	[CompilerGenerated]
@@ -18,26 +18,23 @@ public abstract class ACloudSaveManager
 		private int _003Ci_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CRequestSaveMultipleTimes_003Ed__10(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]

@@ -1,11 +1,11 @@
 using System;
-
+using System.Collections.Generic;using System.Runtime.CompilerServices;using ES3Internal;
 namespace ES3Types
 {
 	public class ES32DArrayType : ES3CollectionType
 	{
 		public ES32DArrayType(Type type)
-			: base(null)
+			: base(type)
 		{
 		}
 

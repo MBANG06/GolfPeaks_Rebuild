@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-
+using System;using System.IO;using System.Runtime.CompilerServices;using System.Text;using ES3Internal;
 public class ES3Spreadsheet
 {
 	protected struct Index
@@ -10,8 +10,8 @@ public class ES3Spreadsheet
 
 		public Index(int col, int row)
 		{
-			this.col = 0;
-			this.row = 0;
+			this.col = col;
+			this.row = row;
 		}
 	}
 
@@ -33,9 +33,19 @@ public class ES3Spreadsheet
 
 	private static char[] CHARS_TO_ESCAPE;
 
-	public int ColumnCount => 0;
+	public int ColumnCount 	{
+		get
+		{
+			return cols;
+		}
+	}
 
-	public int RowCount => 0;
+	public int RowCount 	{
+		get
+		{
+			return rows;
+		}
+	}
 
 	public void SetCell<T>(int col, int row, object value)
 	{
@@ -72,6 +82,7 @@ public class ES3Spreadsheet
 
 	public void Save(ES3Settings settings)
 	{
+		Save(settings, append: false);
 	}
 
 	public void Save(string filePath, bool append)

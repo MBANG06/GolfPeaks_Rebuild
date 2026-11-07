@@ -1,5 +1,5 @@
 using System.ComponentModel;
-
+using System;using System.IO;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed class ES2_Quaternion : ES2Type
 {

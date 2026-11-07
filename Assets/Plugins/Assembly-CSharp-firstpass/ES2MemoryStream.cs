@@ -1,4 +1,4 @@
-internal sealed class ES2MemoryStream : ES2Stream
+using System;using System.IO;internal sealed class ES2MemoryStream : ES2Stream
 {
 	public byte[] storedBytes;
 
@@ -25,6 +25,10 @@ internal sealed class ES2MemoryStream : ES2Stream
 
 	public override byte[] ReadAllBytes()
 	{
-		return null;
+		if (storedBytes != null)
+		{
+			return storedBytes;
+		}
+		return base.ReadAllBytes();
 	}
 }

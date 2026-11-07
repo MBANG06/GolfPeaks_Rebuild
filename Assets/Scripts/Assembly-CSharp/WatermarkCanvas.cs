@@ -1,6 +1,6 @@
 using TMPro;
 using UnityEngine;
-
+using System.Text;
 public class WatermarkCanvas : MonoBehaviour
 {
 	[SerializeField]
@@ -19,6 +19,7 @@ public class WatermarkCanvas : MonoBehaviour
 
 	public void Initialize()
 	{
+		PrepareVersionLabel();
 	}
 
 	private void PrepareVersionLabel()

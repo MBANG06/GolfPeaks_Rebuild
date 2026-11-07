@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using UnityEngine;
-
+using System.Text;using Rewired.Utils.Libraries.TinyJson;
 namespace Rewired.Data
 {
 	public class UserDataStore_PlayerPrefs : UserDataStore
@@ -21,7 +21,17 @@ namespace Rewired.Data
 
 				public JoystickInfo[] joysticks;
 
-				public int joystickCount => 0;
+				public int joystickCount 				{
+					get
+					{
+						JoystickInfo[] array = joysticks;
+						if (joysticks != null)
+						{
+							return array.Length;
+						}
+						return 0;
+					}
+				}
 
 				public int IndexOfJoystick(int joystickId)
 				{
@@ -30,7 +40,9 @@ namespace Rewired.Data
 
 				public bool ContainsJoystick(int joystickId)
 				{
-					return false;
+					int num = IndexOfJoystick(joystickId);
+					int num2 = ~num;
+					return (byte)(num2 >> 31) != 0;
 				}
 			}
 
@@ -45,7 +57,17 @@ namespace Rewired.Data
 
 			public PlayerInfo[] players;
 
-			public int playerCount => 0;
+			public int playerCount 			{
+				get
+				{
+					PlayerInfo[] array = players;
+					if (players != null)
+					{
+						return array.Length;
+					}
+					return 0;
+				}
+			}
 
 			public ControllerAssignmentSaveInfo()
 			{
@@ -62,7 +84,9 @@ namespace Rewired.Data
 
 			public bool ContainsPlayer(int playerId)
 			{
-				return false;
+				int num = IndexOfPlayer(playerId);
+				int num2 = ~num;
+				return (byte)(num2 >> 31) != 0;
 			}
 		}
 
@@ -87,26 +111,23 @@ namespace Rewired.Data
 			public UserDataStore_PlayerPrefs _003C_003E4__this;
 
 			object IEnumerator<object>.Current
-			{
-				[DebuggerHidden]
+{				[DebuggerHidden]
 				get
 				{
-					return null;
+					return _003C_003E2__current;
 				}
-			}
-
+}
 			object IEnumerator.Current
-			{
-				[DebuggerHidden]
+{				[DebuggerHidden]
 				get
 				{
-					return null;
+					return _003C_003E2__current;
 				}
-			}
-
+}
 			[DebuggerHidden]
 			public _003CLoadJoystickAssignmentsDeferred_003Ed__80(int _003C_003E1__state)
 			{
+				this._003C_003E1__state = _003C_003E1__state;
 			}
 
 			[DebuggerHidden]
@@ -189,74 +210,81 @@ namespace Rewired.Data
 		private string __allActionIdsString;
 
 		public bool IsEnabled
-		{
-			get
+{			get
 			{
-				return false;
+				return isEnabled;
 			}
 			set
 			{
+				isEnabled = value;
 			}
-		}
-
+}
 		public bool LoadDataOnStart
-		{
-			get
+{			get
 			{
-				return false;
+				return loadDataOnStart;
 			}
 			set
 			{
+				loadDataOnStart = value;
 			}
-		}
-
+}
 		public bool LoadJoystickAssignments
-		{
-			get
+{			get
 			{
-				return false;
+				return loadJoystickAssignments;
 			}
 			set
 			{
+				loadJoystickAssignments = value;
 			}
-		}
-
+}
 		public bool LoadKeyboardAssignments
-		{
-			get
+{			get
 			{
-				return false;
+				return loadKeyboardAssignments;
 			}
 			set
 			{
+				loadKeyboardAssignments = value;
 			}
-		}
-
+}
 		public bool LoadMouseAssignments
-		{
-			get
+{			get
 			{
-				return false;
+				return loadMouseAssignments;
 			}
 			set
 			{
+				loadMouseAssignments = value;
 			}
-		}
-
+}
 		public string PlayerPrefsKeyPrefix
-		{
-			get
+{			get
 			{
-				return null;
+				return playerPrefsKeyPrefix;
 			}
 			set
 			{
+				playerPrefsKeyPrefix = value;
 			}
-		}
-
+}
 		private string playerPrefsKey_controllerAssignments => null;
 
-		private bool loadControllerAssignments => false;
+		private bool loadControllerAssignments 		{
+			get
+			{
+				//IL_0016: Expected Obj, but got I4
+				bool flag = (byte)(~(loadKeyboardAssignments ? 1u : 0u)) != 0;
+				object obj = !flag;
+				if (obj != null || ~(loadMouseAssignments ? 1u : 0u) == 0)
+				{
+					return true;
+				}
+				bool flag2 = !loadJoystickAssignments;
+				return !flag2;
+			}
+		}
 
 		private List<int> allActionIds => null;
 
@@ -304,6 +332,31 @@ namespace Rewired.Data
 
 		protected override void OnInitialize()
 		{
+			//IL_0021: Expected Obj, but got I4
+			//IL_0045: Expected Obj, but got I4
+			if (~(loadDataOnStart ? 1u : 0u) != 0)
+			{
+				return;
+			}
+			Load();
+			bool flag = (byte)(~(loadKeyboardAssignments ? 1u : 0u)) != 0;
+			object obj = !flag;
+			if (obj == null)
+			{
+				bool flag2 = (byte)(~(loadMouseAssignments ? 1u : 0u)) != 0;
+				object obj2 = !flag2;
+				if (obj2 == null && ~(loadJoystickAssignments ? 1u : 0u) != 0)
+				{
+					return;
+				}
+			}
+			ReInput.ControllerHelper controllers = ReInput.controllers;
+			int joystickCount = controllers.joystickCount;
+			if (joystickCount >= 1)
+			{
+				wasJoystickEverDetected = true;
+				bool flag3 = SaveControllerAssignments();
+			}
 		}
 
 		protected override void OnControllerConnected(ControllerStatusChangedEventArgs args)
@@ -316,10 +369,37 @@ namespace Rewired.Data
 
 		protected override void OnControllerDisconnected(ControllerStatusChangedEventArgs args)
 		{
+			//IL_002f: Expected Obj, but got I4
+			//IL_0053: Expected Obj, but got I4
+			if (~(isEnabled ? 1u : 0u) != 0)
+			{
+				return;
+			}
+			bool flag = (byte)(~(loadKeyboardAssignments ? 1u : 0u)) != 0;
+			object obj = !flag;
+			if (obj == null)
+			{
+				bool flag2 = (byte)(~(loadMouseAssignments ? 1u : 0u)) != 0;
+				object obj2 = !flag2;
+				if (obj2 == null && ~(loadJoystickAssignments ? 1u : 0u) != 0)
+				{
+					return;
+				}
+			}
+			bool flag3 = SaveControllerAssignments();
 		}
 
 		public override void SaveControllerMap(int playerId, ControllerMap controllerMap)
 		{
+			if (controllerMap != null)
+			{
+				ReInput.PlayerHelper players = ReInput.players;
+				Player player = players.GetPlayer(playerId);
+				if (player != null)
+				{
+					SaveControllerMap(player, controllerMap);
+				}
+			}
 		}
 
 		public override ControllerMap LoadControllerMap(int playerId, ControllerIdentifier controllerIdentifier, int categoryId, int layoutId)
@@ -349,6 +429,11 @@ namespace Rewired.Data
 
 		private int LoadJoystickCalibrationData(Joystick joystick)
 		{
+			if (joystick != null)
+			{
+				string joystickCalibrationMapXml = GetJoystickCalibrationMapXml(joystick);
+				return joystick.ImportCalibrationMapFromXmlString(joystickCalibrationMapXml) ? 1 : 0;
+			}
 			return 0;
 		}
 
@@ -369,6 +454,10 @@ namespace Rewired.Data
 
 		private int LoadControllerDataNow(ControllerType controllerType, int controllerId)
 		{
+			if (controllerType == ControllerType.Joystick)
+			{
+				return LoadJoystickCalibrationData(controllerId);
+			}
 			return 0;
 		}
 
@@ -399,6 +488,22 @@ namespace Rewired.Data
 
 		private bool LoadControllerAssignmentsNow()
 		{
+			//IL_003d: Expected Obj, but got I4
+			ControllerAssignmentSaveInfo controllerAssignmentSaveInfo = LoadControllerAssignmentData();
+			if (controllerAssignmentSaveInfo != null)
+			{
+				bool flag = (byte)(~(loadKeyboardAssignments ? 1u : 0u)) != 0;
+				object obj = !flag;
+				if (obj != null || ~(loadMouseAssignments ? 1u : 0u) == 0)
+				{
+					bool flag2 = LoadKeyboardAndMouseAssignmentsNow(controllerAssignmentSaveInfo);
+				}
+				if (~(loadJoystickAssignments ? 1u : 0u) == 0)
+				{
+					bool flag3 = LoadJoystickAssignmentsNow(controllerAssignmentSaveInfo);
+				}
+				return true;
+			}
 			return false;
 		}
 
@@ -429,6 +534,10 @@ namespace Rewired.Data
 
 		private void SavePlayerDataNow(int playerId)
 		{
+			ReInput.PlayerHelper players = ReInput.players;
+			Player player = players.GetPlayer(playerId);
+			SavePlayerDataNow(player);
+			PlayerPrefs.Save();
 		}
 
 		private void SavePlayerDataNow(Player player)
@@ -441,6 +550,9 @@ namespace Rewired.Data
 
 		private void SaveJoystickCalibrationData(int joystickId)
 		{
+			ReInput.ControllerHelper controllers = ReInput.controllers;
+			Joystick joystick = controllers.GetJoystick(joystickId);
+			SaveJoystickCalibrationData(joystick);
 		}
 
 		private void SaveJoystickCalibrationData(Joystick joystick)
@@ -453,10 +565,22 @@ namespace Rewired.Data
 
 		private void SaveControllerDataNow(int playerId, ControllerType controllerType, int controllerId)
 		{
+			SaveControllerMaps(playerId, controllerType, controllerId);
+			if (controllerType == ControllerType.Joystick)
+			{
+				SaveJoystickCalibrationData(controllerId);
+			}
+			PlayerPrefs.Save();
+			PlayerPrefs.Save();
 		}
 
 		private void SaveControllerDataNow(ControllerType controllerType, int controllerId)
 		{
+			if (controllerType == ControllerType.Joystick)
+			{
+				SaveJoystickCalibrationData(controllerId);
+			}
+			PlayerPrefs.Save();
 		}
 
 		private void SaveControllerMaps(Player player, PlayerSaveData playerSaveData)
@@ -477,6 +601,18 @@ namespace Rewired.Data
 
 		private void SaveInputBehaviorNow(int playerId, int behaviorId)
 		{
+			ReInput.PlayerHelper players = ReInput.players;
+			Player player = players.GetPlayer(playerId);
+			if (player != null)
+			{
+				ReInput.MappingHelper mapping = ReInput.mapping;
+				InputBehavior inputBehavior = mapping.GetInputBehavior(playerId, behaviorId);
+				if (inputBehavior != null)
+				{
+					SaveInputBehaviorNow(player, inputBehavior);
+					PlayerPrefs.Save();
+				}
+			}
 		}
 
 		private void SaveInputBehaviorNow(Player player, InputBehavior inputBehavior)

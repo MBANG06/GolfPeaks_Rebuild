@@ -1,6 +1,6 @@
 using LSTools;
 using Rewired;
-
+using System;using System.Collections.Generic;using UnityEngine;
 public class GameplayState : AGameState
 {
 	public readonly AEvent OnRestartRequested;
@@ -40,14 +40,22 @@ public class GameplayState : AGameState
 
 	protected override void HandleEnter(AState prevState)
 	{
+		InitializeUI();
+		StartGame();
 	}
 
 	protected override void HandleUpdate()
 	{
+		base.HandleUpdate();
+		UpdateInput();
 	}
 
 	protected override void HandleLeave(AState nextState)
 	{
+		//IL_0016: Expected I4, but got I8
+		m_CurrentCard = null;
+		m_CurrentDirection = EDirection.None;
+		m_Binder.Unbind();
 	}
 
 	private void InitializeUI()
@@ -64,6 +72,13 @@ public class GameplayState : AGameState
 
 	private void UpdateInput()
 	{
+		ControllerType lastActiveControllerType = InputManager.GetLastActiveControllerType();
+		if (lastActiveControllerType != ControllerType.Custom)
+		{
+			Player rewiredPlayer = InputManager.GetRewiredPlayer();
+			UpdateRestartInput(rewiredPlayer);
+			UpdateBackInput(rewiredPlayer);
+		}
 	}
 
 	private void UpdateRestartInput(Player player)
@@ -92,6 +107,8 @@ public class GameplayState : AGameState
 
 	private void HandleExecutionUndoRequested()
 	{
+		UndoLastMove();
+		StartTurn();
 	}
 
 	private void HandleVictory()
@@ -104,6 +121,12 @@ public class GameplayState : AGameState
 
 	private void HandleRestartRequested()
 	{
+		FiniteStateMachine fSM = FSM;
+		if (fSM.CurrentStateId != 124)
+		{
+			GolfManager.PlaySFX(ESFXType.Restart);
+			OnRestartRequested.Invoke();
+		}
 	}
 
 	private void HandleLevelSelectRequested()
@@ -116,17 +139,21 @@ public class GameplayState : AGameState
 
 	private void HandleLevelRequested(LevelData data)
 	{
+		((AEvent<object>)(object)OnLevelRequested).Invoke((object)data);
 	}
 
 	private void HandleNextLevelRequested()
 	{
+		OnNextLevelRequested.Invoke();
 	}
 
 	private void HandleNextWorldRequested()
 	{
+		OnNextWorldRequested.Invoke();
 	}
 
 	private void HandleCreditsRequested()
 	{
+		OnCreditsRequested.Invoke();
 	}
 }

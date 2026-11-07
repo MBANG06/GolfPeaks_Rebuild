@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-
+using LSTools;
 public class RandomSpriteBlockRenderer : ASpriteBlockRenderer
 {
 	[SerializeField]
@@ -13,7 +13,7 @@ public class RandomSpriteBlockRenderer : ASpriteBlockRenderer
 	private List<Sprite> m_SouthSpriteList;
 
 	[SerializeField]
-	private bool m_RandomXFlip;
+	private bool m_RandomXFlip= true;
 
 	[SerializeField]
 	private bool m_RandomYFlip;

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using LSTools;
 using UnityEngine;
 using UnityEngine.UI;
-
+using System;
 public class AUIManager : AModule
 {
 	[SerializeField]
@@ -25,6 +25,7 @@ public class AUIManager : AModule
 
 	protected override void HandleUninitialization()
 	{
+		ClearPanels();
 	}
 
 	protected void AddPanel(AUIPanel panel)
@@ -33,6 +34,14 @@ public class AUIManager : AModule
 
 	protected void RemovePanel(AUIPanel panel, bool isClearing = false)
 	{
+		if (panel != null)
+		{
+			panel.Uninitialize();
+			if (!isClearing)
+			{
+				bool flag = ((List<object>)(object)m_InitializedPanels).Remove((object)panel);
+			}
+		}
 	}
 
 	protected void ClearPanels()

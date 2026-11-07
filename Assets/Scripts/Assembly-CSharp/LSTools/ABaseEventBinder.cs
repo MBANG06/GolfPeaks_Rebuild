@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-
+using System;
 namespace LSTools
 {
 	public abstract class ABaseEventBinder
@@ -12,8 +12,8 @@ namespace LSTools
 
 			public ABinding(ABaseEvent e, object action)
 			{
-				Event = null;
-				Action = null;
+				Event = e;
+				Action = action;
 			}
 		}
 

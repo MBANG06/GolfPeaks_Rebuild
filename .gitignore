@@ -46,3 +46,5 @@ desktop.ini
 # Reconstruction working artifacts (keep the source-of-truth checkouts)
 /_Reconstruction/tmp/
 /_Reconstruction/scratch/
+/_Reconstruction/tools/**/bin/
+/_Reconstruction/tools/**/obj/

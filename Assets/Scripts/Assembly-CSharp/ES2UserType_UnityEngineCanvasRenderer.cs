@@ -1,4 +1,4 @@
-public class ES2UserType_UnityEngineCanvasRenderer : ES2Type
+using System;using UnityEngine;public class ES2UserType_UnityEngineCanvasRenderer : ES2Type
 {
 	public override void Write(object obj, ES2Writer writer)
 	{

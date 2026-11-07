@@ -1,5 +1,5 @@
 using UnityEngine.Scripting;
-
+using System;using UnityEngine;
 namespace ES3Types
 {
 	[ES3Properties(new string[] { "mode", "curveMultiplier", "curveMax", "curveMin", "constantMax", "constantMin", "constant", "curve" })]

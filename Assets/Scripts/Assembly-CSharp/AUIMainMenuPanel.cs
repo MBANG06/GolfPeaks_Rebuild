@@ -51,14 +51,32 @@ public class AUIMainMenuPanel : AUIPanel
 	[Space]
 	private UIOtherGamesPanel m_OtherGamesPanel;
 
-	protected override bool m_InitializeVisible => false;
+	protected override bool m_InitializeVisible 	{
+		get
+		{
+			return false;
+		}
+	}
 
-	public RectTransform MainPanelDir => null;
+	public RectTransform MainPanelDir 	{
+		get
+		{
+			return m_MainPanelDir;
+		}
+	}
 
-	public UIOtherGamesPanel OtherGamesPanel => null;
+	public UIOtherGamesPanel OtherGamesPanel 	{
+		get
+		{
+			return m_OtherGamesPanel;
+		}
+	}
 
 	protected override void Awake()
 	{
+		base.Awake();
+		GameObject gameObject = m_ButtonTemplate.gameObject;
+		gameObject.SetActive(value: false);
 	}
 
 	public override void Initialize()
@@ -76,30 +94,53 @@ public class AUIMainMenuPanel : AUIPanel
 
 	public void SetLevelSelectButtonVisible()
 	{
+		GameObject gameObject = m_LevelSelectButton.gameObject;
+		gameObject.SetActive(value: true);
+		m_OptionsButton.ResetAnimator();
+		GameObject gameObject2 = m_OptionsButton.gameObject;
+		gameObject2.SetActive(value: false);
 	}
 
 	public void SetOptionsButtonVisible()
 	{
+		GameObject gameObject = m_OptionsButton.gameObject;
+		gameObject.SetActive(value: true);
+		m_LevelSelectButton.ResetAnimator();
+		GameObject gameObject2 = m_LevelSelectButton.gameObject;
+		gameObject2.SetActive(value: false);
 	}
 
 	private void HandleButtonSelected(UIButton button)
 	{
+		int touchCount = InputManager.GetTouchCount();
+		if (touchCount == 0)
+		{
+			GolfManager.PlaySFX((ESFXType)touchCount);
+		}
 	}
 
 	private void HandleOtherGamesClicked()
 	{
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
+		OnOtherGamesRequested.Invoke();
 	}
 
 	private void HandleLevelSelectClicked()
 	{
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
+		OnLevelSelectRequested.Invoke();
 	}
 
 	private void HandleOptionsClicked()
 	{
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
+		OnOptionsRequested.Invoke();
 	}
 
 	private void HandleCreditsClicked()
 	{
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
+		OnCreditsRequested.Invoke();
 	}
 
 	private void HandleLicenseProcessingFinished()

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using LSTools;
 using UnityEngine;
-
+using System;using System.Linq;using System.Runtime.CompilerServices;using System.Text;
 public class LevelManager : AModule
 {
 	public readonly AEvent<Level> OnLevelLoaded;
@@ -44,11 +44,26 @@ public class LevelManager : AModule
 
 	public const int DEFAULT_CARD_POS = -1;
 
-	public LevelList LevelList => null;
+	public LevelList LevelList 	{
+		get
+		{
+			return m_LevelList;
+		}
+	}
 
-	public BlockList BlockList => null;
+	public BlockList BlockList 	{
+		get
+		{
+			return m_BlockList;
+		}
+	}
 
-	public LevelSelectData LevelSelectData => null;
+	public LevelSelectData LevelSelectData 	{
+		get
+		{
+			return m_LevelSelectData;
+		}
+	}
 
 	public Level CurrentLevel { get; private set; }
 
@@ -66,14 +81,24 @@ public class LevelManager : AModule
 
 	protected override void HandleUninitialization()
 	{
+		UnloadLevel(isReloading: false);
 	}
 
 	public void LoadLevel(LevelData data, bool isReloading)
 	{
+		if (data != null)
+		{
+			GenerateLevel(data);
+			GenerateCards(data.Cards);
+		}
+		((AEvent<object>)(object)OnLevelLoaded).Invoke((object)CurrentLevel);
 	}
 
 	public void UnloadLevel(bool isReloading, bool forceUnload = false)
 	{
+		ClearLevel(forceUnload);
+		ClearCards(force: true);
+		OnLevelUnloaded.Invoke();
 	}
 
 	public void SetCurrentLevelCompleted()
@@ -86,6 +111,15 @@ public class LevelManager : AModule
 
 	public void RemoveCard(Card card, bool force)
 	{
+		if (CurrentExecutedCard == card)
+		{
+			CurrentExecutedCard = null;
+			((AEvent<object>)(object)OnCurrentExecutedCardSet).Invoke((object)null);
+		}
+		if (((List<object>)(object)CurrentCards).Remove((object)card))
+		{
+			((AEvent<object, bool>)(object)OnCardRemoved).Invoke((object)card, force);
+		}
 	}
 
 	public void ClearCards(bool force)
@@ -94,10 +128,16 @@ public class LevelManager : AModule
 
 	public void SetCurrentExecutedCard(Card card)
 	{
+		CurrentExecutedCard = card;
+		((AEvent<object>)(object)OnCurrentExecutedCardSet).Invoke((object)card);
 	}
 
 	public void AddUndo(UndoData undo)
 	{
+		int num = TotalMoveCountInLevel + 1;
+		TotalMoveCountInLevel = num;
+		CurrentUndoStack.Push(undo);
+		OnUndoStackUpdated.Invoke();
 	}
 
 	public void UndoLastMove()
@@ -106,22 +146,72 @@ public class LevelManager : AModule
 
 	public LevelData GetPrevLevel()
 	{
+		if (m_LevelSelectData != null)
+		{
+			Level level = CurrentLevel;
+			if (CurrentLevel != null && (object)m_LevelSelectData != null)
+			{
+				return m_LevelSelectData.GetPrevLevel(level.Data);
+			}
+			return (LevelData)(object)new NullReferenceException();
+		}
 		return null;
 	}
 
 	public LevelData GetNextLevel()
 	{
+		if (m_LevelSelectData != null)
+		{
+			Level level = CurrentLevel;
+			if (CurrentLevel != null && (object)m_LevelSelectData != null)
+			{
+				return m_LevelSelectData.GetNextLevel(level.Data);
+			}
+			return (LevelData)(object)new NullReferenceException();
+		}
 		return null;
 	}
 
 	public LevelData GetNextBaseLevel()
 	{
+		if (m_LevelSelectData != null)
+		{
+			Level level = CurrentLevel;
+			if (CurrentLevel != null && (object)m_LevelSelectData != null)
+			{
+				return m_LevelSelectData.GetNextBaseLevel(level.Data);
+			}
+			return (LevelData)(object)new NullReferenceException();
+		}
 		return null;
 	}
 
 	public WorldData GetNextWorld(WorldData data)
 	{
+		if (m_LevelSelectData != null && data != null)
+		{
+			bool flag = data == null;
+			bool flag2 = !flag;
+			WorldData data2 = data;
+			if (!flag2)
+			{
+				Level level = CurrentLevel;
+				if (CurrentLevel == null || (object)m_LevelSelectData == null)
+				{
+					goto IL_0121;
+				}
+				WorldData world = m_LevelSelectData.GetWorld(level.Data);
+				data2 = world;
+			}
+			if ((object)m_LevelSelectData != null)
+			{
+				return m_LevelSelectData.GetNextWorld(data2);
+			}
+			goto IL_0121;
+		}
 		return null;
+		IL_0121:
+		return (WorldData)(object)new NullReferenceException();
 	}
 
 	private void GenerateLevel(LevelData levelData)

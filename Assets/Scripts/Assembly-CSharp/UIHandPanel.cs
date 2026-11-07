@@ -20,26 +20,23 @@ public class UIHandPanel : AUIPanel
 		private float _003Ctimer_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CCor_InvalidAnim_003Ed__27(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -111,6 +108,7 @@ public class UIHandPanel : AUIPanel
 
 	private void LateUpdate()
 	{
+		m_CardsAddedThisFrame = 0;
 	}
 
 	public override void Initialize()
@@ -141,6 +139,10 @@ public class UIHandPanel : AUIPanel
 
 	private void HandleCurrentExecutedCardSet(Card card)
 	{
+		if (card != null)
+		{
+			bool flag = ((Dictionary<object, object>)(object)m_CardViews).ContainsKey((object)card);
+		}
 	}
 
 	private void SortCardViews()
@@ -149,6 +151,13 @@ public class UIHandPanel : AUIPanel
 
 	private void SetCardViewAnchorIndex(UICardView view, int i)
 	{
+		if (view != null)
+		{
+			Transform transform = view.Transform;
+			transform.SetSiblingIndex(i);
+			Transform transform2 = view.Anchor.Transform;
+			transform2.SetSiblingIndex(i);
+		}
 	}
 
 	public void SelectCard(Card target, bool skipSFX = false)
@@ -161,10 +170,19 @@ public class UIHandPanel : AUIPanel
 
 	private void HandleLevelLoaded(Level level)
 	{
+		WorldPaletteData palette = level.Data.GetPalette();
+		if (palette != null)
+		{
+			m_GamepadInputView.SetPalette(palette);
+		}
 	}
 
 	private void HandleCardSelected()
 	{
+		if (InputManager.GetTouchCount() == 0)
+		{
+			GolfManager.PlaySFX(ESFXType.CardSelect);
+		}
 	}
 
 	private void HandleCardClicked(Card card)

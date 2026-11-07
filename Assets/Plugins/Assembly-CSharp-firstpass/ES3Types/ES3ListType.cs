@@ -1,11 +1,11 @@
 using System;
-
+using System.Collections.Generic;using ES3Internal;
 namespace ES3Types
 {
 	public class ES3ListType : ES3CollectionType
 	{
 		public ES3ListType(Type type)
-			: base(null)
+			: base(type)
 		{
 		}
 

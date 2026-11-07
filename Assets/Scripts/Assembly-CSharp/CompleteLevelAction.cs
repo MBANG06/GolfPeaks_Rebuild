@@ -1,4 +1,4 @@
-public class CompleteLevelAction : AAction
+using UnityEngine;public class CompleteLevelAction : AAction
 {
 	private Ball m_Ball;
 
@@ -8,6 +8,8 @@ public class CompleteLevelAction : AAction
 
 	public CompleteLevelAction(EndBlock block, Ball ball)
 	{
+		m_Ball = ball;
+		m_EndBlock = block;
 	}
 
 	public override void HandleStart()

@@ -1,4 +1,4 @@
-namespace LSTools
+using System;using System.Runtime.CompilerServices;using UnityEngine;namespace LSTools
 {
 	public abstract class ASISingleton<T> : CachedMonoBehaviour where T : ASISingleton<T>
 	{
@@ -6,10 +6,14 @@ namespace LSTools
 
 		public static T Instance => null;
 
-		protected virtual bool m_DontDestroyOnLoad => false;
+		protected virtual bool m_DontDestroyOnLoad 		{
+			get
+			{
+				return true;
+			}
+		}
 
 		public bool IsInitialized { get; protected set; }
-
 		protected virtual void Awake()
 		{
 		}

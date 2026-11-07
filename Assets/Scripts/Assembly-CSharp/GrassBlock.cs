@@ -1,3 +1,3 @@
-public class GrassBlock : ABlock
+using LSTools;public class GrassBlock : ABlock
 {
 }

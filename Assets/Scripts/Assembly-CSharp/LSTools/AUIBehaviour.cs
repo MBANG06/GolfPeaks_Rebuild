@@ -38,28 +38,51 @@ namespace LSTools
 
 		public RectTransform RectTransform => null;
 
-		protected virtual bool m_InitializeVisible => false;
+		protected virtual bool m_InitializeVisible 		{
+			get
+			{
+				return true;
+			}
+		}
 
-		public bool IsVisible => false;
-
+		public bool IsVisible 		=> false;
 		protected virtual void Awake()
 		{
 		}
 
 		protected virtual void Update()
 		{
+			if (~(m_UseFade ? 1u : 0u) == 0)
+			{
+				UpdateVisibility();
+			}
 		}
 
 		public virtual void Initialize()
 		{
+			if (~(m_UseFade ? 1u : 0u) == 0 && m_InitializeVisible)
+			{
+				Hide(force: true, sendEvent: false);
+			}
+			bool initializeVisible = m_InitializeVisible;
+			SetVisibility(initializeVisible);
 		}
 
 		public virtual void Uninitialize()
 		{
+			Hide();
 		}
 
 		public void SetVisibility(bool set, bool force = false)
 		{
+			if (set)
+			{
+				Show(force);
+			}
+			else
+			{
+				Hide(force);
+			}
 		}
 
 		public void Show(bool force = false, bool sendEvent = true)
@@ -88,6 +111,7 @@ namespace LSTools
 
 		protected virtual void HandleVisibilityUpdate(float progress)
 		{
+			m_Group.alpha = progress;
 		}
 
 		private void OnValidate()

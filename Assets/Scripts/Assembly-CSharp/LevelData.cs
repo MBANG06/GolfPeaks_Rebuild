@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-
+using System;using LSTools;
 [CreateAssetMenu(fileName = "NewLevel", menuName = "GolfPeaks/New Level", order = 2)]
 public class LevelData : ScriptableObject
 {
@@ -55,6 +55,14 @@ public class LevelData : ScriptableObject
 
 	public void Copy(LevelData data)
 	{
+		ParentWorld = data.ParentWorld;
+		Level = data.Level;
+		HorizontalCameraData = data.HorizontalCameraData;
+		VerticalIPXCameraData = data.VerticalIPXCameraData;
+		IsAlwaysUnlocked = data.IsAlwaysUnlocked;
+		PreviousLevelUnlocks = data.PreviousLevelUnlocks;
+		UnlockRequiredLevels = data.UnlockRequiredLevels;
+		TutorialWindow = data.TutorialWindow;
 	}
 
 	public string GetDisplayName()

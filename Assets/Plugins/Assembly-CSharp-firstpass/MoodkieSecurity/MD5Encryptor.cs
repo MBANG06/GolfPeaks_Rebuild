@@ -4,12 +4,12 @@ namespace MoodkieSecurity
 	{
 		public string GetMD5(byte[] data)
 		{
-			return null;
+			return MD5Core.GetHashString(data);
 		}
 
 		public string GetMD5(string data)
 		{
-			return null;
+			return MD5Core.GetHashString(data);
 		}
 	}
 }

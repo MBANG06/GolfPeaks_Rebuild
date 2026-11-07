@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-
+using System;using System.Runtime.CompilerServices;
 public class ES2CachedFile
 {
 	private Dictionary<string, ES2Tag> tagCache;

@@ -1,4 +1,4 @@
-namespace LSTools
+using System;using UnityEngine;namespace LSTools
 {
 	public static class AComponentPoolFactory
 	{

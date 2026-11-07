@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using ES3Types;
-
+using System.Runtime.CompilerServices;
 namespace ES3Internal
 {
 	public static class ES3TypeMgr

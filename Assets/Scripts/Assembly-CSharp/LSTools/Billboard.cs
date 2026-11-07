@@ -30,6 +30,9 @@ namespace LSTools
 
 		private void Awake()
 		{
+			Component component = ((!m_Camera) ? (m_Camera = Camera.main) : m_Camera);
+			Transform cameraTransform = component.transform;
+			m_CameraTransform = cameraTransform;
 		}
 
 		private void Update()

@@ -1,4 +1,4 @@
-namespace LSTools
+using System;namespace LSTools
 {
 	public static class LSStringExt
 	{

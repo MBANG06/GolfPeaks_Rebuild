@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-
+using System.Collections;using ES3Internal;
 namespace ES3Types
 {
 	public abstract class ES3ComponentType : ES3ObjectType
@@ -8,7 +8,7 @@ namespace ES3Types
 		protected const string gameObjectPropertyName = "goID";
 
 		public ES3ComponentType(Type type)
-			: base(null)
+			: base(type)
 		{
 		}
 
@@ -41,7 +41,16 @@ namespace ES3Types
 
 		public static Component GetOrCreateComponentIfNotExists(GameObject go, Type type)
 		{
-			return null;
+			if ((object)go != null)
+			{
+				Component component = go.GetComponent(type);
+				if (component != null)
+				{
+					return component;
+				}
+				return go.AddComponent(type);
+			}
+			return (Component)(object)new NullReferenceException();
 		}
 	}
 }

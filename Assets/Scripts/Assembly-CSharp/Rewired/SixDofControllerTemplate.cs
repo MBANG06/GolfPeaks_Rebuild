@@ -223,7 +223,7 @@ namespace Rewired
 		IControllerTemplateStick6D ISixDofControllerTemplate.stick => null;
 
 		public SixDofControllerTemplate(object payload)
-			: base(null)
+			: base(payload)
 		{
 		}
 	}

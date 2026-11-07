@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-
+using LSTools;
 [RequireComponent(typeof(MeshRenderer))]
 public abstract class AMeshBlockRenderer : ABlockRenderer
 {
@@ -16,6 +16,7 @@ public abstract class AMeshBlockRenderer : ABlockRenderer
 
 	private void OnValidate()
 	{
+		FindReferences();
 	}
 
 	private void FindReferences()

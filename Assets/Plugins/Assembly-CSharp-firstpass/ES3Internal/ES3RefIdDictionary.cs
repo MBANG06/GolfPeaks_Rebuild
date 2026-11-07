@@ -10,12 +10,14 @@ namespace ES3Internal
 	{
 		protected override bool KeysAreEqual(UnityEngine.Object a, UnityEngine.Object b)
 		{
-			return false;
+			return a == b;
 		}
 
 		protected override bool ValuesAreEqual(long a, long b)
 		{
-			return false;
+			//IL_000d: Expected Obj, but got I8
+			object obj = a - b;
+			return obj == null;
 		}
 	}
 }

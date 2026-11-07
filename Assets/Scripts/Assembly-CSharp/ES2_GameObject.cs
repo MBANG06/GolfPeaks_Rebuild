@@ -1,4 +1,4 @@
-public sealed class ES2_GameObject : ES2Type
+using System;using System.Collections.Generic;using System.Runtime.CompilerServices;using UnityEngine;public sealed class ES2_GameObject : ES2Type
 {
 	public ES2_GameObject()
 		: base(null)

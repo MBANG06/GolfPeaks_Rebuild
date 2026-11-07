@@ -20,26 +20,23 @@ public class CameraController : AModule
 		public CameraController _003C_003E4__this;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CDelayedCameraIntro_003Ed__28(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -109,16 +106,21 @@ public class CameraController : AModule
 
 	private const float COLOR_LERP_SPEED = 0.03f;
 
-	public Camera ThumbnailCamera => null;
+	public Camera ThumbnailCamera 	{
+		get
+		{
+			return m_ThumbnailCamera;
+		}
+	}
 
 	public Vector3 InitialGameCameraPos { get; private set; }
-
 	private void Awake()
 	{
 	}
 
 	private void FixedUpdate()
 	{
+		FixedUpdateBackgroundColor();
 	}
 
 	protected override void HandleInitialization()
@@ -145,6 +147,9 @@ public class CameraController : AModule
 
 	private void SetOrthographicSize(float size)
 	{
+		CinemachineVirtualCamera introVCamera = m_IntroVCamera;
+		CinemachineVirtualCamera gameVCamera = m_GameVCamera;
+		CinemachineVirtualCamera outroVCamera = m_OutroVCamera;
 	}
 
 	private void SetCameraPositions(float yPos)
@@ -157,26 +162,55 @@ public class CameraController : AModule
 
 	public void PlayWorldEndConfetti()
 	{
+		SetParticleEmission(m_WorldEndConfetti, set: true);
+		SetParticleEmission(m_WorldEndStreakConfetti, set: true);
 	}
 
 	public void PauseWorldEndConfetti()
 	{
+		SetParticleEmission(m_WorldEndConfetti, set: false);
+		SetParticleEmission(m_WorldEndStreakConfetti, set: false);
 	}
 
 	public void StopWorldEndConfetti()
 	{
+		m_WorldEndConfetti.Stop();
+		m_WorldEndStreakConfetti.Stop();
 	}
 
 	private void SetConfettiEmission(bool set)
 	{
+		SetParticleEmission(m_WorldEndConfetti, set);
+		SetParticleEmission(m_WorldEndStreakConfetti, set);
 	}
 
 	private void SetParticleEmission(ParticleSystem system, bool set)
 	{
+		//IL_0074: Expected Obj, but got I4
+		if (!(system != null))
+		{
+			return;
+		}
+		if (set)
+		{
+			bool isPlaying = system.isPlaying;
+			bool flag = !isPlaying;
+			object obj = !flag;
+			if (obj == null)
+			{
+				system.Play();
+			}
+		}
+		ParticleSystem.EmissionModule emission = system.emission;
+		ParticleSystem.EmissionModule emissionModule = default;
+		emissionModule.enabled = set;
 	}
 
 	public void ForceBackgroundColor(Color col)
 	{
+		Color targetBackgroundColor = default;
+		m_TargetBackgroundColor = targetBackgroundColor;
+		SetBackgroundColor(col);
 	}
 
 	private void FixedUpdateBackgroundColor()

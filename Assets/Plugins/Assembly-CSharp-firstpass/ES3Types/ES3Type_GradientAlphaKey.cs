@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;namespace ES3Types
 {
 	[ES3Properties(new string[] { "alpha", "time" })]
 	public class ES3Type_GradientAlphaKey : ES3Type

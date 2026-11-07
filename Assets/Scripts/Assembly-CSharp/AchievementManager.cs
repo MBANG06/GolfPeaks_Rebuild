@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-
+using System;using UnityEngine;
 public class AchievementManager
 {
 	private const string ACH_WORLD_BASE_TEMPLATE = "ach_w{0}end";
@@ -10,6 +10,7 @@ public class AchievementManager
 
 	public void ShowUI()
 	{
+		Social.ShowAchievementsUI();
 	}
 
 	public void CheckWorldBaseCompletionAchievement(WorldData worldData)

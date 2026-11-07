@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-
+using GolfEditor;
 [CreateAssetMenu(fileName = "BlockList", menuName = "GolfPeaks/Block List", order = 100)]
 public class BlockList : ScriptableObject
 {
@@ -12,7 +12,16 @@ public class BlockList : ScriptableObject
 
 	private bool m_AreNamesDirty;
 
-	public ABlock this[int x] => null;
+	public ABlock this[int x] 	{
+		get
+		{
+			if (Blocks != null)
+			{
+				return (ABlock)((List<object>)(object)Blocks)[x];
+			}
+			return (ABlock)(object)new NullReferenceException();
+		}
+	}
 
 	public string[] GetBlockNames()
 	{
@@ -21,5 +30,6 @@ public class BlockList : ScriptableObject
 
 	public void SetNamesDirty()
 	{
+		m_AreNamesDirty = true;
 	}
 }

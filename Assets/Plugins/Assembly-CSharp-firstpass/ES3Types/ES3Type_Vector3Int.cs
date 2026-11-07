@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;namespace ES3Types
 {
 	[ES3Properties(new string[] { "x", "y", "z" })]
 	public class ES3Type_Vector3Int : ES3Type

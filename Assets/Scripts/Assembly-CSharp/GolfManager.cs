@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using LSTools;
 using Rewired;
-
+using System;using UnityEngine;using UnityEngine.SceneManagement;
 public class GolfManager : ASISingleton<GolfManager>
 {
 	public readonly AEvent OnDebugEnabled;
@@ -54,6 +54,7 @@ public class GolfManager : ASISingleton<GolfManager>
 
 	private void OnDestroy()
 	{
+		Uninitialize();
 	}
 
 	public void RegisterMenu(MenuManager menu)
@@ -62,18 +63,52 @@ public class GolfManager : ASISingleton<GolfManager>
 
 	public void RegisterGame(GameManager game)
 	{
+		Initialize();
+		if (Game != null)
+		{
+			Game.Uninitialize();
+		}
+		Game = game;
+		if (game != null)
+		{
+			Game.Initialize();
+		}
 	}
 
 	public void RegisterCredits(CreditsManager credits)
 	{
+		Initialize();
+		if (Credits != null)
+		{
+			Credits.Uninitialize();
+		}
+		Credits = credits;
+		if (credits != null)
+		{
+			Credits.Initialize();
+		}
 	}
 
 	public void RegisterAudio(AudioManager audio)
 	{
+		if (Audio != null)
+		{
+			Audio.Uninitialize();
+		}
+		Audio = audio;
+		if (audio != null)
+		{
+			Audio.Initialize();
+		}
 	}
 
 	public void ForceReinitialization()
 	{
+		IsInitialized = false;
+		Scene activeScene = SceneManager.GetActiveScene();
+		Scene scene = default;
+		int buildIndex = scene.buildIndex;
+		SceneManager.LoadScene(buildIndex);
 	}
 
 	public new void Initialize()
@@ -82,6 +117,20 @@ public class GolfManager : ASISingleton<GolfManager>
 
 	private void Update()
 	{
+		//IL_0040: Expected Obj, but got I4
+		if (~(IsInitialized ? 1u : 0u) == 0)
+		{
+			ControllerType lastActiveControllerType = InputManager.GetLastActiveControllerType();
+			if (lastActiveControllerType != m_LastControllerType)
+			{
+				object obj = lastActiveControllerType - 1;
+				bool flag = obj == null;
+				CursorLockMode lockState = ((!flag) ? CursorLockMode.Locked : CursorLockMode.None);
+				Cursor.lockState = lockState;
+				Cursor.visible = flag;
+			}
+			m_LastControllerType = lastActiveControllerType;
+		}
 	}
 
 	private void DEBUG_UpdateExpoMode()
@@ -90,6 +139,7 @@ public class GolfManager : ASISingleton<GolfManager>
 
 	public void DEBUG_ResetExpoModeTimer()
 	{
+		DEBUG_ExpoTimer = 0f;
 	}
 
 	public void DEBUG_ExpoModeClearAndPlay()
@@ -98,10 +148,18 @@ public class GolfManager : ASISingleton<GolfManager>
 
 	public new void Uninitialize()
 	{
+		if (~(IsInitialized ? 1u : 0u) == 0)
+		{
+			ClearModules();
+			Save.Uninitialize();
+			IsInitialized = false;
+		}
 	}
 
 	private void HandleQuitRequested()
 	{
+		Uninitialize();
+		Application.Quit();
 	}
 
 	private void InitializeLocalization()
@@ -110,6 +168,8 @@ public class GolfManager : ASISingleton<GolfManager>
 
 	public void ClearSaveDataAndReloadGame()
 	{
+		Save.ClearSaveData();
+		ForceReinitialization();
 	}
 
 	protected void AddModule(AModule module)
@@ -118,6 +178,14 @@ public class GolfManager : ASISingleton<GolfManager>
 
 	private void RemoveModule(AModule module, bool isClearing = false)
 	{
+		if (module != null)
+		{
+			module.Uninitialize();
+			if (!isClearing)
+			{
+				bool flag = ((List<object>)(object)m_InitializedModules).Remove((object)module);
+			}
+		}
 	}
 
 	private void ClearModules()
@@ -134,9 +202,13 @@ public class GolfManager : ASISingleton<GolfManager>
 
 	public void DEBUG_SetActive()
 	{
+		IsDebugActive = true;
+		OnDebugEnabled.Invoke();
 	}
 
 	public void DEBUG_SetLevelUnlockActive()
 	{
+		DEBUG_IsLevelUnlockActive = true;
+		OnDebugLevelUnlockEnabled.Invoke();
 	}
 }

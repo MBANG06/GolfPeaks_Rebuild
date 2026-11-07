@@ -1,5 +1,5 @@
 using LSTools;
-
+using System;using Rewired;using UnityEngine;
 public class MenuOtherGamesState : AGameState
 {
 	public readonly AEvent OnCloseRequested;
@@ -17,10 +17,13 @@ public class MenuOtherGamesState : AGameState
 
 	protected override void HandleUpdate()
 	{
+		UpdateInput();
 	}
 
 	protected override void HandleLeave(AState nextState)
 	{
+		m_Panel.Hide();
+		m_Binder.Unbind();
 	}
 
 	private void UpdateInput()
@@ -29,5 +32,7 @@ public class MenuOtherGamesState : AGameState
 
 	private void HandleCloseRequested()
 	{
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
+		OnCloseRequested.Invoke();
 	}
 }

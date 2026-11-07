@@ -7,14 +7,14 @@ namespace LSTools
 	{
 		[SerializeField]
 		[Range(0.5f, 7f)]
-		protected float m_AnimationDuration;
+		protected float m_AnimationDuration= 2f;
 
 		[SerializeField]
 		[Space]
 		protected SpriteRenderer m_SpriteRenderer;
 
 		[SerializeField]
-		private AnimationCurve m_AlphaCurve;
+		private AnimationCurve m_AlphaCurve= AnimationCurve.Linear(0f, 1f, 1f, 1f);
 
 		protected float m_AnimationStartTime;
 
@@ -26,6 +26,7 @@ namespace LSTools
 
 		private void Update()
 		{
+			UpdateAnimation();
 		}
 
 		private void UpdateAnimation()
@@ -34,6 +35,7 @@ namespace LSTools
 
 		private void OnValidate()
 		{
+			FindReferences();
 		}
 
 		private void FindReferences()

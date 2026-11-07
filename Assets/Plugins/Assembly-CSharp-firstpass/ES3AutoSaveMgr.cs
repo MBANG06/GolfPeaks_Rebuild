@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System;
 public class ES3AutoSaveMgr : MonoBehaviour, ISerializationCallbackReceiver
 {
 	public enum LoadEvent
@@ -35,14 +35,26 @@ public class ES3AutoSaveMgr : MonoBehaviour, ISerializationCallbackReceiver
 
 	private void Start()
 	{
+		if (loadEvent == LoadEvent.Start)
+		{
+			Load();
+		}
 	}
 
 	public void Awake()
 	{
+		if (loadEvent == LoadEvent.Awake)
+		{
+			Load();
+		}
 	}
 
 	private void OnApplicationQuit()
 	{
+		if (saveEvent == SaveEvent.OnApplicationQuit)
+		{
+			Save();
+		}
 	}
 
 	public void UpdateAutoSaves()

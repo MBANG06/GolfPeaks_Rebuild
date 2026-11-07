@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using LSTools;
 using UnityEngine;
-
+using System;
 public class UIWorldButtonsPanel : AUIBehaviour
 {
 	public readonly AEvent<WorldData> OnWorldRequested;
@@ -31,6 +31,7 @@ public class UIWorldButtonsPanel : AUIBehaviour
 
 	private void OnDestroy()
 	{
+		m_Binder.Unbind();
 	}
 
 	public override void Initialize()
@@ -51,17 +52,26 @@ public class UIWorldButtonsPanel : AUIBehaviour
 
 	private void HandleWorldButtonSelected(UIButton button)
 	{
+		int touchCount = InputManager.GetTouchCount();
+		if (touchCount == 0)
+		{
+			GolfManager.PlaySFX((ESFXType)touchCount);
+		}
 	}
 
 	private void HandleWorldRequested(WorldData data)
 	{
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
+		RequestWorld(data);
 	}
 
 	private void HandleLeftArrowClicked()
 	{
+		OnPrevWorldRequested.Invoke();
 	}
 
 	private void HandleRightArrowClicked()
 	{
+		OnNextWorldRequested.Invoke();
 	}
 }

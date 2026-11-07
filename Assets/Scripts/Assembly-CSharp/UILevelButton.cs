@@ -23,26 +23,23 @@ public class UILevelButton : UIGolfButton
 		private Color _003CstartColor_003E5__3;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CHandleFlashingInvalidColor_003Ed__30(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -114,6 +111,7 @@ public class UILevelButton : UIGolfButton
 
 	private void OnDestroy()
 	{
+		m_Binder.Unbind();
 	}
 
 	public void SetLevel(LevelData data)
@@ -126,6 +124,7 @@ public class UILevelButton : UIGolfButton
 
 	protected void HandleLevelUnlockToggleEnabled()
 	{
+		bool flag = UpdateLevelVisuals();
 	}
 
 	protected bool UpdateLevelVisuals()
@@ -135,6 +134,13 @@ public class UILevelButton : UIGolfButton
 
 	public void FlashInvalidColor()
 	{
+		if (m_InvalidColorFlashCoroutine != null)
+		{
+			StopCoroutine(m_InvalidColorFlashCoroutine);
+		}
+		IEnumerator routine = HandleFlashingInvalidColor();
+		Coroutine invalidColorFlashCoroutine = StartCoroutine(routine);
+		m_InvalidColorFlashCoroutine = invalidColorFlashCoroutine;
 	}
 
 	[IteratorStateMachine(typeof(_003CHandleFlashingInvalidColor_003Ed__30))]
@@ -145,5 +151,6 @@ public class UILevelButton : UIGolfButton
 
 	private void HandleSaveLoaded()
 	{
+		bool flag = UpdateLevelVisuals();
 	}
 }

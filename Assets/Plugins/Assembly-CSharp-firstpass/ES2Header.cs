@@ -10,9 +10,9 @@ public struct ES2Header
 
 	public ES2Header(ES2Keys.Key collectionType, int keyType, int valueType, ES2Settings settings)
 	{
-		this.collectionType = (ES2Keys.Key)0;
-		this.keyType = 0;
-		this.valueType = 0;
-		this.settings = null;
+		this.collectionType = collectionType;
+		this.keyType = keyType;
+		this.valueType = valueType;
+		this.settings = settings;
 	}
 }

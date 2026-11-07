@@ -20,26 +20,23 @@ namespace ES3Internal
 			public UnityWebRequest webRequest;
 
 			object IEnumerator<object>.Current
-			{
-				[DebuggerHidden]
+{				[DebuggerHidden]
 				get
 				{
-					return null;
+					return _003C_003E2__current;
 				}
-			}
-
+}
 			object IEnumerator.Current
-			{
-				[DebuggerHidden]
+{				[DebuggerHidden]
 				get
 				{
-					return null;
+					return _003C_003E2__current;
 				}
-			}
-
+}
 			[DebuggerHidden]
 			public _003CSendWebRequest_003Ed__13(int _003C_003E1__state)
 			{
+				this._003C_003E1__state = _003C_003E1__state;
 			}
 
 			[DebuggerHidden]
@@ -76,8 +73,7 @@ namespace ES3Internal
 
 		public long errorCode;
 
-		public bool isError => false;
-
+		public bool isError 		=> false;
 		protected ES3WebClass(string url, string apiKey)
 		{
 		}
@@ -109,6 +105,10 @@ namespace ES3Internal
 
 		protected virtual void Reset()
 		{
+			//IL_001d: Expected I8, but got I4
+			isDone = false;
+			error = null;
+			errorCode = 0L;
 		}
 	}
 }

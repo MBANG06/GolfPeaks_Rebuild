@@ -1,7 +1,7 @@
 using LSTools;
 using UnityEngine;
 using UnityEngine.UI;
-
+using System;
 public class UITouchMarkerWidget : AUIBehaviour
 {
 	[SerializeField]
@@ -28,10 +28,14 @@ public class UITouchMarkerWidget : AUIBehaviour
 
 	public override void Initialize()
 	{
+		base.Initialize();
+		SetVisible(set: false);
 	}
 
 	public void SetVisible(bool set)
 	{
+		GameObject gameObject = m_MarkerRoot.gameObject;
+		gameObject.SetActive(set);
 	}
 
 	public void SetValid(bool set)

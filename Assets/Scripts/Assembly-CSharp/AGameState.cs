@@ -11,5 +11,6 @@ public abstract class AGameState : AState
 
 	protected override void HandleLeave(AState nextState)
 	{
+		m_Binder.Unbind();
 	}
 }

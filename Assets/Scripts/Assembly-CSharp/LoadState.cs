@@ -1,5 +1,5 @@
 using LSTools;
-
+using UnityEngine;
 public class LoadState : AGameState
 {
 	public AEvent OnLoadFinished;
@@ -25,5 +25,8 @@ public class LoadState : AGameState
 
 	public void SetLevelData(LevelData data, bool isRestarting, bool isFromMain)
 	{
+		m_LevelData = data;
+		m_IsRestarting = isRestarting;
+		m_IsFromMain = isFromMain;
 	}
 }

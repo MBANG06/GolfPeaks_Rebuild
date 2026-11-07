@@ -1,6 +1,6 @@
 using System;
 using LSTools;
-
+using System.Collections.Generic;using UnityEngine;
 public class PlayVictoryState : AGameState
 {
 	public readonly AEvent OnNextLevelRequested;
@@ -50,6 +50,8 @@ public class PlayVictoryState : AGameState
 
 	protected override void HandleLeave(AState nextState)
 	{
+		m_PanelBinder.Unbind();
+		m_Binder.Unbind();
 	}
 
 	private void StartWorldEndAnimation()
@@ -58,6 +60,20 @@ public class PlayVictoryState : AGameState
 
 	private void FinishLevel()
 	{
+		if (CheckNextLevel())
+		{
+			OnNextLevelRequested.Invoke();
+			return;
+		}
+		LevelData currentLevel = m_CurrentLevel;
+		if (~(currentLevel.SkipWorldCompleteScreen ? 1u : 0u) == 0)
+		{
+			HandleLevelSelectRequested();
+		}
+		else
+		{
+			ShowVictoryPanel();
+		}
 	}
 
 	private void CheckAchievements()
@@ -88,6 +104,7 @@ public class PlayVictoryState : AGameState
 
 	private void HandleLevelFadeFinished(AUIBehaviour panel)
 	{
+		((AEvent<object>)(object)OnLevelRequested).Invoke((object)m_NextLevelData);
 	}
 
 	private void HandleLevelSelectRequested()
@@ -96,6 +113,7 @@ public class PlayVictoryState : AGameState
 
 	private void HandleLevelSelectFadeFinished(AUIBehaviour panel)
 	{
+		OnLevelSelectRequested.Invoke();
 	}
 
 	private void HandleNextWorldRequested()
@@ -104,6 +122,7 @@ public class PlayVictoryState : AGameState
 
 	private void HandleNextWorldFadeFinished(AUIBehaviour panel)
 	{
+		OnNextWorldRequested.Invoke();
 	}
 
 	private void HandleCreditsRequested()
@@ -112,5 +131,6 @@ public class PlayVictoryState : AGameState
 
 	private void HandleCreditsFadeFinished(AUIBehaviour panel)
 	{
+		OnCreditsRequested.Invoke();
 	}
 }

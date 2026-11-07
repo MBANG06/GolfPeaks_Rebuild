@@ -1,4 +1,4 @@
-namespace MoodkieSecurity
+using System;namespace MoodkieSecurity
 {
 	public class Obfuscator
 	{

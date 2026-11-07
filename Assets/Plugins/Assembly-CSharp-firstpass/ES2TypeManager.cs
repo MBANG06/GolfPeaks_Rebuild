@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-
+using UnityEngine;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class ES2TypeManager
 {
@@ -25,7 +25,7 @@ public static class ES2TypeManager
 
 	public static ES2Type GetES2Type(ES2Keys.Key key)
 	{
-		return null;
+		return GetES2Type((byte)key);
 	}
 
 	public static ES2Type GetES2Type(int hash)

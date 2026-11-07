@@ -4,6 +4,8 @@ namespace LSTools
 	{
 		public override void Uninitialize()
 		{
+			m_Binder.Unbind();
+			Hide();
 		}
 	}
 }

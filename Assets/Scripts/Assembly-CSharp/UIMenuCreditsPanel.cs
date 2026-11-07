@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using LSTools;
 using TMPro;
 using UnityEngine;
-
+using System.Runtime.CompilerServices;using Rewired;using UnityEngine.EventSystems;
 public class UIMenuCreditsPanel : AUIPanel
 {
 	public readonly AEvent<LevelData> OnLevelRequested;
@@ -53,18 +53,51 @@ public class UIMenuCreditsPanel : AUIPanel
 
 	private float m_scrollSpeed;
 
-	protected override bool m_InitializeVisible => false;
+	protected override bool m_InitializeVisible 	{
+		get
+		{
+			return false;
+		}
+	}
 
 	public override void Initialize()
 	{
+		base.Initialize();
+		if (m_SectionNameTemplate != null)
+		{
+			GameObject gameObject = m_SectionNameTemplate.gameObject;
+			gameObject.SetActive(value: false);
+		}
+		if (m_BlockTemplate != null)
+		{
+			GameObject gameObject2 = m_BlockTemplate.gameObject;
+			gameObject2.SetActive(value: false);
+		}
+		if (m_LevelButtonContainer != null)
+		{
+			GameObject gameObject3 = m_LevelButtonContainer.gameObject;
+			gameObject3.SetActive(value: false);
+		}
+		if (m_LevelButtonTemplate != null)
+		{
+			GameObject gameObject4 = m_LevelButtonTemplate.gameObject;
+			gameObject4.SetActive(value: false);
+		}
 	}
 
 	protected override void Update()
 	{
+		base.Update();
+		if (~(m_Autoscroll ? 1u : 0u) == 0)
+		{
+			UpdateScroll();
+		}
 	}
 
 	protected override void HandleShow()
 	{
+		base.HandleShow();
+		PrepareCredits();
 	}
 
 	private void PrepareCredits()
@@ -81,6 +114,12 @@ public class UIMenuCreditsPanel : AUIPanel
 
 	private void InstantiateSection(ACreditsSection section)
 	{
+		if (section != null)
+		{
+			InstantiateSectionName(section.SectionKey);
+			string credits = section.GetCredits();
+			InstantiateBlock(credits);
+		}
 	}
 
 	private void InstantiateSpecialLevelButton()
@@ -101,10 +140,17 @@ public class UIMenuCreditsPanel : AUIPanel
 
 	private void HandleLevelButtonSelected(UIButton button)
 	{
+		int touchCount = InputManager.GetTouchCount();
+		if (touchCount == 0)
+		{
+			GolfManager.PlaySFX((ESFXType)touchCount);
+		}
 	}
 
 	private void HandleLevelRequested(LevelData data)
 	{
+		GolfManager.PlaySFX(ESFXType.LevelButtonClick);
+		((AEvent<object>)(object)OnLevelRequested).Invoke((object)data);
 	}
 
 	public void ResizeAfterReparenting()

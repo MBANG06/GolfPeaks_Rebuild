@@ -19,7 +19,12 @@ namespace ES3Internal
 
 		protected static FileMode GetFileMode(ES3FileMode fileMode)
 		{
-			return (FileMode)0;
+			FileMode result = ((fileMode != ES3FileMode.Write) ? FileMode.Append : FileMode.Create);
+			if (fileMode == ES3FileMode.Read)
+			{
+				return FileMode.Open;
+			}
+			return result;
 		}
 
 		protected static FileAccess GetFileAccess(ES3FileMode fileMode)
@@ -29,6 +34,11 @@ namespace ES3Internal
 
 		protected override void Dispose(bool disposing)
 		{
+			if (~(isDisposed ? 1u : 0u) != 0)
+			{
+				isDisposed = true;
+				base.Dispose(disposing);
+			}
 		}
 	}
 }

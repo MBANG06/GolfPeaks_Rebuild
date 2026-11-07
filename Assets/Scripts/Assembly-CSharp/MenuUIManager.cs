@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System;using LSTools;
 public class MenuUIManager : AUIManager
 {
 	[SerializeField]
@@ -27,26 +27,76 @@ public class MenuUIManager : AUIManager
 	[SerializeField]
 	private UITransitionPanel m_TransitionPanel;
 
-	public UIMainMenuHorizontalPanel HorizontalPanel => null;
+	public UIMainMenuHorizontalPanel HorizontalPanel 	{
+		get
+		{
+			return m_HorizontalPanel;
+		}
+	}
 
-	public UIMainMenuVerticalPanel VerticalPanel => null;
+	public UIMainMenuVerticalPanel VerticalPanel 	{
+		get
+		{
+			return m_VerticalPanel;
+		}
+	}
 
 	public AUIMainMenuPanel CurrentPanel => null;
 
-	public UIMenuMainPanel MainPanel => null;
+	public UIMenuMainPanel MainPanel 	{
+		get
+		{
+			return m_MainPanel;
+		}
+	}
 
-	public UILevelSelectPanel LevelSelectPanel => null;
+	public UILevelSelectPanel LevelSelectPanel 	{
+		get
+		{
+			return m_LevelSelectPanel;
+		}
+	}
 
-	public UIMenuOptionsPanel OptionsPanel => null;
+	public UIMenuOptionsPanel OptionsPanel 	{
+		get
+		{
+			return m_OptionsPanel;
+		}
+	}
 
-	public UIYesNoPanel ClearSavePanel => null;
+	public UIYesNoPanel ClearSavePanel 	{
+		get
+		{
+			return m_ClearSavePanel;
+		}
+	}
 
-	public UIYesNoPanel QuitConfirmPanel => null;
+	public UIYesNoPanel QuitConfirmPanel 	{
+		get
+		{
+			return m_QuitConfirmPanel;
+		}
+	}
 
-	public UITransitionPanel TransitionPanel => null;
+	public UITransitionPanel TransitionPanel 	{
+		get
+		{
+			return m_TransitionPanel;
+		}
+	}
 
 	protected override void HandleInitialization()
 	{
+		base.HandleInitialization();
+		AddPanel(m_HorizontalPanel);
+		AddPanel(m_VerticalPanel);
+		AddPanel(m_MainPanel);
+		AddPanel(m_LevelSelectPanel);
+		AddPanel(m_OptionsPanel);
+		AddPanel(m_ClearSavePanel);
+		AddPanel(m_TransitionPanel);
+		AddPanel(m_QuitConfirmPanel);
+		PrepareMainPanel();
 	}
 
 	private void PrepareMainPanel()

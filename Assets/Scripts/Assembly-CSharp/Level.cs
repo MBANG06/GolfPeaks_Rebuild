@@ -1,5 +1,5 @@
 using LSTools;
-
+using System;using System.Runtime.CompilerServices;using UnityEngine;
 public class Level
 {
 	public ABlock[,] Blocks;
@@ -10,16 +10,15 @@ public class Level
 
 	public Ball Ball;
 
-	public int XSize => 0;
-
-	public int YSize => 0;
-
+	public int XSize 	=> 0;
+	public int YSize 	=> 0;
 	public LevelData Data { get; private set; }
 
 	public bool IsCompleted { get; private set; }
 
 	public void Initialize(LevelData data)
 	{
+		Data = data;
 	}
 
 	public void Reset()
@@ -28,6 +27,7 @@ public class Level
 
 	public void SetCompleted(bool set)
 	{
+		IsCompleted = true;
 	}
 
 	public void SetBlock(ABlock block, int x, int y)
@@ -36,6 +36,11 @@ public class Level
 
 	public void SetBall(Ball ball)
 	{
+		if (Start != null)
+		{
+			Ball = ball;
+			ball.Initialize(Start);
+		}
 	}
 
 	public bool ValidateBlockCoords(int x, int y)

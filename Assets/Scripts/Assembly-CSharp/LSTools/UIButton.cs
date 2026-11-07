@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-
+using System;using UnityEngine.Events;
 namespace LSTools
 {
 	[RequireComponent(typeof(Button))]
@@ -24,7 +24,12 @@ namespace LSTools
 
 		public bool IsHeld { get; private set; }
 
-		public Button Button => null;
+		public Button Button 		{
+			get
+			{
+				return m_Button;
+			}
+		}
 
 		protected override void Awake()
 		{
@@ -36,10 +41,12 @@ namespace LSTools
 
 		protected virtual void HandleButtonClicked()
 		{
+			OnClicked.Invoke();
 		}
 
 		public void SetInteractable(bool set)
 		{
+			m_Button.interactable = set;
 		}
 
 		public bool IsInteractable()
@@ -53,30 +60,39 @@ namespace LSTools
 
 		public virtual void OnPointerEnter(PointerEventData eventData)
 		{
+			((AEvent<object>)(object)OnEnter).Invoke((object)this);
 		}
 
 		public virtual void OnPointerDown(PointerEventData eventData)
 		{
+			IsHeld = true;
+			OnDown.Invoke();
 		}
 
 		public virtual void OnPointerUp(PointerEventData eventData)
 		{
+			IsHeld = false;
+			OnUp.Invoke();
 		}
 
 		public virtual void OnPointerExit(PointerEventData eventData)
 		{
+			((AEvent<object>)(object)OnExit).Invoke((object)this);
 		}
 
 		public void OnSelect(BaseEventData eventData)
 		{
+			((AEvent<object>)(object)OnSelected).Invoke((object)this);
 		}
 
 		public void ActivateButton()
 		{
+			m_Button.interactable = true;
 		}
 
 		public void DeactivateButton()
 		{
+			m_Button.interactable = false;
 		}
 	}
 }

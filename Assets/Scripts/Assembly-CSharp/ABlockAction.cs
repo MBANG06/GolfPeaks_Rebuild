@@ -4,5 +4,6 @@ public abstract class ABlockAction : AAction
 
 	public ABlockAction(ABlock block)
 	{
+		m_Block = block;
 	}
 }

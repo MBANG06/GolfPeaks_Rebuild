@@ -1,4 +1,4 @@
-public class ES2_DateTime : ES2Type
+using System;public class ES2_DateTime : ES2Type
 {
 	public override void Write(object obj, ES2Writer writer)
 	{

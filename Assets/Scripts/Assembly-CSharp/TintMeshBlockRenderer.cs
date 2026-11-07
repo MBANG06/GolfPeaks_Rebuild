@@ -1,4 +1,4 @@
-public class TintMeshBlockRenderer : AMeshBlockRenderer
+using LSTools;using UnityEngine;public class TintMeshBlockRenderer : AMeshBlockRenderer
 {
 	private const string TOP_LOW_COLOR_KEYWORD = "_TopColorLow";
 

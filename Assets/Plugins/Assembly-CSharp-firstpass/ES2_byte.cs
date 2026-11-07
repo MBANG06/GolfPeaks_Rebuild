@@ -1,5 +1,5 @@
 using System.ComponentModel;
-
+using System;using System.IO;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed class ES2_byte : ES2Type
 {

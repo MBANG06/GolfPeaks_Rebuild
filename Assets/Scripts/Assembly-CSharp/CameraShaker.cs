@@ -26,26 +26,23 @@ public class CameraShaker : MonoBehaviour
 		private float _003Ctimer_003E5__2;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CShakeRoutine_003Ed__5(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -82,6 +79,8 @@ public class CameraShaker : MonoBehaviour
 
 	public void Shake(float duration, float strength, ShakeAxes axes = ShakeAxes.XY)
 	{
+		IEnumerator routine = ShakeRoutine(duration, strength, axes);
+		Coroutine coroutine = StartCoroutine(routine);
 	}
 
 	[IteratorStateMachine(typeof(_003CShakeRoutine_003Ed__5))]

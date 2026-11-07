@@ -519,7 +519,7 @@ namespace Rewired
 		IControllerTemplateHat IHOTASTemplate.throttleHat4 => null;
 
 		public HOTASTemplate(object payload)
-			: base(null)
+			: base(payload)
 		{
 		}
 	}

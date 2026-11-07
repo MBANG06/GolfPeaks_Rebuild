@@ -5,7 +5,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-
+using UnityEngine.Events;
 public class InitManager : MonoBehaviour
 {
 	[CompilerGenerated]
@@ -18,26 +18,23 @@ public class InitManager : MonoBehaviour
 		public InitManager _003C_003E4__this;
 
 		object IEnumerator<object>.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		object IEnumerator.Current
-		{
-			[DebuggerHidden]
+{			[DebuggerHidden]
 			get
 			{
-				return null;
+				return _003C_003E2__current;
 			}
-		}
-
+}
 		[DebuggerHidden]
 		public _003CDelayedServiceInitCheck_003Ed__7(int _003C_003E1__state)
 		{
+			this._003C_003E1__state = _003C_003E1__state;
 		}
 
 		[DebuggerHidden]
@@ -73,6 +70,8 @@ public class InitManager : MonoBehaviour
 
 	private void Start()
 	{
+		Initialize();
+		CheckServiceInit();
 	}
 
 	private void Initialize()

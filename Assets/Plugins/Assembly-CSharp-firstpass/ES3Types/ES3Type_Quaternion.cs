@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;namespace ES3Types
 {
 	[ES3Properties(new string[] { "x", "y", "z", "w" })]
 	public class ES3Type_Quaternion : ES3Type

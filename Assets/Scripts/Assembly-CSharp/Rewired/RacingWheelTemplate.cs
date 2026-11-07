@@ -183,7 +183,7 @@ namespace Rewired
 		IControllerTemplateDPad IRacingWheelTemplate.dPad => null;
 
 		public RacingWheelTemplate(object payload)
-			: base(null)
+			: base(payload)
 		{
 		}
 	}

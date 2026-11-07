@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;using System.Collections;using UnityEngine;namespace ES3Types
 {
 	[ES3Properties(new string[] { "texture", "textureRect", "pivot", "pixelsPerUnit", "border" })]
 	public class ES3Type_Sprite : ES3UnityObjectType

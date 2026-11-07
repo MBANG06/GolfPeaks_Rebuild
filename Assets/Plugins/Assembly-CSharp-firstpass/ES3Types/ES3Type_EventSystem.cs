@@ -1,4 +1,4 @@
-namespace ES3Types
+using System;using System.Collections;namespace ES3Types
 {
 	public class ES3Type_EventSystem : ES3ComponentType
 	{

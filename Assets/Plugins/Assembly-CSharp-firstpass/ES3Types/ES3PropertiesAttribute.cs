@@ -9,6 +9,7 @@ namespace ES3Types
 
 		public ES3PropertiesAttribute(params string[] members)
 		{
+			this.members = members;
 		}
 	}
 }

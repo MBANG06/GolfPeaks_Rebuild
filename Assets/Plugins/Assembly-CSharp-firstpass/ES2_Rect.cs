@@ -1,5 +1,5 @@
 using System.ComponentModel;
-
+using System;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed class ES2_Rect : ES2Type
 {

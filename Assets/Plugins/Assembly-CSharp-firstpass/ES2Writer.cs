@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
-
+using System.Runtime.CompilerServices;using MoodkieSecurity;using UnityEngine;
 public class ES2Writer : IDisposable
 {
 	public ES2Settings settings;
@@ -30,6 +30,10 @@ public class ES2Writer : IDisposable
 
 	public void Write<T>(T[] param)
 	{
+		Type type = param.GetType();
+		Type elementType = type.GetElementType();
+		ES2Type eS2Type = ES2TypeManager.GetES2Type(elementType);
+		Write(param, eS2Type);
 	}
 
 	public void Write<T>(T[,] param)
@@ -205,6 +209,7 @@ public class ES2Writer : IDisposable
 
 	public void Dispose()
 	{
+		ES2Dispose.Dispose(writer);
 	}
 
 	[EditorBrowsable(EditorBrowsableState.Never)]
@@ -215,6 +220,15 @@ public class ES2Writer : IDisposable
 
 	public void Write<T>(T param, string tag)
 	{
+		//IL_0023: Expected Obj, but got VT
+		//IL_005b: Expected Obj, but got VT
+		Type type = param.GetType();
+		ES2Type eS2Type = ES2TypeManager.GetES2Type(type);
+		WriteHeader(tag, ES2Keys.Key._Null, eS2Type, null);
+		Write((object)param, eS2Type);
+		WriteTerminator();
+		WriteLength();
+		bool flag = ((HashSet<object>)(object)tagsToDelete).Add((object)tag);
 	}
 
 	public void Write<T>(T[] param, string tag)
@@ -333,10 +347,18 @@ public class ES2Writer : IDisposable
 
 	public void WritePropertyLength(int startPosition)
 	{
+		//IL_0023: Expected I8, but got I4
+		//IL_0035: Expected I4, but got I8
+		long position = stream.Position;
+		stream.Position = startPosition;
+		int value = (int)(position - startPosition);
+		writer.Write(value);
+		stream.Position = position;
 	}
 
 	public void Save()
 	{
+		Save(checkForOverwrite: true);
 	}
 
 	public void Save(bool checkForOverwrite)
@@ -356,6 +378,7 @@ public class ES2Writer : IDisposable
 
 	public void Delete(string tag)
 	{
+		bool flag = ((HashSet<object>)(object)tagsToDelete).Add((object)tag);
 	}
 
 	[EditorBrowsable(EditorBrowsableState.Never)]
@@ -376,7 +399,12 @@ public class ES2Writer : IDisposable
 
 	public static ES2Writer Create(string identifier, ES2Settings settings)
 	{
-		return null;
+		if (settings != null)
+		{
+			ES2Settings eS2Settings = settings.Clone(identifier);
+			return Create(eS2Settings);
+		}
+		return (ES2Writer)(object)new NullReferenceException();
 	}
 
 	public static ES2Writer Create(ES2Settings settings)

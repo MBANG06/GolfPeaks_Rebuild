@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-
+using System.Collections;using System.IO;using System.Runtime.CompilerServices;using System.Threading;
 [Serializable]
 public class ES2AutoSaveManager : MonoBehaviour
 {
@@ -56,6 +56,7 @@ public class ES2AutoSaveManager : MonoBehaviour
 
 	public void SetFilePath(string filePath)
 	{
+		this.filePath = filePath;
 	}
 
 	public void Awake()
@@ -64,6 +65,8 @@ public class ES2AutoSaveManager : MonoBehaviour
 
 	public void AddAutoSave(ES2AutoSave autoSave, string id)
 	{
+		((Dictionary<object, object>)(object)autoSaves)[(object)id] = autoSave;
+		((Dictionary<object, object>)(object)transforms)[(object)autoSave.transform] = autoSave;
 	}
 
 	public ES2AutoSave GetAutoSave(string id)
@@ -73,6 +76,7 @@ public class ES2AutoSaveManager : MonoBehaviour
 
 	public void AddChildAutoSave(ES2AutoSave autoSave, string id)
 	{
+		((Dictionary<object, object>)(object)transforms)[(object)autoSave.transform] = autoSave;
 	}
 
 	public void Save()
@@ -122,17 +126,43 @@ public class ES2AutoSaveManager : MonoBehaviour
 
 	public void Start()
 	{
+		if (loadEvent == LoadEvent.Start)
+		{
+			Load();
+		}
 	}
 
 	public void OnApplicationPause(bool pause)
 	{
+		//IL_003c: Expected Obj, but got I4
+		if (loadEvent == LoadEvent.OnApplicationUnPause)
+		{
+			bool flag = !pause;
+			object obj = !flag;
+			if (obj == null)
+			{
+				Load();
+			}
+		}
+		if (saveEvent == SaveEvent.OnApplicationPause && pause)
+		{
+			Save();
+		}
 	}
 
 	public void OnApplicationQuit()
 	{
+		if (saveEvent == SaveEvent.OnApplicationQuit)
+		{
+			Save();
+		}
 	}
 
 	public void OnDisable()
 	{
+		if (saveEvent == SaveEvent.OnDisable)
+		{
+			Save();
+		}
 	}
 }
