@@ -6,6 +6,10 @@ namespace LSTools
 	{
 		public static void Enqueue<T>(this Queue<T> queue, IList<T> list)
 		{
+			for (int i = 0; i < list.Count; i++)
+			{
+				queue.Enqueue(list[i]);
+			}
 		}
 	}
 }

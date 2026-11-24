@@ -89,6 +89,90 @@ public class GameAudioManager : AudioManager
 
 	protected override AudioSource GetSourceSFX(ESFXType type)
 	{
+		AudioSource audioSource = null;
+		switch (type)
+		{
+		case ESFXType.ButtonSelect:
+			audioSource = m_ButtonSelectSFX;
+			break;
+		case ESFXType.ButtonClick:
+			audioSource = m_ButtonClickSFX;
+			break;
+		case ESFXType.ButtonInvalid:
+			audioSource = m_ButtonInvalidSFX;
+			break;
+		case ESFXType.LevelButtonSelect:
+			audioSource = m_LevelButtonSelectSFX;
+			break;
+		case ESFXType.LevelButtonClick:
+			audioSource = m_LevelButtonClickSFX;
+			break;
+		}
+		if (audioSource != null)
+		{
+			return audioSource;
+		}
+		switch (type)
+		{
+		case ESFXType.CameraIntro:
+			return m_CameraIntroSFX;
+		case ESFXType.CameraOutro:
+			return m_CameraOutroSFX;
+		case ESFXType.EndConfetti:
+			return m_EndConfetti;
+		case ESFXType.BallRollHit:
+			return m_BallRollHitSFX;
+		case ESFXType.BallAirHit:
+			return m_BallAirHitSFX;
+		case ESFXType.BallRollover:
+			return m_BallRolloverSFX;
+		case ESFXType.BallWallBounce:
+			return m_BallWallBounceSFX;
+		case ESFXType.BallFallShort:
+			return m_BallFallShortSFX;
+		case ESFXType.BallFallAbyss:
+			return m_BallFallAbyssSFX;
+		case ESFXType.EndEnter:
+			return m_EndEnterSFX;
+		case ESFXType.SandStop:
+			return m_SandStopSFX;
+		case ESFXType.SandLaunch:
+			return m_SandLaunchSFX;
+		case ESFXType.QuicksandSwallow:
+			return m_QuicksandSwallowSFX;
+		case ESFXType.WaterSplash:
+			return m_WaterSplashSFX;
+		case ESFXType.SpringSmall:
+			return m_SpringSmallSFX;
+		case ESFXType.SpringLarge:
+			return m_SpringLargeSFX;
+		case ESFXType.PortalEnter:
+			return m_PortalEnterSFX;
+		case ESFXType.PortalExit:
+			return m_PortalExitSFX;
+		case ESFXType.Conveyor:
+			return m_ConveyorSFX;
+		case ESFXType.IceSlide:
+			return m_IceSlideSFX;
+		case ESFXType.WorldComplete:
+			return m_WorldCompleteSFX;
+		case ESFXType.CardSelect:
+			return m_CardSelectSFX;
+		case ESFXType.CardClick:
+			return m_CardClickSFX;
+		case ESFXType.CardRemove:
+			return m_CardRemoveSFX;
+		case ESFXType.CardInvalid:
+			return m_CardInvalidSFX;
+		case ESFXType.Undo:
+			return m_UndoSFX;
+		case ESFXType.Restart:
+			return m_RestartSFX;
+		}
 		return null;
+	}
+
+	public GameAudioManager()
+	{
 	}
 }

@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using System;
 using System.Text;
 public class WatermarkCanvas : MonoBehaviour
 {
@@ -22,7 +23,12 @@ public class WatermarkCanvas : MonoBehaviour
 		PrepareVersionLabel();
 	}
 
-	private void PrepareVersionLabel()
+	public void PrepareVersionLabel()
 	{
+		StringBuilder stringBuilder = new StringBuilder();
+		stringBuilder.Append(GAME_NAME + VERSION_FORMAT);
+		stringBuilder.Append(Application.version);
+		stringBuilder.Append(string.Concat(" (", VersionData.CommitHash.Substring(0, Math.Min(HASH_LEN, VersionData.CommitHash.Length)), ")"));
+		m_VersionLabel.text = stringBuilder.ToString();
 	}
 }

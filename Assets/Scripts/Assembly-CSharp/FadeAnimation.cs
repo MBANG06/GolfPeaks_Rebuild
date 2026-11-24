@@ -47,12 +47,24 @@ public class FadeAnimation : AUIBehaviour
 
 		private bool MoveNext()
 		{
-			return false;
+			switch (_003C_003E1__state)
+			{
+			case 0:
+				_003C_003E1__state = -1;
+				_003C_003E2__current = new WaitForSeconds(delay);
+				_003C_003E1__state = 1;
+				return true;
+			case 1:
+				_003C_003E1__state = -1;
+				_003C_003E4__this.StartFadeOut();
+				return false;
+			default:
+				return false;
+			}
 		}
 
 		bool IEnumerator.MoveNext()
 		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 			return this.MoveNext();
 		}
 
@@ -96,26 +108,100 @@ public class FadeAnimation : AUIBehaviour
 
 	public void StartFadeOutAnimation(float delay)
 	{
-		IEnumerator routine = StartFadeOutCoroutine(delay);
-		Coroutine waitingCoroutine = StartCoroutine(routine);
-		m_WaitingCoroutine = waitingCoroutine;
+		m_WaitingCoroutine = StartCoroutine(StartFadeOutCoroutine(delay));
 	}
 
 	[IteratorStateMachine(typeof(_003CStartFadeOutCoroutine_003Ed__14))]
 	private IEnumerator StartFadeOutCoroutine(float delay)
 	{
-		return null;
+		return new _003CStartFadeOutCoroutine_003Ed__14(0)
+		{
+			_003C_003E4__this = this,
+			delay = delay
+		};
 	}
 
 	private void StartFadeOut()
 	{
+		if (!m_FadedIn)
+		{
+			return;
+		}
+		m_FadedIn = false;
+		m_FadedColor = m_DefaultFadedColor;
+		m_FullColor = m_DefaultFullColor;
+		if ((bool)GolfManager.Instance.Game && GolfManager.Instance.Game.LevelMgr != null)
+		{
+			LevelData data = GolfManager.Instance.Game.LevelMgr.CurrentLevel.Data;
+			WorldPaletteData palette = data.GetPalette();
+			if (data != null && palette != null)
+			{
+				m_FullColor = palette.BackgroundColor;
+				m_FadedColor = new Color(m_FullColor.r, m_FullColor.g, m_FullColor.b, 0f);
+			}
+		}
+		m_Image.color = m_FadedColor;
+		m_IsFadingOut = true;
+		m_IsFadingIn = false;
+		m_Timer = 0f;
+		m_Image.gameObject.SetActive(true);
 	}
 
 	public void StartFadeInAnimation()
 	{
+		if (m_FadedIn)
+		{
+			return;
+		}
+		if (m_WaitingCoroutine != null)
+		{
+			StopCoroutine(m_WaitingCoroutine);
+		}
+		m_FadedIn = true;
+		m_FadedColor = m_DefaultFadedColor;
+		m_FullColor = m_DefaultFullColor;
+		if ((bool)GolfManager.Instance.Game && GolfManager.Instance.Game.LevelMgr != null)
+		{
+			LevelData data = GolfManager.Instance.Game.LevelMgr.CurrentLevel.Data;
+			WorldPaletteData palette = data.GetPalette();
+			if (data != null && palette != null)
+			{
+				m_FullColor = palette.BackgroundColor;
+				m_FadedColor = new Color(m_FullColor.r, m_FullColor.g, m_FullColor.b, 0f);
+			}
+		}
+		m_Image.color = m_FullColor;
+		m_IsFadingOut = false;
+		m_IsFadingIn = true;
+		m_Timer = 0f;
+		if (!m_Image.gameObject.activeSelf)
+		{
+			m_Image.gameObject.SetActive(true);
+		}
 	}
 
 	private void FixedUpdate()
 	{
+		if (m_IsFadingIn && !m_IsFadingOut)
+		{
+			if (m_Timer >= ANIM_DURATION)
+			{
+				m_IsFadingIn = false;
+				m_Image.color = m_FadedColor;
+				m_Image.gameObject.SetActive(false);
+			}
+			m_Timer += Time.deltaTime;
+			m_Image.color = Color.Lerp(m_FullColor, m_FadedColor, Mathf.Clamp01(m_FadeInCurve.Evaluate(m_Timer)));
+		}
+		if (m_IsFadingOut)
+		{
+			if (m_Timer >= ANIM_DURATION)
+			{
+				m_IsFadingOut = false;
+				m_Image.color = m_FullColor;
+			}
+			m_Timer += Time.deltaTime;
+			m_Image.color = Color.Lerp(m_FadedColor, m_FullColor, Mathf.Clamp01(m_FadeOutCurve.Evaluate(m_Timer)));
+		}
 	}
 }

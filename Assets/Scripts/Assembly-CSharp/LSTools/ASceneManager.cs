@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
-using System;using UnityEngine;
+using UnityEngine;
+
 namespace LSTools
 {
 	public abstract class ASceneManager : CachedMonoBehaviour
@@ -10,9 +12,15 @@ namespace LSTools
 
 		public bool IsInitialized { get; private set; }
 
+		protected ASceneManager()
+		{
+			OnInitialized = new AEvent();
+			m_InitializedModules = new List<AModule>();
+		}
+
 		public void Initialize()
 		{
-			if (~(IsInitialized ? 1u : 0u) != 0)
+			if (!IsInitialized)
 			{
 				HandleInitialization();
 				IsInitialized = true;
@@ -22,7 +30,7 @@ namespace LSTools
 
 		public void Uninitialize()
 		{
-			if (~(IsInitialized ? 1u : 0u) == 0)
+			if (IsInitialized)
 			{
 				ClearModules();
 				HandleUninitialization();
@@ -36,6 +44,11 @@ namespace LSTools
 
 		protected void AddModule(AModule module)
 		{
+			if (module != null)
+			{
+				module.Initialize();
+				m_InitializedModules.Add(module);
+			}
 		}
 
 		protected void RemoveModule(AModule module, bool isClearing = false)
@@ -45,13 +58,18 @@ namespace LSTools
 				module.Uninitialize();
 				if (!isClearing)
 				{
-					bool flag = ((List<object>)(object)m_InitializedModules).Remove((object)module);
+					m_InitializedModules.Remove(module);
 				}
 			}
 		}
 
 		protected void ClearModules()
 		{
+			for (int i = m_InitializedModules.Count - 1; i >= 0; i--)
+			{
+				RemoveModule(m_InitializedModules[i], true);
+			}
+			m_InitializedModules.Clear();
 		}
 	}
 }

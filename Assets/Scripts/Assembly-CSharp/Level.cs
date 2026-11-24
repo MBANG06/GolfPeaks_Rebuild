@@ -10,8 +10,8 @@ public class Level
 
 	public Ball Ball;
 
-	public int XSize 	=> 0;
-	public int YSize 	=> 0;
+	public int XSize 	=> Blocks.GetLength(0);
+	public int YSize 	=> Blocks.GetLength(1);
 	public LevelData Data { get; private set; }
 
 	public bool IsCompleted { get; private set; }
@@ -23,6 +23,17 @@ public class Level
 
 	public void Reset()
 	{
+		for (int y = 0; y < YSize; y++)
+		{
+			for (int x = 0; x < XSize; x++)
+			{
+				ABlock block = Blocks[x, y];
+				if (block != null)
+				{
+					block.Reset();
+				}
+			}
+		}
 	}
 
 	public void SetCompleted(bool set)
@@ -32,6 +43,23 @@ public class Level
 
 	public void SetBlock(ABlock block, int x, int y)
 	{
+		Blocks[x, y] = block;
+		if (Start == null)
+		{
+			StartBlock startBlock = block as StartBlock;
+			if (startBlock != null)
+			{
+				Start = startBlock;
+			}
+		}
+		if (End == null)
+		{
+			EndBlock endBlock = block as EndBlock;
+			if (endBlock != null)
+			{
+				End = endBlock;
+			}
+		}
 	}
 
 	public void SetBall(Ball ball)
@@ -45,16 +73,31 @@ public class Level
 
 	public bool ValidateBlockCoords(int x, int y)
 	{
-		return false;
+		return x >= 0 && x < XSize && y >= 0 && y < YSize;
 	}
 
 	public static APair<int, int> GetOffsetInDirection(ABlock current, EDirection dir)
 	{
-		return default;
+		switch (dir)
+		{
+		case EDirection.NW:
+			return new APair<int, int>(-1, 0);
+		case EDirection.NE:
+			return new APair<int, int>(0, -1);
+		case EDirection.SE:
+			return new APair<int, int>(1, 0);
+		case EDirection.SW:
+			return new APair<int, int>(0, 1);
+		default:
+			return new APair<int, int>(0, 0);
+		}
 	}
 
 	public ABlock GetBlockInDirection(ABlock current, EDirection dir)
 	{
-		return null;
+		APair<int, int> offsetInDirection = GetOffsetInDirection(current, dir);
+		int x = Mathf.Clamp(current.X + offsetInDirection.First, 0, XSize - 1);
+		int y = Mathf.Clamp(current.Y + offsetInDirection.Second, 0, YSize - 1);
+		return Blocks[x, y];
 	}
 }

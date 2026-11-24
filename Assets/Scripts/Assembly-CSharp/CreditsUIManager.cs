@@ -49,6 +49,12 @@ public class CreditsUIManager : AUIManager
 
 	protected override void HandleInitialization()
 	{
+		base.HandleInitialization();
+		AddPanel(m_CreditsPanel);
+		AddPanel(m_TransitionPanel);
+		PreparePanel();
+		m_TransitionPanel.Show();
+		m_TransitionPanel.StartTransition(new Vector3((float)Screen.width, (float)Screen.height, 0f), TRANSITION_COLOR, show: false);
 	}
 
 	private void Update()
@@ -58,10 +64,44 @@ public class CreditsUIManager : AUIManager
 
 	private void PreparePanel()
 	{
+		bool isHorizontal = GolfManager.Instance.IsHorizontal;
+		m_HorizontalGroup.gameObject.SetActive(isHorizontal);
+		m_HorizontalGroup.alpha = (isHorizontal ? 1f : 0f);
+		if (m_HorizontalBackButton != null)
+		{
+			m_Binder.Bind(m_HorizontalBackButton.OnEnter, HandleBackSelected);
+			m_Binder.Bind(m_HorizontalBackButton.OnSelected, HandleBackSelected);
+			m_Binder.Bind(m_HorizontalBackButton.OnClicked, HandleBackRequested);
+		}
+		m_VerticalGroup.gameObject.SetActive(!isHorizontal);
+		m_VerticalGroup.alpha = (isHorizontal ? 0f : 1f);
+		if (m_VerticalBackButton != null)
+		{
+			m_Binder.Bind(m_VerticalBackButton.OnEnter, HandleBackSelected);
+			m_Binder.Bind(m_VerticalBackButton.OnSelected, HandleBackSelected);
+			m_Binder.Bind(m_VerticalBackButton.OnClicked, HandleBackRequested);
+		}
+		if (m_CreditsPanel != null)
+		{
+			m_CreditsPanel.gameObject.SetActive(value: true);
+			m_CreditsPanel.transform.SetParent(isHorizontal ? m_HorizontalDir : m_VerticalDir);
+			m_Binder.Bind(m_CreditsPanel.OnLevelRequested, HandleCreditsLevelRequested);
+			m_CreditsPanel.Initialize();
+			m_CreditsPanel.Hide(force: true);
+			m_CreditsPanel.Show();
+			m_CreditsPanel.ResizeAfterReparenting();
+		}
 	}
 
 	private void StartTransition(Action onFinished, Color transitionCol)
 	{
+		m_Binder.Unbind();
+		if (GolfManager.Instance.Audio != null)
+		{
+			GolfManager.Instance.Audio.FadeOutMusic();
+		}
+		m_Binder.Bind(m_TransitionPanel.OnFinished, onFinished);
+		m_TransitionPanel.StartTransition(new Vector3((float)Screen.width, (float)Screen.height, 0f), transitionCol, show: true);
 	}
 
 	private void UpdateInput()
@@ -77,36 +117,78 @@ public class CreditsUIManager : AUIManager
 
 	private void UpdateScrollInput(Player player)
 	{
+		if (player == null)
+		{
+			return;
+		}
+		float num = 0f - player.GetAxis("act_LStickVer");
+		num -= player.GetAxis("act_UIVer");
+		if (InputManager.GetLastActiveControllerType() != ControllerType.Custom && Input.mouseScrollDelta.y == 0f)
+		{
+			num += player.GetAxis("mouse_Scroll") * -50f;
+		}
+		m_CreditsPanel.UpdateScrollSpeed(num);
 	}
 
 	private void UpdateBackInput(Player player)
 	{
+		if (m_TransitionPanel.IsTransitioning || player == null)
+		{
+			return;
+		}
+		if (player.GetButtonDown("act_B") || player.GetButtonDown("act_Start"))
+		{
+			HandleBackRequested();
+		}
 	}
 
 	private void HandleCreditsLevelRequested(LevelData level)
 	{
+		if (level != null)
+		{
+			m_TargetLevel = level;
+			Color transitionCol = TRANSITION_COLOR;
+			WorldPaletteData palette = level.GetPalette();
+			if (palette != null)
+			{
+				transitionCol = palette.BackgroundColor;
+			}
+			StartTransition(HandleCreditsLevelTransitionFinished, transitionCol);
+		}
 	}
 
 	private void HandleCreditsLevelTransitionFinished()
 	{
-		((AEvent<object>)(object)OnCreditsLevelTransitionFinished).Invoke((object)m_TargetLevel);
+		OnCreditsLevelTransitionFinished.Invoke(m_TargetLevel);
 	}
 
 	private void HandleBackSelected(UIButton button)
 	{
-		int touchCount = InputManager.GetTouchCount();
-		if (touchCount == 0)
+		if (InputManager.GetTouchCount() == 0)
 		{
-			GolfManager.PlaySFX((ESFXType)touchCount);
+			GolfManager.PlaySFX(ESFXType.ButtonSelect);
 		}
 	}
 
 	private void HandleBackRequested()
 	{
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
+		StartTransition(HandleMenuTransitionFinished, TRANSITION_COLOR);
 	}
 
 	private void HandleMenuTransitionFinished()
 	{
 		OnBackRequested.Invoke();
+	}
+
+	public CreditsUIManager()
+	{
+		OnBackRequested = new AEvent();
+		OnCreditsLevelTransitionFinished = new AEvent<LevelData>();
+	}
+
+	static CreditsUIManager()
+	{
+		TRANSITION_COLOR = new Color(0.827451f, 0.972549f, 1f, 1f);
 	}
 }

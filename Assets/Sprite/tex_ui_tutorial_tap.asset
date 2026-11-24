@@ -9,14 +9,14 @@ Sprite:
   m_Name: tex_ui_tutorial_tap
   m_Rect:
     serializedVersion: 2
-    x: 1640.0267
-    y: 1365.0762
-    width: 164.9465
-    height: 171.84775
-  m_Offset: {x: -10.500002, y: 8}
+    x: 0
+    y: 0
+    width: 256
+    height: 256
+  m_Offset: {x: 0, y: 0}
   m_Border: {x: 0, y: 0, z: 0, w: 0}
   m_PixelsToUnits: 128
-  m_Pivot: {x: 0.43634298, y: 0.54655284}
+  m_Pivot: {x: 0.5, y: 0.5}
   m_Extrude: 1
   m_IsPolygon: 0
   m_AtlasName:
@@ -111,7 +111,7 @@ Sprite:
       y: 1365.0762
       width: 164.9465
       height: 171.84775
-    textureRectOffset: {x: 0, y: 0}
+    textureRectOffset: {x: 56.0267, y: 34.0762}
     atlasRectOffset: {x: 1584, y: 1331}
     settingsRaw: 67
     uvTransform: {x: 128, y: 1712, z: 128, w: 1459}

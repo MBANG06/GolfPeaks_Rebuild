@@ -28,6 +28,14 @@ public class BrokenIceBlock : IceBlock
 
 	protected override void HandleIceSlide(Ball ball)
 	{
+		if (!ball.InAir || ball.Air > 0)
+		{
+			base.HandleIceSlide(ball);
+			return;
+		}
+		ball.Air = 0;
+		ball.Roll = 0;
+		ball.AddAction(new BrokenIceResetMoveAction(this, ball));
 	}
 
 	protected override void HandleReset()
@@ -37,5 +45,7 @@ public class BrokenIceBlock : IceBlock
 
 	public void SetBrokenState(bool set)
 	{
+		IsBroken = set;
+		m_IceBreakRenderer.sprite = (set ? m_OpenSprite : m_ClosedSprite);
 	}
 }

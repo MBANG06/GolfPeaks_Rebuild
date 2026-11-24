@@ -3,8 +3,11 @@ using System;using UnityEngine;public class VoidResetMoveAction : AResetMoveActi
 	private VoidBlock m_VoidBlock;
 
 	public VoidResetMoveAction(ABlock block, Ball ball)
-		: base(null, null)
+		: base(block, ball)
 	{
+		m_VoidBlock = block as VoidBlock;
+		m_ToRoot = block.GetBallRootCornerPosition(ball.Direction);
+		m_ToRoot.y -= m_HeightDiff;
 	}
 
 	public override void HandleStart()

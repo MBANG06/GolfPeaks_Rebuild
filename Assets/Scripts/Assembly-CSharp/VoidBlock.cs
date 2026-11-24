@@ -21,6 +21,10 @@ public class VoidBlock : ABlock
 
 	protected override void HandleEnter(Ball ball)
 	{
+		ball.AddAction(new SetBallShadowVisibilityActon(ball, set: false));
+		ball.AbsorbMove();
+		ball.CurrentLogicBlock = ball.StartMoveBlock;
+		ball.AddAction(new VoidResetMoveAction(this, ball));
 	}
 
 	public override bool CheckElevationDifference(ABlock block, EDirection direction)

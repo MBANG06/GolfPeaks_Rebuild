@@ -10,5 +10,17 @@ using LSTools;using UnityEngine;public class TintMeshBlockRenderer : AMeshBlockR
 
 	public override void Initialize(ABlock block)
 	{
+		base.Initialize(block);
+		if (m_Material != null)
+		{
+			m_Material.SetColor(TOP_LOW_COLOR_KEYWORD, block.PaletteData.TopColorLow);
+			m_Material.SetColor(TOP_HIGH_COLOR_KEYWORD, block.PaletteData.TopColorHigh);
+			m_Material.SetColor(SIDE_COLOR_KEYWORD, block.PaletteData.SideColor);
+			WorldPaletteData palette = block.Level.Data.GetPalette();
+			if (palette != null)
+			{
+				m_Material.SetColor(FOG_COLOR_KEYWORD, palette.BackgroundColor);
+			}
+		}
 	}
 }

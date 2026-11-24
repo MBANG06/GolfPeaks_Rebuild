@@ -9,14 +9,14 @@ Sprite:
   m_Name: tex_card_v6_icon_air
   m_Rect:
     serializedVersion: 2
-    x: 1264.0267
-    y: 461.02676
-    width: 126.89713
-    height: 116.921936
-  m_Offset: {x: -0.4753192, y: -2.4877179}
+    x: 0
+    y: 0
+    width: 128
+    height: 128
+  m_Offset: {x: 0, y: 0}
   m_Border: {x: 0, y: 0, z: 0, w: 0}
   m_PixelsToUnits: 256
-  m_Pivot: {x: 0.4962543, y: 0.47872326}
+  m_Pivot: {x: 0.5, y: 0.5}
   m_Extrude: 1
   m_IsPolygon: 0
   m_AtlasName:
@@ -111,7 +111,7 @@ Sprite:
       y: 461.02676
       width: 126.89713
       height: 116.921936
-    textureRectOffset: {x: 0, y: 0}
+    textureRectOffset: {x: 1.0267, y: 8.02676}
     atlasRectOffset: {x: 1263, y: 453}
     settingsRaw: 67
     uvTransform: {x: 256, y: 1327, z: 256, w: 517}

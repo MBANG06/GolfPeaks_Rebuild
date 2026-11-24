@@ -55,7 +55,6 @@ public class LocalizationSync : MonoBehaviour
 
 		bool IEnumerator.MoveNext()
 		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 			return this.MoveNext();
 		}
 
@@ -69,7 +68,19 @@ public class LocalizationSync : MonoBehaviour
 
 	private static LocalizationSync m_Instance;
 
-	public static LocalizationSync Instance => null;
+	public static LocalizationSync Instance
+	{
+		get
+		{
+			if (m_Instance == null)
+			{
+				GameObject gameObject = new GameObject("LocalizationSync");
+				m_Instance = gameObject.AddComponent<LocalizationSync>();
+				m_Instance.hideFlags = HideFlags.DontSave;
+			}
+			return m_Instance;
+		}
+	}
 
 	public void OnDestroy()
 	{

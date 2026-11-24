@@ -4,4 +4,9 @@ using UnityEngine;
 public class GitData : ScriptableObject
 {
 	public string CommitHash;
+
+	public GitData()
+	{
+		CommitHash = "";
+	}
 }

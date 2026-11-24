@@ -2,5 +2,20 @@ using System;using System.Reflection;internal class RSA
 {
 	public static void SimpleParseASN1(string publicKey, ref byte[] modulus, ref byte[] exponent)
 	{
+		byte[] array = Convert.FromBase64String(publicKey);
+		Type type = Type.GetType("Mono.Security.ASN1");
+		ConstructorInfo constructor = type.GetConstructor(new Type[1] { typeof(byte[]) });
+		PropertyInfo property = type.GetProperty("Value");
+		PropertyInfo property2 = type.GetProperty("Item");
+		object obj = constructor.Invoke(new object[1] { array });
+		object obj2 = property2.GetValue(obj, new object[1] { 1 });
+		byte[] array2 = (byte[])property.GetValue(obj2, null);
+		byte[] array3 = new byte[array2.Length - 1];
+		Array.Copy(array2, 1, array3, 0, array2.Length - 1);
+		obj = constructor.Invoke(new object[1] { array3 });
+		object obj3 = property2.GetValue(obj, new object[1] { 0 });
+		object obj4 = property2.GetValue(obj, new object[1] { 1 });
+		modulus = (byte[])property.GetValue(obj3, null);
+		exponent = (byte[])property.GetValue(obj4, null);
 	}
 }

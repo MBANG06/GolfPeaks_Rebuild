@@ -7,23 +7,24 @@ namespace LSTools
 		[SerializeField]
 		private Collider m_Collider;
 
-		public AEvent<Collision> OnColliderIntersection;
+		public AEvent<Collision> OnColliderIntersection = new AEvent<Collision>();
 
-		public AEvent<Collision> OnColliderEntered;
+		public AEvent<Collision> OnColliderEntered = new AEvent<Collision>();
 
-		public AEvent<Collision> OnColliderStayed;
+		public AEvent<Collision> OnColliderStayed = new AEvent<Collision>();
 
-		public AEvent<Collision> OnColliderExited;
+		public AEvent<Collision> OnColliderExited = new AEvent<Collision>();
 
-		public AEvent<Collider> OnTriggerIntersection;
+		public AEvent<Collider> OnTriggerIntersection = new AEvent<Collider>();
 
-		public AEvent<Collider> OnTriggerEntered;
+		public AEvent<Collider> OnTriggerEntered = new AEvent<Collider>();
 
-		public AEvent<Collider> OnTriggerStayed;
+		public AEvent<Collider> OnTriggerStayed = new AEvent<Collider>();
 
-		public AEvent<Collider> OnTriggerExited;
+		public AEvent<Collider> OnTriggerExited = new AEvent<Collider>();
 
-		public Collider Collider 		{
+		public Collider Collider
+		{
 			get
 			{
 				return m_Collider;
@@ -37,36 +38,36 @@ namespace LSTools
 
 		private void OnCollisionEnter(Collision collision)
 		{
-			((AEvent<object>)(object)OnColliderIntersection).Invoke((object)collision);
-			((AEvent<object>)(object)OnColliderEntered).Invoke((object)collision);
+			OnColliderIntersection.Invoke(collision);
+			OnColliderEntered.Invoke(collision);
 		}
 
 		private void OnCollisionStay(Collision collision)
 		{
-			((AEvent<object>)(object)OnColliderIntersection).Invoke((object)collision);
-			((AEvent<object>)(object)OnColliderStayed).Invoke((object)collision);
+			OnColliderIntersection.Invoke(collision);
+			OnColliderStayed.Invoke(collision);
 		}
 
 		private void OnCollisionExit(Collision collision)
 		{
-			((AEvent<object>)(object)OnColliderExited).Invoke((object)collision);
+			OnColliderExited.Invoke(collision);
 		}
 
 		private void OnTriggerEnter(Collider other)
 		{
-			((AEvent<object>)(object)OnTriggerIntersection).Invoke((object)other);
-			((AEvent<object>)(object)OnTriggerEntered).Invoke((object)other);
+			OnTriggerIntersection.Invoke(other);
+			OnTriggerEntered.Invoke(other);
 		}
 
 		private void OnTriggerStay(Collider other)
 		{
-			((AEvent<object>)(object)OnTriggerIntersection).Invoke((object)other);
-			((AEvent<object>)(object)OnTriggerStayed).Invoke((object)other);
+			OnTriggerIntersection.Invoke(other);
+			OnTriggerStayed.Invoke(other);
 		}
 
 		private void OnTriggerExit(Collider other)
 		{
-			((AEvent<object>)(object)OnTriggerExited).Invoke((object)other);
+			OnTriggerExited.Invoke(other);
 		}
 
 		private void OnValidate()
@@ -76,6 +77,10 @@ namespace LSTools
 
 		private void GetReferences()
 		{
+			if (m_Collider == null)
+			{
+				m_Collider = GetComponent<Collider>();
+			}
 		}
 	}
 }

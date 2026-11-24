@@ -58,8 +58,8 @@ public abstract class ABlock : CachedMonoBehaviour
 
 	public BlockData Data { get; private set; }
 
-	public int X 	=> 0;
-	public int Y => 0;
+	public int X 	=> Data.X;
+	public int Y => Data.Y;
 
 	public EBlockTerrainType TerrainType 	{
 		get
@@ -68,7 +68,7 @@ public abstract class ABlock : CachedMonoBehaviour
 		}
 	}
 
-	public TerrainTypePaletteData PaletteData => null;
+	public TerrainTypePaletteData PaletteData => (m_OverridePaletteData != null) ? m_OverridePaletteData : m_DefaultPaletteData;
 
 	public Sprite EditorSprite 	{
 		get
@@ -102,6 +102,26 @@ public abstract class ABlock : CachedMonoBehaviour
 
 	public void Initialize(BlockData data, Level level)
 	{
+		Data = data;
+		Level = level;
+		if (level != null && level.Data != null)
+		{
+			WorldPaletteData palette = level.Data.GetPalette();
+			if (palette != null)
+			{
+				m_OverridePaletteData = palette.GetTerrainPalette(m_TerrainType);
+			}
+		}
+		int xSize = level.XSize;
+		int ySize = level.YSize;
+		Transform.localPosition = new Vector3((float)Data.X - ((float)xSize - 1f) * 0.5f, (float)(m_VisualElevationOffset + Data.Elevation) * 0.5f, ((float)ySize - 1f) * 0.5f - (float)Data.Y);
+		Transform.localRotation = Quaternion.Euler(0f, (float)((int)Data.Direction * 90), 0f);
+		if (m_BlockMeshPrefab != null)
+		{
+			m_BlockMesh = UnityEngine.Object.Instantiate(m_BlockMeshPrefab, Transform);
+			m_BlockMesh.transform.position = Transform.position;
+		}
+		HandleInitialization();
 	}
 
 	protected virtual void HandleInitialization()
@@ -110,6 +130,18 @@ public abstract class ABlock : CachedMonoBehaviour
 
 	public void SecondInitialization()
 	{
+		foreach (ABlockRenderer renderer in m_Renderers)
+		{
+			if (renderer != null)
+			{
+				renderer.Initialize(this);
+			}
+		}
+		if (m_BlockMesh != null)
+		{
+			m_BlockMesh.Initialize(this, Level);
+		}
+		HandleSecondInitialization();
 	}
 
 	protected virtual void HandleSecondInitialization()
@@ -127,26 +159,56 @@ public abstract class ABlock : CachedMonoBehaviour
 
 	private void UninitializeVisuals()
 	{
+		if (m_BlockMesh != null)
+		{
+			m_BlockMesh.Uninitialize();
+		}
+		foreach (ABlockRenderer renderer in m_Renderers)
+		{
+			if (renderer != null)
+			{
+				renderer.Uninitialize();
+			}
+		}
 	}
 
 	public void Enter(Ball ball)
 	{
+		ABlock currentLogicBlock = ball.CurrentLogicBlock;
+		ball.CurrentLogicBlock = this;
+		ball.PrevLogicBlock = currentLogicBlock;
+		ball.ConsumeMove();
+		HandleEnter(ball);
 	}
 
 	protected virtual void HandleEnter(Ball ball)
 	{
+		EnterMoveAction action = new EnterMoveAction(this, ball);
+		ball.AddAction(action);
+		if (m_IsSloped && ball.Air < 1 && (ball.Roll < 1 || ball.Direction != Data.Direction || ball.InAir))
+		{
+			ball.Direction = DirectionHelper.GetReverseDirection(Data.Direction);
+			if (ball.Roll < 1)
+			{
+				ball.Roll++;
+			}
+		}
 	}
 
 	public void Exit(Ball ball)
 	{
+		HandleExit(ball);
 	}
 
 	protected virtual void HandleExit(Ball ball)
 	{
+		ExitMoveAction action = new ExitMoveAction(this, ball);
+		ball.AddAction(action);
 	}
 
 	public void Reset()
 	{
+		HandleReset();
 	}
 
 	protected virtual void HandleReset()
@@ -155,50 +217,86 @@ public abstract class ABlock : CachedMonoBehaviour
 
 	public int GetVisualElevation()
 	{
-		return 0;
+		return m_VisualElevationOffset + Data.Elevation;
 	}
 
 	public float GetElevationOffset()
 	{
-		return 0f;
+		return (float)(m_VisualElevationOffset + Data.Elevation) * 0.5f;
 	}
 
 	public float GetElevationSortingOffset()
 	{
-		return 0f;
+		float num = GetElevationOffset();
+		return num + num;
 	}
 
 	public Vector3 GetBallRootMidPosition()
 	{
-		return default;
+		return Transform.position;
 	}
 
 	public Vector3 GetBallRootCornerPosition(EDirection dir)
 	{
-		return default;
+		Vector3 position = Transform.position;
+		float num = 0f;
+		float num2 = 0f;
+		switch (dir)
+		{
+		case EDirection.NW:
+			num = -0.5f;
+			break;
+		case EDirection.NE:
+			num2 = 0.5f;
+			break;
+		case EDirection.SE:
+			num = 0.5f;
+			break;
+		case EDirection.SW:
+			num2 = -0.5f;
+			break;
+		}
+		float num3 = position.y + 0.1f;
+		if (m_IsSloped)
+		{
+			if (DirectionHelper.GetReverseDirection(dir) == Data.Direction)
+			{
+				num3 -= 0.5f;
+			}
+			else if (Data.Direction != dir)
+			{
+				num3 -= 0.25f;
+			}
+		}
+		return new Vector3(position.x + num, num3, position.z + num2);
 	}
 
 	public float GetBallVisualElevation(bool isAir = false)
 	{
-		return 0f;
+		if (!isAir)
+		{
+			return 0f;
+		}
+		ABlock currentVisualBlock = Level.Ball.CurrentVisualBlock;
+		return 0.5f + currentVisualBlock.GetElevationOffset() - GetElevationOffset();
 	}
 
 	public ABlock GetNeighborBlock(EDirection dir)
 	{
-		if (Level != null)
-		{
-			return Level.GetBlockInDirection(this, dir);
-		}
-		return (ABlock)(object)new NullReferenceException();
+		return Level.GetBlockInDirection(this, dir);
 	}
 
 	public virtual bool CheckElevationDifference(ABlock block, EDirection direction)
 	{
-		return false;
+		if (block.Data.Elevation < Data.Elevation && (Data.Elevation - block.Data.Elevation != 1 || !m_IsSloped || Data.Direction != direction))
+		{
+			return false;
+		}
+		return true;
 	}
 
 	public Color GetAdditionalColor()
 	{
-		return default;
+		return PaletteData.GetAdditionalColor(Data.Additional);
 	}
 }

@@ -1,6 +1,6 @@
 using LSTools;
 using UnityEngine;
-using System;
+
 public class UIOtherGamesSection : AUIBehaviour
 {
 	[SerializeField]
@@ -26,9 +26,24 @@ public class UIOtherGamesSection : AUIBehaviour
 
 	public override void Initialize()
 	{
+		base.Initialize();
+		m_ImageButton.Initialize();
+		m_ActionButton.Initialize();
+		m_Binder.Bind(m_ImageButton.OnClicked, HandleButtonClicked);
+		m_Binder.Bind(m_ActionButton.OnClicked, HandleButtonClicked);
 	}
 
 	private void HandleButtonClicked()
 	{
+		string url = FALLBACK_URL;
+		if (m_GooglePlayURL != string.Empty)
+		{
+			url = m_GooglePlayURL;
+		}
+		else if (m_DefaultURL != string.Empty)
+		{
+			url = m_DefaultURL;
+		}
+		Application.OpenURL(url);
 	}
 }

@@ -19,11 +19,15 @@ public class BallAimVisual : CachedMonoBehaviour
 
 	protected virtual void Awake()
 	{
+		m_Material = new Material(m_Renderer.material);
+		m_Renderer.material = m_Material;
+		SetVisible(false);
+		FindReferences();
 	}
 
 	public void Update()
 	{
-		if (~(IsVisible ? 1u : 0u) == 0)
+		if (IsVisible)
 		{
 			UpdateScrolling();
 		}
@@ -31,21 +35,41 @@ public class BallAimVisual : CachedMonoBehaviour
 
 	public void SetVisible(bool set)
 	{
+		if (set && !IsVisible)
+		{
+			GolfManager.Instance.Vibrations.Selection();
+		}
+		m_Renderer.enabled = set;
+		IsVisible = set;
 	}
 
 	public void SetDirection(EDirection dir)
 	{
+		if (IsVisible && m_CurrentDirection != dir)
+		{
+			GolfManager.Instance.Vibrations.Selection();
+		}
+		m_CurrentDirection = dir;
+		Transform.localRotation = Quaternion.Euler(0f, (float)dir * 90f, 0f);
 	}
 
 	private void UpdateScrolling()
 	{
+		Vector2 mainTextureOffset = m_Material.mainTextureOffset;
+		mainTextureOffset.x += SCROLLING_SPEED * Time.deltaTime;
+		m_Material.mainTextureOffset = mainTextureOffset;
 	}
 
 	private void OnValidate()
 	{
+		FindReferences();
 	}
 
 	protected virtual void FindReferences()
 	{
+		if (m_Renderer == null)
+		{
+			m_Renderer = GetComponent<LineRenderer>();
+		}
 	}
 }

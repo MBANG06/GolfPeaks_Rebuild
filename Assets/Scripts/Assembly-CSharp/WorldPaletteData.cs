@@ -29,6 +29,28 @@ public class WorldPaletteData : ScriptableObject
 
 	public TerrainTypePaletteData GetTerrainPalette(EBlockTerrainType type)
 	{
+		for (int i = 0; i < TerrainPalettes.Count; i++)
+		{
+			TerrainTypePaletteData terrainTypePaletteData = TerrainPalettes[i];
+			if (terrainTypePaletteData != null && terrainTypePaletteData.TerrainType == type)
+			{
+				return terrainTypePaletteData;
+			}
+		}
 		return null;
+	}
+
+	public WorldPaletteData()
+	{
+		BackgroundColor = Color.white;
+		TerrainPalettes = new List<TerrainTypePaletteData>();
+		CardColor = Color.green;
+		CardFrameColor = Color.green;
+		CardInvalidColor = Color.cyan;
+		ButtonBackColor = Color.cyan;
+		ButtonFrontColor = Color.cyan;
+		ButtonIconColor = Color.cyan;
+		GamepadIconColor = Color.cyan;
+		LevelTextColor = Color.cyan;
 	}
 }

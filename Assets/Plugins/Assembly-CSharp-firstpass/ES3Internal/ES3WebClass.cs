@@ -51,7 +51,6 @@ namespace ES3Internal
 
 			bool IEnumerator.MoveNext()
 			{
-				//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 				return this.MoveNext();
 			}
 
@@ -105,7 +104,6 @@ namespace ES3Internal
 
 		protected virtual void Reset()
 		{
-			//IL_001d: Expected I8, but got I4
 			isDone = false;
 			error = null;
 			errorCode = 0L;

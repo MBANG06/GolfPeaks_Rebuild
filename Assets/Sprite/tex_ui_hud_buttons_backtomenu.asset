@@ -9,10 +9,10 @@ Sprite:
   m_Name: tex_ui_hud_buttons_backtomenu
   m_Rect:
     serializedVersion: 2
-    x: 1250
-    y: 1555.0267
+    x: 0
+    y: 0
     width: 256
-    height: 139.9465
+    height: 256
   m_Offset: {x: 0, y: 0}
   m_Border: {x: 0, y: 0, z: 0, w: 0}
   m_PixelsToUnits: 128
@@ -111,7 +111,7 @@ Sprite:
       y: 1555.0267
       width: 256
       height: 139.9465
-    textureRectOffset: {x: 0, y: 0}
+    textureRectOffset: {x: 0, y: 58.0267}
     atlasRectOffset: {x: 1250, y: 1497}
     settingsRaw: 67
     uvTransform: {x: 128, y: 1378, z: 128, w: 1625}

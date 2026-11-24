@@ -1,5 +1,6 @@
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
+
 namespace LSTools
 {
 	public class FiniteStateMachine
@@ -12,6 +13,14 @@ namespace LSTools
 
 		public int CurrentStateId { get; private set; }
 
+		public FiniteStateMachine()
+		{
+			OnStateChanged = new AEvent();
+			OnHierarchyChanged = new AEvent();
+			m_States = new Dictionary<int, AState>();
+			CurrentStateId = -1;
+		}
+
 		public void Update()
 		{
 			GetState(CurrentStateId)?.Update();
@@ -19,11 +28,19 @@ namespace LSTools
 
 		public void AddState(AState state)
 		{
+			if (state != null)
+			{
+				state.ParentFSM = this;
+				m_States[state.Id] = state;
+				if (state.FSM != null)
+				{
+					state.FSM.OnHierarchyChanged.AddListener(HandleHierarchyChanged);
+				}
+			}
 		}
 
 		public void TransitionTo(AState state)
 		{
-			//IL_003c: Expected I4, but got I8
 			if (state != null)
 			{
 				TransitionTo(state.Id);
@@ -36,7 +53,6 @@ namespace LSTools
 
 		public void TransitionTo(int nextStateId)
 		{
-			//IL_009d: Expected I4, but got I8
 			AState state = GetState(CurrentStateId);
 			AState state2 = GetState(nextStateId);
 			state?.Leave(state2);
@@ -55,7 +71,6 @@ namespace LSTools
 
 		public void Reset()
 		{
-			//IL_000f: Expected I4, but got I8
 			TransitionTo(-1);
 		}
 
@@ -66,18 +81,11 @@ namespace LSTools
 
 		public AState GetState(int stateId)
 		{
-			if (m_States != null)
+			if (m_States.ContainsKey(stateId))
 			{
-				if (!((Dictionary<int, object>)(object)m_States).ContainsKey(stateId))
-				{
-					return null;
-				}
-				if (m_States != null)
-				{
-					return (AState)((Dictionary<int, object>)(object)m_States)[stateId];
-				}
+				return m_States[stateId];
 			}
-			return (AState)(object)new NullReferenceException();
+			return null;
 		}
 
 		public Dictionary<int, AState> GetStates()
@@ -87,15 +95,12 @@ namespace LSTools
 
 		public bool HasStates()
 		{
-			return false;
+			return m_States.Count > 0;
 		}
 
 		public bool IsActive()
 		{
-			//IL_0010: Expected Obj, but got I4
-			object obj = CurrentStateId + 1;
-			bool flag = obj == null;
-			return !flag;
+			return CurrentStateId != -1;
 		}
 
 		private void HandleHierarchyChanged()

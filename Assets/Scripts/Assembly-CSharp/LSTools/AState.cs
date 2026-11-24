@@ -16,6 +16,11 @@ using System;namespace LSTools
 
 		public AState(int id)
 		{
+			OnStateEntered = new AEvent();
+			OnStateLeft = new AEvent();
+			ParentFSM = new FiniteStateMachine();
+			FSM = new FiniteStateMachine();
+			Id = id;
 		}
 
 		public void SetParent(FiniteStateMachine parent)
@@ -33,13 +38,10 @@ using System;namespace LSTools
 
 		public void Update()
 		{
-			//IL_0029: Expected Obj, but got I4
 			HandleUpdate();
-			FiniteStateMachine fSM = FSM;
-			object obj = fSM.CurrentStateId + 1;
-			if (obj != null)
+			if (FSM.CurrentStateId != -1)
 			{
-				fSM.Update();
+				FSM.Update();
 			}
 		}
 
@@ -49,14 +51,10 @@ using System;namespace LSTools
 
 		public void Leave(AState nextState)
 		{
-			//IL_002d: Expected Obj, but got I4
-			//IL_005d: Expected I4, but got I8
 			HandleLeave(nextState);
-			FiniteStateMachine fSM = FSM;
-			object obj = fSM.CurrentStateId + 1;
-			if (obj != null)
+			if (FSM.CurrentStateId != -1)
 			{
-				fSM.TransitionTo(-1);
+				FSM.TransitionTo(-1);
 			}
 			OnStateLeft.Invoke();
 		}
@@ -65,7 +63,7 @@ using System;namespace LSTools
 
 		public override string ToString()
 		{
-			return null;
+			return GetType().Name;
 		}
 	}
 }

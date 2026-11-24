@@ -11,12 +11,29 @@ public class LoadState : AGameState
 	private LevelData m_LevelData;
 
 	public LoadState()
-		: base(EGameStateID.MenuLevelSelect)
+		: base(EGameStateID.Load)
 	{
+		OnLoadFinished = new AEvent();
 	}
 
 	protected override void HandleEnter(AState prevState)
 	{
+		GameManager game = GolfManager.Instance.Game;
+		if (game != null && game.LevelMgr != null)
+		{
+			game.LevelMgr.LoadLevel(m_LevelData, isReloading: false);
+			if (game.Camera != null)
+			{
+				game.Camera.SetCameraIntro(m_LevelData, m_IsFromMain, m_IsRestarting, GolfManager.Instance.Options.IsReduceMotionOn);
+			}
+			game.UI.TutorialPanel.RequestWindowSpawn(m_LevelData.TutorialWindow);
+			if (m_LevelData.ParentWorld != null)
+			{
+				GolfManager.Instance.Audio.MusicPlayer.PlayClip(m_LevelData.ParentWorld.BGMusic);
+			}
+			GolfManager.Instance.Save.LastPlayedLevel = m_LevelData.GetDisplayName();
+		}
+		OnLoadFinished.Invoke();
 	}
 
 	protected override void HandleLeave(AState nextState)

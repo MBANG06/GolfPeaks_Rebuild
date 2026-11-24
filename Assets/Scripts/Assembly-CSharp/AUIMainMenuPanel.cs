@@ -4,13 +4,13 @@ using UnityEngine;
 
 public class AUIMainMenuPanel : AUIPanel
 {
-	public readonly AEvent OnOtherGamesRequested;
+	public readonly AEvent OnOtherGamesRequested = new AEvent();
 
-	public readonly AEvent OnLevelSelectRequested;
+	public readonly AEvent OnLevelSelectRequested = new AEvent();
 
-	public readonly AEvent OnOptionsRequested;
+	public readonly AEvent OnOptionsRequested = new AEvent();
 
-	public readonly AEvent OnCreditsRequested;
+	public readonly AEvent OnCreditsRequested = new AEvent();
 
 	[SerializeField]
 	protected RectTransform m_MainPanelDir;
@@ -81,15 +81,43 @@ public class AUIMainMenuPanel : AUIPanel
 
 	public override void Initialize()
 	{
+		base.Initialize();
+		if (m_ButtonTemplate != null)
+		{
+			m_ButtonTemplate.gameObject.SetActive(value: false);
+		}
+		InitializeButtons();
+		m_OtherGamesPanel.Hide();
+		if (GolfManager.Instance.License.IsProcessingFinished)
+		{
+			HandleLicenseProcessingFinished();
+		}
+		else
+		{
+			m_Binder.Bind(GolfManager.Instance.License.OnProcessingFinished, HandleLicenseProcessingFinished);
+		}
 	}
 
 	protected virtual void InitializeButtons()
 	{
+		m_OtherGamesButton = InstantiateButton(m_OtherGamesData, HandleOtherGamesClicked);
+		m_LevelSelectButton = InstantiateButton(m_LevelSelectData, HandleLevelSelectClicked);
+		m_OptionsButton = InstantiateButton(m_OptionsData, HandleOptionsClicked);
+		m_CreditsButton = InstantiateButton(m_CreditsData, HandleCreditsClicked);
+		GameObject gameObject = m_OtherGamesButton.gameObject;
+		gameObject.SetActive(value: false);
 	}
 
 	protected UIMainMenuSideButton InstantiateButton(UIMainMenuSideButtonData data, Action callback)
 	{
-		return null;
+		UIMainMenuSideButton uIMainMenuSideButton = UnityEngine.Object.Instantiate(m_ButtonTemplate, m_ButtonDir);
+		uIMainMenuSideButton.SetData(data);
+		m_Binder.Bind(uIMainMenuSideButton.OnEnter, new Action<UIButton>(HandleButtonSelected));
+		m_Binder.Bind(uIMainMenuSideButton.OnSelected, new Action<UIButton>(HandleButtonSelected));
+		m_Binder.Bind(uIMainMenuSideButton.OnClicked, callback);
+		GameObject gameObject = uIMainMenuSideButton.gameObject;
+		gameObject.SetActive(value: true);
+		return uIMainMenuSideButton;
 	}
 
 	public void SetLevelSelectButtonVisible()
@@ -145,5 +173,6 @@ public class AUIMainMenuPanel : AUIPanel
 
 	private void HandleLicenseProcessingFinished()
 	{
+		m_Binder.Unbind(GolfManager.Instance.License.OnProcessingFinished, HandleLicenseProcessingFinished);
 	}
 }

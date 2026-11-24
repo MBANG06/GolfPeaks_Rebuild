@@ -134,7 +134,6 @@ public class ES2AutoSaveManager : MonoBehaviour
 
 	public void OnApplicationPause(bool pause)
 	{
-		//IL_003c: Expected Obj, but got I4
 		if (loadEvent == LoadEvent.OnApplicationUnPause)
 		{
 			bool flag = !pause;

@@ -51,6 +51,14 @@ public class UIVictoryPanel : AUIPanel
 
 	public override void Initialize()
 	{
+		base.Initialize();
+		InitializeButton(m_LevelSelectButton, HandleLevelSelectRequested);
+		InitializeButton(m_NextWorldButton, HandleNextWorldRequested);
+		InitializeButton(m_CreditsButton, HandleCreditsRequested);
+		if (m_LevelButtonTemplate != null)
+		{
+			m_LevelButtonTemplate.gameObject.SetActive(value: false);
+		}
 	}
 
 	public override void Uninitialize()
@@ -70,10 +78,22 @@ public class UIVictoryPanel : AUIPanel
 
 	private void InitializeButton(UIButton button, Action callback)
 	{
+		m_Binder.Bind(button.OnEnter, HandleButtonSelected);
+		m_Binder.Bind(button.OnSelected, HandleButtonSelected);
+		m_Binder.Bind(button.OnClicked, callback);
 	}
 
 	protected override void HandleShow()
 	{
+		base.HandleShow();
+		m_TitleGroup.alpha = 1f;
+		m_PrimaryButtonGroup.alpha = 1f;
+		if (!GolfManager.Instance.IsHorizontal)
+		{
+			m_SecondaryButtonGroup.alpha = 1f;
+		}
+		SetWorldPalette();
+		GolfManager.PlaySFX(ESFXType.WorldComplete);
 	}
 
 	public void EnableSecondaryButtonGroup(List<LevelData> data)
@@ -91,18 +111,100 @@ public class UIVictoryPanel : AUIPanel
 
 	public void UpdateMainButtonVisibility(bool set)
 	{
+		if (m_NextWorldButton != null)
+		{
+			m_NextWorldButton.gameObject.SetActive(set);
+		}
+		if (m_CreditsButton != null)
+		{
+			m_CreditsButton.gameObject.SetActive(!set);
+		}
+		if (EventSystem.current == null)
+		{
+			return;
+		}
+		GameObject selectedGameObject = ((!set) ? m_CreditsButton : m_NextWorldButton).gameObject;
+		EventSystem.current.SetSelectedGameObject(selectedGameObject);
 	}
 
 	private void LoadLevelButtons(List<LevelData> data)
 	{
+		ClearLevelButtons();
+		if (data != null && data.Count >= 1)
+		{
+			for (int i = 0; i < data.Count; i++)
+			{
+				LevelData levelData = data[i];
+				if (!(levelData != null))
+				{
+					continue;
+				}
+				Transform parent = (GolfManager.Instance.IsHorizontal ? m_PrimaryButtonGroup : m_SecondaryButtonGroup).transform;
+				UIVictoryLevelButton uIVictoryLevelButton = UnityEngine.Object.Instantiate(m_LevelButtonTemplate, parent);
+				if (!(uIVictoryLevelButton != null))
+				{
+					continue;
+				}
+				uIVictoryLevelButton.Initialize();
+				uIVictoryLevelButton.SetLevel(levelData);
+				m_LevelButtonBinder.Bind(uIVictoryLevelButton.OnEnter, HandleButtonSelected);
+				m_LevelButtonBinder.Bind(uIVictoryLevelButton.OnSelected, HandleButtonSelected);
+				m_LevelButtonBinder.Bind(uIVictoryLevelButton.OnLevelRequested, HandleLevelRequested);
+				uIVictoryLevelButton.gameObject.SetActive(value: true);
+				m_ActiveButtons.Add(levelData, uIVictoryLevelButton);
+			}
+		}
+		if (m_NextWorldButton != null)
+		{
+			m_NextWorldButton.transform.SetAsLastSibling();
+		}
+		if (m_CreditsButton != null)
+		{
+			m_CreditsButton.transform.SetAsLastSibling();
+		}
 	}
 
 	private void ClearLevelButtons()
 	{
+		foreach (UILevelButton value in m_ActiveButtons.Values)
+		{
+			UnityEngine.Object.Destroy(value.gameObject);
+		}
+		m_LevelButtonBinder.Unbind();
+		m_ActiveButtons.Clear();
 	}
 
 	private void SetWorldPalette()
 	{
+		WorldPaletteData palette = GolfManager.Instance.Game.LevelMgr.CurrentLevel.Data.GetPalette();
+		if (palette == null)
+		{
+			return;
+		}
+		if (m_TitleLabel != null)
+		{
+			m_TitleLabel.color = palette.LevelTextColor;
+		}
+		if (m_LevelSelectButton != null)
+		{
+			m_LevelSelectButton.SetPalette(palette);
+		}
+		if (m_CreditsButton != null)
+		{
+			m_CreditsButton.SetPalette(palette);
+		}
+		if (m_NextWorldButton != null)
+		{
+			WorldData nextWorld = GolfManager.Instance.Game.LevelMgr.GetNextWorld(GolfManager.Instance.Game.LevelMgr.CurrentLevel.Data.ParentWorld);
+			if (nextWorld != null)
+			{
+				m_NextWorldButton.SetPalette(nextWorld.Palette);
+			}
+		}
+		foreach (UIVictoryLevelButton value in m_ActiveButtons.Values)
+		{
+			value.SetPalette(palette);
+		}
 	}
 
 	private void HandleButtonSelected(UIButton button)
@@ -121,7 +223,7 @@ public class UIVictoryPanel : AUIPanel
 
 	private void HandleLevelRequested(LevelData data)
 	{
-		((AEvent<object>)(object)OnLevelRequested).Invoke((object)data);
+		OnLevelRequested.Invoke(data);
 	}
 
 	private void HandleNextWorldRequested()
@@ -132,5 +234,15 @@ public class UIVictoryPanel : AUIPanel
 	private void HandleCreditsRequested()
 	{
 		OnCreditsRequested.Invoke();
+	}
+
+	public UIVictoryPanel()
+	{
+		OnLevelRequested = new AEvent<LevelData>();
+		OnLevelSelectRequested = new AEvent();
+		OnNextWorldRequested = new AEvent();
+		OnCreditsRequested = new AEvent();
+		m_ActiveButtons = new Dictionary<LevelData, UILevelButton>();
+		m_LevelButtonBinder = new AEventBinder();
 	}
 }

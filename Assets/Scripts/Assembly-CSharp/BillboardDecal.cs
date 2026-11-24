@@ -21,6 +21,11 @@ public class BillboardDecal : CachedMonoBehaviour
 
 	public void Initialize(ABlock block)
 	{
+		if (m_Sprites.Count >= 1)
+		{
+			m_Renderer.sprite = m_Sprites[Random.Range(0, m_Sprites.Count)];
+		}
+		m_Renderer.color = block.PaletteData.TopColorLow;
 	}
 
 	private void OnValidate()
@@ -30,5 +35,13 @@ public class BillboardDecal : CachedMonoBehaviour
 
 	private void FindReferences()
 	{
+		if (m_Billboard == null)
+		{
+			m_Billboard = GetComponent<Billboard>();
+		}
+		if (m_Renderer == null)
+		{
+			m_Renderer = GetComponent<SpriteRenderer>();
+		}
 	}
 }

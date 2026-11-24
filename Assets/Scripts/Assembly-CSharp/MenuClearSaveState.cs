@@ -1,5 +1,7 @@
 using LSTools;
-using System;using Rewired;using UnityEngine;
+using Rewired;
+using UnityEngine;
+
 public class MenuClearSaveState : AGameState
 {
 	public readonly AEvent OnYesRequested;
@@ -11,18 +13,32 @@ public class MenuClearSaveState : AGameState
 	private bool m_OneFrameInputWaitFinished;
 
 	public MenuClearSaveState()
-		: base(EGameStateID.MenuLevelSelect)
+		: base(EGameStateID.MenuClearSave)
 	{
+		OnYesRequested = new AEvent();
+		OnNoRequested = new AEvent();
 	}
 
 	protected override void HandleEnter(AState prevState)
 	{
+		m_OneFrameInputWaitFinished = false;
+		m_Panel = GolfManager.Instance.Menu.UI.ClearSavePanel;
+		if (m_Panel != null)
+		{
+			m_Binder.Bind(m_Panel.OnYesRequested, HandleYesRequested);
+			m_Binder.Bind(m_Panel.OnNoRequested, HandleNoRequested);
+			m_Panel.Show();
+		}
+		else
+		{
+			OnNoRequested.Invoke();
+		}
 	}
 
 	protected override void HandleUpdate()
 	{
 		base.HandleUpdate();
-		if (~(m_OneFrameInputWaitFinished ? 1u : 0u) == 0)
+		if (m_OneFrameInputWaitFinished)
 		{
 			UpdateInput();
 		}
@@ -37,6 +53,16 @@ public class MenuClearSaveState : AGameState
 
 	private void UpdateInput()
 	{
+		Player rewiredPlayer = (InputManager.GetLastActiveControllerType() != ControllerType.Custom) ? InputManager.GetRewiredPlayer() : null;
+		if (rewiredPlayer != null && rewiredPlayer.GetButtonDown("act_A"))
+		{
+			HandleYesRequested();
+			return;
+		}
+		if (Input.GetKeyDown(KeyCode.Escape) || (rewiredPlayer != null && rewiredPlayer.GetButtonDown("act_B")))
+		{
+			HandleNoRequested();
+		}
 	}
 
 	private void HandleYesRequested()

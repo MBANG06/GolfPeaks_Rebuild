@@ -25,5 +25,10 @@ public class UIPlatformImageView : AUIBehaviour
 
 	protected override void FindReferences()
 	{
+		base.FindReferences();
+		if (m_Image == null)
+		{
+			m_Image = GetComponent<Image>();
+		}
 	}
 }

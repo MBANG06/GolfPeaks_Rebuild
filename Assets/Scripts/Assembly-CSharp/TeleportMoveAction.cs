@@ -1,11 +1,14 @@
-using System;using UnityEngine;public class TeleportMoveAction : AMoveAction
+using System;
+using UnityEngine;
+
+public class TeleportMoveAction : AMoveAction
 {
 	private ABlock m_TargetBlock;
 
-	protected override float m_Duration 	{
+	protected override float m_Duration
+	{
 		get
 		{
-			//IL_0006: Expected F4, but got I4
 			return 0f;
 		}
 	}
@@ -25,5 +28,9 @@ using System;using UnityEngine;public class TeleportMoveAction : AMoveAction
 
 	public override void HandleFinished()
 	{
+		m_Ball.CurrentVisualBlock = m_TargetBlock;
+		m_Ball.SetVisualPosition(m_TargetBlock.GetBallRootMidPosition(), 0f);
+		m_Ball.SetOutOfBounds(set: false);
+		m_Ball.CreateNewTrail();
 	}
 }

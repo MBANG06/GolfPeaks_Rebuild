@@ -24,10 +24,7 @@ namespace ES3Internal
 
 		internal override void WritePrimitive(float value)
 		{
-			CultureInfo invariantCulture = CultureInfo.InvariantCulture;
-			float num = default;
-			string value2 = num.ToString(invariantCulture);
-			baseWriter.Write(value2);
+			baseWriter.Write(value.ToString(CultureInfo.InvariantCulture));
 		}
 
 		internal override void WritePrimitive(bool value)
@@ -40,10 +37,7 @@ namespace ES3Internal
 
 		internal override void WritePrimitive(double value)
 		{
-			CultureInfo invariantCulture = CultureInfo.InvariantCulture;
-			double num = default;
-			string value2 = num.ToString(invariantCulture);
-			baseWriter.Write(value2);
+			baseWriter.Write(value.ToString(CultureInfo.InvariantCulture));
 		}
 
 		internal override void WritePrimitive(long value)
@@ -76,9 +70,7 @@ namespace ES3Internal
 
 		internal override void WritePrimitive(char value)
 		{
-			char c = default;
-			string value2 = c.ToString();
-			WritePrimitive(value2);
+			WritePrimitive(value.ToString());
 		}
 
 		internal override void WritePrimitive(byte[] value)

@@ -3,8 +3,11 @@ using System;using UnityEngine;public class HoleResetMoveAction : AResetMoveActi
 	private HoleBlock m_HoleBlock;
 
 	public HoleResetMoveAction(ABlock block, Ball ball)
-		: base(null, null)
+		: base(block, ball)
 	{
+		m_HoleBlock = block as HoleBlock;
+		m_ToRoot = block.GetBallRootCornerPosition(ball.Direction);
+		m_ToRoot.y -= m_HeightDiff;
 	}
 
 	public override void HandleStart()

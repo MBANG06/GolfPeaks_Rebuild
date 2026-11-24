@@ -1,10 +1,10 @@
 using LSTools;
 using UnityEngine;
 using UnityEngine.UI;
-using System;using System.Collections.Generic;
+
 public class UIWorldButton : UIGolfButton
 {
-	public readonly AEvent<WorldData> OnWorldRequested;
+	public readonly AEvent<WorldData> OnWorldRequested = new AEvent<WorldData>();
 
 	[SerializeField]
 	private Image m_Image;
@@ -20,9 +20,9 @@ public class UIWorldButton : UIGolfButton
 
 	private new readonly AEventBinder m_Binder;
 
-	private static Color UNLOCKED_COLOR;
+	private static Color UNLOCKED_COLOR = Color.white;
 
-	private static Color LOCKED_COLOR;
+	private static Color LOCKED_COLOR = new Color(0.7f, 0.8f, 0.8f, 1f);
 
 	public WorldData Data { get; private set; }
 
@@ -30,8 +30,20 @@ public class UIWorldButton : UIGolfButton
 
 	public bool IsUnlocked { get; private set; }
 
+	public UIWorldButton()
+	{
+		m_Binder = new AEventBinder();
+	}
+
 	public void SetWorld(WorldData data)
 	{
+		Data = data;
+		UpdateVisuals();
+		if (!IsUnlocked)
+		{
+			m_Binder.Bind(GolfManager.Instance.OnDebugLevelUnlockEnabled, HandleLevelUnlockEnabled);
+		}
+		m_Binder.Bind(GolfManager.Instance.Save.OnSaveLoaded, HandleSaveLoaded);
 	}
 
 	private void OnDestroy()
@@ -41,16 +53,40 @@ public class UIWorldButton : UIGolfButton
 
 	public void SetSelected(bool set)
 	{
+		IsSelected = set;
+		m_Image.sprite = (set ? m_SelectedSprite : m_DefaultSprite);
 	}
 
 	public void UpdateVisuals()
 	{
+		if (Data == null || Data.Levels.Count < 1)
+		{
+			if (m_CrownImage != null)
+			{
+				m_CrownImage.gameObject.SetActive(false);
+			}
+			m_Image.color = LOCKED_COLOR;
+			return;
+		}
+		LevelData levelData = Data.Levels[0];
+		if (levelData != null && levelData.IsUnlocked())
+		{
+			m_Image.color = UNLOCKED_COLOR;
+		}
+		else
+		{
+			m_Image.color = LOCKED_COLOR;
+		}
+		if (m_CrownImage != null)
+		{
+			m_CrownImage.gameObject.SetActive(Data.AreAllLevelsCompleted());
+		}
 	}
 
 	protected override void HandleButtonClicked()
 	{
 		base.HandleButtonClicked();
-		((AEvent<object>)(object)OnWorldRequested).Invoke((object)Data);
+		OnWorldRequested.Invoke(Data);
 	}
 
 	protected void HandleLevelUnlockEnabled()

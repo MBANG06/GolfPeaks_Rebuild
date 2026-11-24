@@ -194,6 +194,10 @@ public class UIMenuOptionsPanel : AUIPanel
 
 	public void ResetSelection()
 	{
+		if (EventSystem.current != null && m_LanguageShuffle != null)
+		{
+			EventSystem.current.SetSelectedGameObject(m_LanguageShuffle.gameObject);
+		}
 	}
 
 	public void ResetSelectionToClearSave()
@@ -214,40 +218,117 @@ public class UIMenuOptionsPanel : AUIPanel
 
 	protected void InitializeOptions()
 	{
+		m_Options = GolfManager.Instance.Options;
+		m_LanguageShuffle = InstantiateShuffleButton(LANGUAGE_LABEL, LANGUAGE_BUTTON, HandleLanguageChanged, isKey: true);
+		m_LanguageMessage = InstantiateMessage(LANGUAGE_MESSAGE);
+		int num = LocalizationCodes.LANGUAGE_ORDER.IndexOf(m_Options.Language);
+		SetShuffleState(m_LanguageShuffle, num, LocalizationCodes.LANGUAGE_ORDER.Count - 1);
+		m_CategoryAudio = InstantiateCategory(CATEGORY_AUDIO);
+		string audioButtonLabel = GetAudioButtonLabel(m_Options.MusicVolume, out var isKey);
+		m_MusicShuffle = InstantiateShuffleButton(MUSIC_LABEL, audioButtonLabel, HandleMusicValueChanged, isKey);
+		SetShuffleState(m_MusicShuffle, m_Options.MusicVolume, 100);
+		string audioButtonLabel2 = GetAudioButtonLabel(m_Options.SFXVolume, out isKey);
+		m_SFXShuffle = InstantiateShuffleButton(SOUND_LABEL, audioButtonLabel2, HandleSFXValueChanged, isKey);
+		SetShuffleState(m_SFXShuffle, m_Options.SFXVolume, 100);
+		m_MuteButton = InstantiateOptionButton(MUTE_LABEL, GetToggleButtonLabel(m_Options.IsMute()), HandleMuteSound);
+		m_CategoryAccessibility = InstantiateCategory(CATEGORY_ACCESSIBILITY);
+		m_PullControlsButton = InstantiateOptionButton(PULL_CONTROLS_LABEL, m_Options.PullControls ? PULL_CONTROLS_INVERTED_LABEL : PULL_CONTROLS_REGULAR_LABEL, HandlePullControlsChanged);
+		m_UnlockLevelsButton = InstantiateOptionButton(UNLOCK_LEVELS_LABEL, GetToggleButtonLabel(m_Options.DEBUG_UnlockAll), HandleLevelUnlockRequested);
+		m_ReduceMotionButton = InstantiateOptionButton(REDUCED_MOTION_ACCESSIBILITY, GetToggleButtonLabel(m_Options.IsReduceMotionOn), HandleReduceMotionAccessibility);
+		m_CategoryOther = InstantiateCategory(CATEGORY_OTHER);
+		if (!PlatformManager.IsTablet)
+		{
+			bool authenticated = Social.localUser.authenticated;
+			m_AchievementButton = InstantiateButton(ACHIEVEMENTS_LABEL, HandleAchievementsUIRequested);
+			m_AchievementButton.SetInteractable(authenticated);
+		}
+		m_VibrationButton = InstantiateOptionButton(VIBRATION_LABEL, GetToggleButtonLabel(m_Options.Vibration), HandleVibrationChanged);
+		m_BatteryButton = InstantiateOptionButton(BATTERY_LABEL, GetToggleButtonLabel(m_Options.BatterySaver), HandleBatteryChanged);
+		m_ClearButton = InstantiateButton(CLEAR_LABEL, HandleClearDataRequested);
+		if (GolfManager.Instance.IsDebugActive)
+		{
+			m_LVLTestButton = InstantiateButton(LVL_TEST_LABEL, HandleLVLTestRequested);
+		}
 	}
 
 	protected LocalizedTMP_Text InstantiateMessage(string key)
 	{
-		return null;
+		LocalizedTMP_Text localizedTMP_Text = UnityEngine.Object.Instantiate(m_MessageTemplate, m_ButtonDir);
+		localizedTMP_Text.SetKey(key);
+		localizedTMP_Text.gameObject.SetActive(value: true);
+		return localizedTMP_Text;
 	}
 
 	protected LocalizedTMP_Text InstantiateCategory(string key)
 	{
-		return null;
+		LocalizedTMP_Text localizedTMP_Text = UnityEngine.Object.Instantiate(m_CategoryTemplate, m_ButtonDir);
+		localizedTMP_Text.SetKey(key);
+		localizedTMP_Text.gameObject.SetActive(value: true);
+		return localizedTMP_Text;
 	}
 
 	protected UIOptionButton InstantiateOptionButton(string labelKey, string buttonKey, Action callback, bool localizeButtonKey = true)
 	{
-		return null;
+		UIOptionButton uIOptionButton = UnityEngine.Object.Instantiate(m_OptionButtonTemplate, m_ButtonDir);
+		uIOptionButton.SetOptionLabelKey(labelKey);
+		uIOptionButton.SetLabelText(buttonKey, localizeButtonKey);
+		m_Binder.Bind(uIOptionButton.OnEnter, HandleButtonSelected);
+		m_Binder.Bind(uIOptionButton.OnSelected, HandleButtonSelected);
+		m_Binder.Bind(uIOptionButton.OnClicked, HandleButtonClicked);
+		m_Binder.Bind(uIOptionButton.OnClicked, callback);
+		uIOptionButton.gameObject.SetActive(value: true);
+		return uIOptionButton;
 	}
 
 	protected UIMainMenuButton InstantiateButton(string key, Action callback)
 	{
-		return null;
+		UIMainMenuButton uIMainMenuButton = UnityEngine.Object.Instantiate(m_ButtonTemplate, m_ButtonDir);
+		uIMainMenuButton.SetLabelText(key, isKey: true);
+		m_Binder.Bind(uIMainMenuButton.OnEnter, HandleButtonSelected);
+		m_Binder.Bind(uIMainMenuButton.OnSelected, HandleButtonSelected);
+		m_Binder.Bind(uIMainMenuButton.OnClicked, HandleButtonClicked);
+		m_Binder.Bind(uIMainMenuButton.OnClicked, callback);
+		m_PrevCreatedSelectable = uIMainMenuButton.Button;
+		uIMainMenuButton.gameObject.SetActive(value: true);
+		return uIMainMenuButton;
 	}
 
 	protected UIOptionShuffle InstantiateShuffleButton(string labelKey, string value, Action<int> callback, bool isKey)
 	{
-		return null;
+		UIOptionShuffle uIOptionShuffle = UnityEngine.Object.Instantiate(m_ShuffleButtonTemplate, m_ButtonDir);
+		uIOptionShuffle.Initialize(value, labelKey, isKey);
+		m_Binder.Bind(uIOptionShuffle.OnEnter, HandleShuffleSelected);
+		m_Binder.Bind(uIOptionShuffle.OnSelected, HandleShuffleSelected);
+		m_Binder.Bind(uIOptionShuffle.OnShuffleButtonClicked, HandleButtonClicked);
+		m_Binder.Bind(uIOptionShuffle.OnShuffleButtonClicked, callback);
+		m_PrevCreatedSelectable = uIOptionShuffle;
+		uIOptionShuffle.gameObject.SetActive(value: true);
+		return uIOptionShuffle;
 	}
 
 	private string GetToggleButtonLabel(bool isEnabled)
 	{
-		return null;
+		return isEnabled ? ENABLED_BUTTON : DISABLED_BUTTON;
 	}
 
 	private void AdjustScrollRectPosition(RectTransform target)
 	{
+		ControllerType lastActiveControllerType = InputManager.GetLastActiveControllerType();
+		if ((lastActiveControllerType | ControllerType.Joystick) != ControllerType.Joystick)
+		{
+			return;
+		}
+		float y = target.localPosition.y;
+		float num = target.sizeDelta.y * 0.5f;
+		float height = m_ScrollRect.rect.height;
+		if (Mathf.Abs(y) + num > height + m_Contents.anchoredPosition.y)
+		{
+			m_Contents.anchoredPosition += Vector2.up * (Mathf.Abs(y) + num - (height + m_Contents.anchoredPosition.y) + 10f);
+		}
+		else if (Mathf.Abs(y) - num < m_Contents.anchoredPosition.y)
+		{
+			m_Contents.anchoredPosition += Vector2.down * (m_Contents.anchoredPosition.y - (Mathf.Abs(y) - num) + 10f);
+		}
 	}
 
 	private void HandleButtonSelected(UIButton button)
@@ -257,12 +338,18 @@ public class UIMenuOptionsPanel : AUIPanel
 		int touchCount = InputManager.GetTouchCount();
 		if (touchCount == 0)
 		{
-			GolfManager.PlaySFX((ESFXType)touchCount);
+			GolfManager.PlaySFX(ESFXType.ButtonSelect);
 		}
 	}
 
 	private void HandleShuffleSelected(UIOptionShuffle shuffle)
 	{
+		AdjustScrollRectPosition(shuffle.transform as RectTransform);
+		int touchCount = InputManager.GetTouchCount();
+		if (touchCount == 0)
+		{
+			GolfManager.PlaySFX(ESFXType.ButtonSelect);
+		}
 	}
 
 	private void HandleButtonClicked()
@@ -272,64 +359,146 @@ public class UIMenuOptionsPanel : AUIPanel
 
 	private void HandleLanguageChanged(int value)
 	{
+		int num = LocalizationCodes.LANGUAGE_ORDER.IndexOf(m_Options.Language);
+		int num2 = Mathf.Clamp(num + value, 0, LocalizationCodes.LANGUAGE_ORDER.Count - 1);
+		m_Options.Language = LocalizationCodes.LANGUAGE_ORDER[num2];
+		SetShuffleState(m_LanguageShuffle, num2, LocalizationCodes.LANGUAGE_ORDER.Count - 1);
+		m_LanguageShuffle.SetValueKey(LANGUAGE_BUTTON);
 	}
 
 	private void HandleResolutionChanged(int value)
 	{
+		int num = m_Options.AvailableResolutions.IndexOf(m_Options.Str2Res(m_Options.Resolution));
+		int num2 = Mathf.Clamp(num + value, 0, m_Options.AvailableResolutions.Count - 1);
+		m_Options.Resolution = m_Options.Res2Str(m_Options.AvailableResolutions[num2]);
+		SetShuffleState(m_ResolutionShuffle, num2, m_Options.AvailableResolutions.Count - 1);
+		m_ResolutionShuffle.SetValueText(m_Options.Resolution);
+		m_ApplyChangesButton.ActivateButton();
 	}
 
 	private void HandleWindowModeChanged(int offset)
 	{
+		if (GolfManager.Instance.Platform.IsSteamDeck)
+		{
+			return;
+		}
+		int num = m_Options.WindowMode + offset;
+		if (num == 2)
+		{
+			num += offset;
+		}
+		num = Mathf.Clamp(num, 0, m_WindowModesList.Count - 1);
+		m_Options.WindowMode = num;
+		SetShuffleState(m_WindowModeShuffle, num, m_WindowModesList.Count - 1);
+		m_WindowModeShuffle.SetValueKey(m_Options.GetWindowModeKey());
+		m_ApplyChangesButton.ActivateButton();
 	}
 
 	private void HandleMusicValueChanged(int value)
 	{
+		int num = m_Options.MusicVolume + value * 10;
+		SetShuffleState(m_MusicShuffle, num, 100);
+		if (num < 0 || num > 100)
+		{
+			return;
+		}
+		if (num != 0 && m_Options.IsMute())
+		{
+			m_MuteButton.SetLabelText(GetToggleButtonLabel(isEnabled: false), isKey: true);
+			m_Options.MuteSound(mute: false, loadValues: false);
+		}
+		m_Options.MusicVolume = num;
+		m_MusicShuffle.SetValueText(m_Options.MusicVolumeText);
+		CheckForMute();
 	}
 
 	private void HandleSFXValueChanged(int value)
 	{
+		int num = m_Options.SFXVolume + value * 10;
+		SetShuffleState(m_SFXShuffle, num, 100);
+		if (num < 0 || num > 100)
+		{
+			return;
+		}
+		if (num != 0 && m_Options.IsMute())
+		{
+			m_MuteButton.SetLabelText(GetToggleButtonLabel(isEnabled: false), isKey: true);
+			m_Options.MuteSound(mute: false, loadValues: false);
+		}
+		m_Options.SFXVolume = num;
+		m_SFXShuffle.SetValueText(m_Options.SFXVolumeText);
+		CheckForMute();
 	}
 
 	private void HandleMuteSound()
 	{
+		m_Options.MuteSound(!m_Options.IsMute(), loadValues: true);
+		SetShuffleState(m_MusicShuffle, m_Options.MusicVolume, 100);
+		SetShuffleState(m_SFXShuffle, m_Options.SFXVolume, 100);
+		m_MusicShuffle.SetValueText(m_Options.MusicVolumeText);
+		m_SFXShuffle.SetValueText(m_Options.SFXVolumeText);
+		m_MuteButton.SetLabelText(GetToggleButtonLabel(m_Options.IsMute()), isKey: true);
 	}
 
 	private void CheckForMute()
 	{
+		if (m_Options.MusicVolume != 0 || m_Options.SFXVolume != 0)
+		{
+			return;
+		}
+		m_MuteButton.SetLabelText(GetToggleButtonLabel(isEnabled: true), isKey: true);
+		m_Options.ForceMute(mute: true);
 	}
 
 	private string GetAudioButtonLabel(int value, out bool isKey)
 	{
-		isKey = default;
-		return null;
+		isKey = false;
+		return value.ToString() + "%";
 	}
 
 	private void HandleVibrationChanged()
 	{
+		OptionsManager options = GolfManager.Instance.Options;
+		options.Vibration = !options.Vibration;
+		m_VibrationButton.SetLabelText(GetToggleButtonLabel(options.Vibration), isKey: true);
 	}
 
 	private void HandleBatteryChanged()
 	{
+		OptionsManager options = GolfManager.Instance.Options;
+		options.BatterySaver = !options.BatterySaver;
+		m_BatteryButton.SetLabelText(GetToggleButtonLabel(options.BatterySaver), isKey: true);
 	}
 
 	private void HandleVSyncChanged()
 	{
+		OptionsManager options = GolfManager.Instance.Options;
+		options.ToggleVSync();
+		m_VSyncButton.SetLabelText(GetToggleButtonLabel(options.VSync), isKey: true);
 	}
 
 	private void HandlePullControlsChanged()
 	{
+		OptionsManager options = GolfManager.Instance.Options;
+		options.PullControls = !options.PullControls;
+		m_PullControlsButton.SetLabelText(options.PullControls ? PULL_CONTROLS_INVERTED_LABEL : PULL_CONTROLS_REGULAR_LABEL, isKey: true);
 	}
 
 	private void HandleExpoModeToggled()
 	{
+		OptionsManager options = GolfManager.Instance.Options;
+		options.DEBUG_ExpoMode = !options.DEBUG_ExpoMode;
+		m_ExpoModeButton.SetLabelText(options.DEBUG_ExpoMode ? DEBUG_EXPO_MODE_ON : DEBUG_EXPO_MODE_OFF, isKey: true);
 	}
 
 	private void HandleExpoClearAndPlay()
 	{
+		GolfManager.Instance.DEBUG_ExpoModeClearAndPlay();
 	}
 
 	private void HandleAchievementsUIRequested()
 	{
+		GolfManager.Instance.Achievements.ShowUI();
 	}
 
 	private void HandleClearDataRequested()
@@ -339,45 +508,29 @@ public class UIMenuOptionsPanel : AUIPanel
 
 	private void HandleApplyChangesRequested()
 	{
-		//IL_007e: Expected Obj, but got I4
 		m_Options.ApplyChanges();
-		GameObject gameObject = m_VSyncButton.gameObject;
-		EventSystem current;
-		Component component;
-		if (gameObject != null)
+		if (m_VSyncButton.gameObject != null)
 		{
-			current = EventSystem.current;
-			bool flag = (object)m_VSyncButton == null;
-			object obj = !flag;
-			component = m_VSyncButton;
-			if (obj == null)
-			{
-				throw new NullReferenceException();
-			}
+			EventSystem.current.SetSelectedGameObject(m_VSyncButton.gameObject);
 		}
-		else
+		else if (m_MusicShuffle.gameObject != null)
 		{
-			GameObject gameObject2 = m_MusicShuffle.gameObject;
-			if (!(gameObject2 != null))
-			{
-				goto IL_011b;
-			}
-			current = EventSystem.current;
-			component = m_MusicShuffle;
+			EventSystem.current.SetSelectedGameObject(m_MusicShuffle.gameObject);
 		}
-		GameObject selectedGameObject = component.gameObject;
-		current.SetSelectedGameObject(selectedGameObject);
-		goto IL_011b;
-		IL_011b:
 		m_ApplyChangesButton.DeactivateButton();
 	}
 
 	private void HandleLevelUnlockRequested()
 	{
+		m_Options.DEBUG_UnlockAll = !m_Options.DEBUG_UnlockAll;
+		GolfManager.Instance.DEBUG_SetLevelUnlockActive();
+		m_UnlockLevelsButton.SetLabelText(GetToggleButtonLabel(m_Options.DEBUG_UnlockAll), isKey: true);
 	}
 
 	private void HandleReduceMotionAccessibility()
 	{
+		m_Options.IsReduceMotionOn = !m_Options.IsReduceMotionOn;
+		m_ReduceMotionButton.SetLabelText(GetToggleButtonLabel(m_Options.IsReduceMotionOn), isKey: true);
 	}
 
 	private void HandleLVLTestRequested()
@@ -387,5 +540,39 @@ public class UIMenuOptionsPanel : AUIPanel
 
 	protected void SetShuffleState(UIOptionShuffle shuffle, int value, int upBorder, int downBorder = 0)
 	{
+		if (value <= downBorder)
+		{
+			shuffle.DeactivateLeftButton();
+		}
+		else if (!shuffle.IsLeftButtonActive)
+		{
+			shuffle.ActivateLeftButton();
+		}
+		if (value >= upBorder)
+		{
+			shuffle.DeactivateRightButton();
+		}
+		else if (!shuffle.IsRightButtonActive)
+		{
+			shuffle.ActivateRightButton();
+		}
+	}
+
+	public UIMenuOptionsPanel()
+	{
+		OnClearSaveRequested = new AEvent();
+		m_QualityList = new List<EQuality>
+		{
+			EQuality.Low,
+			EQuality.Medium,
+			EQuality.High
+		};
+		m_WindowModesList = new List<FullScreenMode>
+		{
+			FullScreenMode.ExclusiveFullScreen,
+			FullScreenMode.FullScreenWindow,
+			FullScreenMode.MaximizedWindow,
+			FullScreenMode.Windowed
+		};
 	}
 }

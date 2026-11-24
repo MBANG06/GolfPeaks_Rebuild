@@ -9,14 +9,14 @@ Sprite:
   m_Name: tex_ui_hud_buttons_restart
   m_Rect:
     serializedVersion: 2
-    x: 780
-    y: 1212.0762
+    x: 0
+    y: 0
     width: 256
-    height: 245.84775
-  m_Offset: {x: 0, y: 1.4653668E-05}
+    height: 256
+  m_Offset: {x: 0, y: 0}
   m_Border: {x: 0, y: 0, z: 0, w: 0}
   m_PixelsToUnits: 128
-  m_Pivot: {x: 0.5, y: 0.50000006}
+  m_Pivot: {x: 0.5, y: 0.5}
   m_Extrude: 1
   m_IsPolygon: 0
   m_AtlasName:
@@ -111,7 +111,7 @@ Sprite:
       y: 1212.0762
       width: 256
       height: 245.84775
-    textureRectOffset: {x: 0, y: 0}
+    textureRectOffset: {x: 0, y: 5.0762}
     atlasRectOffset: {x: 780, y: 1207}
     settingsRaw: 67
     uvTransform: {x: 128, y: 908, z: 128, w: 1335}

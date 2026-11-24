@@ -1,7 +1,7 @@
 using LSTools;
 using Rewired;
 using UnityEngine;
-using System;
+
 public class UIInputView : AUIBehaviour
 {
 	[SerializeField]
@@ -15,13 +15,44 @@ public class UIInputView : AUIBehaviour
 
 	private void Start()
 	{
+		ReInput.ControllerHelper controllers = ReInput.controllers;
+		if (controllers != null)
+		{
+			controllers.AddLastActiveControllerChangedDelegate(HandleInputSourceChanged);
+			HandleInputSourceChanged(controllers.GetLastActiveController());
+		}
 	}
 
 	private void OnDestroy()
 	{
+		if (ReInput.isReady)
+		{
+			ReInput.ControllerHelper controllers = ReInput.controllers;
+			if (controllers != null)
+			{
+				controllers.RemoveLastActiveControllerChangedDelegate(HandleInputSourceChanged);
+			}
+		}
 	}
 
 	private void HandleInputSourceChanged(Controller controller)
 	{
+		if (controller == null)
+		{
+			return;
+		}
+		bool flag = controller.type == ControllerType.Joystick || (GolfManager.Instance.Platform != null && GolfManager.Instance.Platform.IsSteamDeck);
+		if (m_KeyboardMouseDir != null)
+		{
+			m_KeyboardMouseDir.SetActive(!flag);
+		}
+		if (m_GamepadDir != null)
+		{
+			m_GamepadDir.SetActive(flag);
+		}
+		if (m_KeyboardButton != null)
+		{
+			m_KeyboardButton.SetActive(value: false);
+		}
 	}
 }

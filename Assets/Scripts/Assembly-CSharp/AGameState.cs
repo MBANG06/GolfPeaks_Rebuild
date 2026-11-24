@@ -2,10 +2,10 @@ using LSTools;
 
 public abstract class AGameState : AState
 {
-	protected AEventBinder m_Binder;
+	protected AEventBinder m_Binder = new AEventBinder();
 
 	public AGameState(EGameStateID id)
-		: base(0)
+		: base((int)id)
 	{
 	}
 

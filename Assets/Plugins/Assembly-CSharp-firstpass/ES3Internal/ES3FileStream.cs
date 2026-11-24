@@ -8,13 +8,23 @@ namespace ES3Internal
 		private bool isDisposed;
 
 		public ES3FileStream(string path, ES3FileMode fileMode, int bufferSize, bool useAsync)
-			: base((IntPtr)0, (FileAccess)0)
+			: base(GetPath(path, fileMode), GetFileMode(fileMode), GetFileAccess(fileMode), FileShare.None, bufferSize, useAsync)
 		{
 		}
 
 		protected static string GetPath(string path, ES3FileMode fileMode)
 		{
-			return null;
+			string directoryName = Path.GetDirectoryName(path);
+			if (!string.IsNullOrEmpty(directoryName))
+			{
+				Directory.CreateDirectory(directoryName);
+			}
+			if (fileMode == ES3FileMode.Write)
+			{
+				string tempSuffix = string.IsNullOrEmpty(ES3.temporaryFileSuffix) ? ".tmp" : ES3.temporaryFileSuffix;
+				return path + tempSuffix;
+			}
+			return path;
 		}
 
 		protected static FileMode GetFileMode(ES3FileMode fileMode)
@@ -29,12 +39,12 @@ namespace ES3Internal
 
 		protected static FileAccess GetFileAccess(ES3FileMode fileMode)
 		{
-			return (FileAccess)0;
+			return (fileMode == ES3FileMode.Read) ? FileAccess.Read : FileAccess.Write;
 		}
 
 		protected override void Dispose(bool disposing)
 		{
-			if (~(isDisposed ? 1u : 0u) != 0)
+			if (!isDisposed)
 			{
 				isDisposed = true;
 				base.Dispose(disposing);

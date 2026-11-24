@@ -65,7 +65,7 @@ namespace ES3Internal
 				{
 					return method.Invoke(obj, parameters);
 				}
-				return new NullReferenceException();
+				throw new NullReferenceException();
 			}
 		}
 
@@ -240,7 +240,7 @@ namespace ES3Internal
 			{
 				return type.GetProperty(propertyName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 			}
-			return (PropertyInfo)(object)new NullReferenceException();
+			throw new NullReferenceException();
 		}
 
 		public static FieldInfo GetField(Type type, string fieldName)
@@ -269,7 +269,7 @@ namespace ES3Internal
 			{
 				return type.GetInterface(interfaceName);
 			}
-			return (Type)(object)new NullReferenceException();
+			throw new NullReferenceException();
 		}
 	}
 }

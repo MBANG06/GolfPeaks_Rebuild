@@ -4,10 +4,10 @@ public class SetBallShadowVisibilityActon : AAction
 
 	private Ball m_Ball;
 
-	protected override float m_Duration 	{
+	protected override float m_Duration
+	{
 		get
 		{
-			//IL_0006: Expected F4, but got I4
 			return 0f;
 		}
 	}

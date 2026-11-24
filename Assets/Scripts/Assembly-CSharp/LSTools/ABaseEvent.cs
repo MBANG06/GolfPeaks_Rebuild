@@ -6,6 +6,11 @@ namespace LSTools
 	{
 		private readonly HashSet<object> m_Actions;
 
+		protected ABaseEvent()
+		{
+			m_Actions = new HashSet<object>();
+		}
+
 		public void AddListener(object action)
 		{
 			bool flag = m_Actions.Add(action);
@@ -23,6 +28,11 @@ namespace LSTools
 
 		protected void Invoke(params object[] p)
 		{
+			List<object> list = new List<object>(m_Actions);
+			foreach (object action in list)
+			{
+				HandleInvoke(action, p);
+			}
 		}
 
 		protected abstract void HandleInvoke(object action, params object[] p);

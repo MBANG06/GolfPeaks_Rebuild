@@ -220,8 +220,6 @@ public class ES2Writer : IDisposable
 
 	public void Write<T>(T param, string tag)
 	{
-		//IL_0023: Expected Obj, but got VT
-		//IL_005b: Expected Obj, but got VT
 		Type type = param.GetType();
 		ES2Type eS2Type = ES2TypeManager.GetES2Type(type);
 		WriteHeader(tag, ES2Keys.Key._Null, eS2Type, null);
@@ -347,8 +345,6 @@ public class ES2Writer : IDisposable
 
 	public void WritePropertyLength(int startPosition)
 	{
-		//IL_0023: Expected I8, but got I4
-		//IL_0035: Expected I4, but got I8
 		long position = stream.Position;
 		stream.Position = startPosition;
 		int value = (int)(position - startPosition);

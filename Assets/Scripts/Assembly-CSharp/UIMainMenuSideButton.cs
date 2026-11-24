@@ -23,6 +23,19 @@ public class UIMainMenuSideButton : UIMainMenuButton
 
 	public void SetData(UIMainMenuSideButtonData data)
 	{
+		if ((object)m_TintOverlay != null)
+		{
+			m_TintOverlay.color = data.Tint;
+		}
+		SetIcon(data.Icon);
+		SetGamepad(data.Gamepad);
+		SetKeyboard(data.Keyboard);
+		bool flag = string.IsNullOrEmpty(data.LabelKey);
+		if (!flag)
+		{
+			SetLabelText(data.LabelKey, isKey: true);
+		}
+		SetLabelActive(!flag);
 	}
 
 	public void SetHighlight(bool set)

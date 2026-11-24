@@ -1,11 +1,13 @@
+using System;
 using LSTools;
 using Rewired;
-using System;using UnityEngine;
+using UnityEngine;
+
 public class PlayExecuteState : AGameState
 {
-	public readonly AEvent OnFinished;
+	public readonly AEvent OnFinished = new AEvent();
 
-	public readonly AEvent OnUndoRequested;
+	public readonly AEvent OnUndoRequested = new AEvent();
 
 	private Card m_Card;
 
@@ -18,12 +20,31 @@ public class PlayExecuteState : AGameState
 	private UITopPanel m_TopPanel;
 
 	public PlayExecuteState()
-		: base(EGameStateID.MenuLevelSelect)
+		: base(EGameStateID.PlayExecute)
 	{
 	}
 
 	protected override void HandleEnter(AState prevState)
 	{
+		if (m_LevelMgr == null)
+		{
+			m_LevelMgr = GolfManager.Instance.Game.LevelMgr;
+		}
+		m_Ball = m_LevelMgr.CurrentLevel.Ball;
+		GameUIManager uI = GolfManager.Instance.Game.UI;
+		if (uI != null)
+		{
+			m_TopPanel = uI.TopPanel;
+			if (m_TopPanel != null)
+			{
+				m_Binder.Bind(m_TopPanel.OnUndoClicked, HandleUndoClicked);
+			}
+			if (uI.TouchPanel != null)
+			{
+				uI.TouchPanel.SetMarkerValid(false);
+			}
+		}
+		Execute();
 	}
 
 	protected override void HandleUpdate()
@@ -34,6 +55,10 @@ public class PlayExecuteState : AGameState
 
 	protected override void HandleLeave(AState nextState)
 	{
+		m_Card = null;
+		m_Direction = EDirection.None;
+		m_Binder.Unbind(m_TopPanel.OnUndoClicked, HandleUndoClicked);
+		m_Binder.Unbind();
 	}
 
 	private void UpdateInput()
@@ -48,6 +73,10 @@ public class PlayExecuteState : AGameState
 
 	private void UpdateUndoInput(Player player)
 	{
+		if (player != null && (player.GetButtonDown(InputManager.ACT_B) || player.GetButtonDown(InputManager.ACT_UNDO)))
+		{
+			HandleUndoClicked();
+		}
 	}
 
 	public void SetAction(Card card, EDirection dir)
@@ -58,17 +87,29 @@ public class PlayExecuteState : AGameState
 
 	private void Execute()
 	{
+		if (m_Ball.AimVisual != null)
+		{
+			m_Ball.AimVisual.SetVisible(false);
+		}
+		UndoData undo = new UndoData(m_Ball.CurrentLogicBlock, m_Card);
+		m_LevelMgr.SetCurrentExecutedCard(m_Card);
+		m_LevelMgr.AddUndo(undo);
+		m_Binder.Bind(m_Ball.OnActionQueueFinished, HandleAnimationFinished);
+		m_Ball.Launch(m_Card, m_Direction);
 	}
 
 	private void HandleAnimationFinished()
 	{
+		m_Binder.Unbind(m_Ball.OnActionQueueFinished, HandleAnimationFinished);
+		m_LevelMgr.RemoveCard(m_Card, false);
+		OnFinished.Invoke();
 	}
 
 	private void HandleUndoClicked()
 	{
 		if (m_Ball.CancelExecution())
 		{
-			m_LevelMgr.RemoveCard(m_Card, force: true);
+			m_LevelMgr.RemoveCard(m_Card, true);
 			OnUndoRequested.Invoke();
 		}
 	}

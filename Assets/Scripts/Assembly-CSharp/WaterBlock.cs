@@ -29,6 +29,15 @@ public class WaterBlock : ABlock
 
 	protected override void HandleEnter(Ball ball)
 	{
+		if (ball.InAir && ball.Air > 0)
+		{
+			base.HandleEnter(ball);
+			return;
+		}
+		ball.AbsorbMove();
+		ball.CurrentLogicBlock = ball.LastSafeBlock;
+		ball.AddAction(new WaterResetMoveAction(this, ball));
+		ball.AddAction(new BallBlinkAction(ball));
 	}
 
 	protected override void HandleReset()

@@ -1,5 +1,7 @@
 using LSTools;
-using System;using Rewired;using UnityEngine;
+using Rewired;
+using UnityEngine;
+
 public class MenuOtherGamesState : AGameState
 {
 	public readonly AEvent OnCloseRequested;
@@ -7,12 +9,23 @@ public class MenuOtherGamesState : AGameState
 	private UIOtherGamesPanel m_Panel;
 
 	public MenuOtherGamesState()
-		: base(EGameStateID.MenuLevelSelect)
+		: base(EGameStateID.MenuOtherGames)
 	{
+		OnCloseRequested = new AEvent();
 	}
 
 	protected override void HandleEnter(AState prevState)
 	{
+		m_Panel = GolfManager.Instance.Menu.UI.CurrentPanel.OtherGamesPanel;
+		if (m_Panel != null)
+		{
+			m_Binder.Bind(m_Panel.OnCloseRequested, HandleCloseRequested);
+			m_Panel.Show();
+		}
+		else
+		{
+			OnCloseRequested.Invoke();
+		}
 	}
 
 	protected override void HandleUpdate()
@@ -28,6 +41,11 @@ public class MenuOtherGamesState : AGameState
 
 	private void UpdateInput()
 	{
+		Player rewiredPlayer = (InputManager.GetLastActiveControllerType() != ControllerType.Custom) ? InputManager.GetRewiredPlayer() : null;
+		if (Input.GetKeyDown(KeyCode.Escape) || (rewiredPlayer != null && rewiredPlayer.GetButtonDown("act_B")))
+		{
+			HandleCloseRequested();
+		}
 	}
 
 	private void HandleCloseRequested()

@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
+using LSTools;
 using UnityEngine;
-using System;using LSTools;using Rewired;
+
 public class OptionsManager
 {
 	private SaveManager m_Save;
@@ -47,10 +49,19 @@ public class OptionsManager
 	{
 		get
 		{
-			return null;
+			string defaultValue = LocalizationCodes.GetCodeForLanguage(Application.systemLanguage);
+			if (string.IsNullOrEmpty(defaultValue))
+			{
+				defaultValue = LocalizationCodes.DEFAULT;
+			}
+			string text = m_Save.LoadSetting<string>(LANGUAGE, defaultValue);
+			return string.IsNullOrEmpty(text) ? defaultValue : text;
 		}
 		set
 		{
+			string target = string.IsNullOrEmpty(value) ? LocalizationCodes.DEFAULT : value;
+			m_Save.SaveSetting<object>(LANGUAGE, target);
+			UpdateLanguage();
 		}
 	}
 
@@ -58,25 +69,29 @@ public class OptionsManager
 	{
 		get
 		{
-			return 0;
+			return m_Save.LoadSetting<int>(MUSIC_VOLUME, 70);
 		}
 		set
 		{
+			m_Save.SaveSetting<int>(MUSIC_VOLUME, value);
+			UpdateMusicVolume();
 		}
 	}
 
-	public string MusicVolumeText => null;
+	public string MusicVolumeText => MusicVolume + "%";
 
-	public string SFXVolumeText => null;
+	public string SFXVolumeText => SFXVolume + "%";
 
 	public int SFXVolume
 	{
 		get
 		{
-			return 0;
+			return m_Save.LoadSetting<int>(SFX_VOLUME, 70);
 		}
 		set
 		{
+			m_Save.SaveSetting<int>(SFX_VOLUME, value);
+			UpdateSFXVolume();
 		}
 	}
 
@@ -84,10 +99,12 @@ public class OptionsManager
 	{
 		get
 		{
-			return false;
+			return m_Save.LoadSetting<bool>(VIBRATION, false);
 		}
 		set
 		{
+			m_Save.SaveSetting<bool>(VIBRATION, value);
+			UpdateVibrations();
 		}
 	}
 
@@ -95,10 +112,11 @@ public class OptionsManager
 	{
 		get
 		{
-			return false;
+			return m_Save.LoadSetting<bool>(PULL_CONTROLS, false);
 		}
 		set
 		{
+			m_Save.SaveSetting<bool>(PULL_CONTROLS, value);
 		}
 	}
 
@@ -106,10 +124,12 @@ public class OptionsManager
 	{
 		get
 		{
-			return false;
+			return m_Save.LoadSetting<bool>(BATTERY_SAVER, false);
 		}
 		set
 		{
+			m_Save.SaveSetting<bool>(BATTERY_SAVER, value);
+			UpdateBatterySaver();
 		}
 	}
 
@@ -117,23 +137,16 @@ public class OptionsManager
 	{
 		get
 		{
-			return false;
+			return m_Save.LoadSetting<bool>(VSYNC, false);
 		}
 		private set
 		{
+			m_Save.SaveSetting<bool>(VSYNC, value);
+			QualitySettings.vSyncCount = 0;
 		}
 	}
 
 	public bool DEBUG_ExpoMode
-{		get
-		{
-			return false;
-		}
-		set
-		{
-		}
-}
-	public bool DEBUG_UnlockAll
 	{
 		get
 		{
@@ -144,78 +157,205 @@ public class OptionsManager
 		}
 	}
 
-	public bool DirtyVisuals 	{
+	public bool DEBUG_UnlockAll
+	{
 		get
 		{
-			return m_DirtyVisuals;
+			return m_Save.LoadSetting<bool>(DEBUG_UNLOCK_ALL, false);
+		}
+		set
+		{
+			m_Save.SaveSetting<bool>(DEBUG_UNLOCK_ALL, value);
 		}
 	}
 
-	public List<Resolution> AvailableResolutions => null;
+	public bool DirtyVisuals => m_DirtyVisuals;
 
-	private Resolution BiggestResolution => default;
+	public List<Resolution> AvailableResolutions
+	{
+		get
+		{
+			if (m_AvailableResolutions == null || m_AvailableResolutions.Count == 0)
+			{
+				m_AvailableResolutions = new List<Resolution>();
+				RefreshRate currentRefreshRate = Screen.currentResolution.refreshRateRatio;
+				for (int i = 0; i < Screen.resolutions.Length; i++)
+				{
+					Resolution resolution = Screen.resolutions[i];
+					if (Math.Abs(resolution.refreshRateRatio.value - currentRefreshRate.value) < 0.0001)
+					{
+						m_AvailableResolutions.Add(resolution);
+					}
+				}
+				if (m_AvailableResolutions.Count == 0)
+				{
+					for (int j = 0; j < Screen.resolutions.Length; j++)
+					{
+						Resolution resolution2 = Screen.resolutions[j];
+						bool flag = false;
+						for (int k = 0; k < m_AvailableResolutions.Count; k++)
+						{
+							if (m_AvailableResolutions[k].width == resolution2.width && m_AvailableResolutions[k].height == resolution2.height)
+							{
+								flag = true;
+								break;
+							}
+						}
+						if (!flag)
+						{
+							m_AvailableResolutions.Add(resolution2);
+						}
+					}
+					if (m_AvailableResolutions.Count == 0)
+					{
+						m_AvailableResolutions.Add(Screen.currentResolution);
+					}
+				}
+			}
+			return m_AvailableResolutions;
+		}
+	}
+
+	private Resolution BiggestResolution
+	{
+		get
+		{
+			List<Resolution> availableResolutions = AvailableResolutions;
+			if (availableResolutions == null || availableResolutions.Count == 0)
+			{
+				return Screen.currentResolution;
+			}
+			return availableResolutions[availableResolutions.Count - 1];
+		}
+	}
 
 	public string Resolution
-{		get
+	{
+		get
 		{
-			return null;
+			if (string.IsNullOrEmpty(m_DirtyResolution))
+			{
+				string defaultValue = Res2Str(BiggestResolution);
+				m_DirtyResolution = m_Save.LoadSetting<string>(RESOLUTION, defaultValue);
+			}
+			return m_DirtyResolution;
 		}
 		set
 		{
 			m_DirtyResolution = value;
 			m_DirtyVisuals = true;
 		}
-}
+	}
+
 	public int WindowMode
-{		get
+	{
+		get
 		{
-			return 0;
+			if (m_DirtyWindowMode == -1)
+			{
+				m_DirtyWindowMode = m_Save.LoadSetting<int>(WINDOW_MODE, 0);
+			}
+			return m_DirtyWindowMode;
 		}
 		set
 		{
 			m_DirtyWindowMode = value;
 			m_DirtyVisuals = true;
 		}
-}
+	}
+
 	public bool IsReduceMotionOn
 	{
 		get
 		{
-			return false;
+			return m_Save.LoadSetting<bool>(MOTION_ACCESSIBILITY, false);
 		}
 		set
 		{
+			m_Save.SaveSetting<bool>(MOTION_ACCESSIBILITY, value);
 		}
 	}
 
 	public OptionsManager(SaveManager save)
 	{
+		m_DirtyWindowMode = -1;
+		m_WindowsModesDictionary = new Dictionary<FullScreenMode, string>
+		{
+			{
+				FullScreenMode.ExclusiveFullScreen,
+				"window_mode_exclusivefullscreen"
+			},
+			{
+				FullScreenMode.FullScreenWindow,
+				"window_mode_borderless"
+			},
+			{
+				FullScreenMode.MaximizedWindow,
+				"window_mode_maximized_window"
+			},
+			{
+				FullScreenMode.Windowed,
+				"window_mode_windowed"
+			}
+		};
+		m_Save = save;
+		UpdateLanguage();
+		UpdateVibrations();
+		QualitySettings.vSyncCount = 0;
+		UpdateBatterySaver();
 	}
 
 	private void UpdateLanguage()
 	{
-		string language = Language;
-		LocalizationManager.Language = language;
+		LocalizationManager.Language = Language;
 	}
 
 	private void UpdateMusicVolume()
 	{
+		if (GolfManager.Instance.Audio != null)
+		{
+			GolfManager.Instance.Audio.UpdateMusicVolume();
+		}
 	}
 
 	private void UpdateSFXVolume()
 	{
+		if (GolfManager.Instance.Audio != null)
+		{
+			GolfManager.Instance.Audio.UpdateSFXVolume();
+		}
 	}
 
 	public void UpdateVibrations()
 	{
+		if (Vibration)
+		{
+			GolfManager.Instance.Vibrations.TurnOnVibrations();
+		}
+		else
+		{
+			GolfManager.Instance.Vibrations.TurnOffVibrations();
+		}
 	}
 
 	private void UpdateBatterySaver()
 	{
+		int targetFrameRate;
+		if (BatterySaver)
+		{
+			targetFrameRate = 30;
+		}
+		else
+		{
+			int refreshRate = Screen.currentResolution.refreshRate;
+			targetFrameRate = ((refreshRate > 120) ? 120 : refreshRate);
+		}
+		Application.targetFrameRate = targetFrameRate;
 	}
 
 	public void ToggleVSync()
 	{
+		VSync = !VSync;
 	}
 
 	private void UpdateVSync()
@@ -225,48 +365,94 @@ public class OptionsManager
 
 	public string Res2Str(Resolution res)
 	{
-		return null;
+		return string.Format("{0}x{1}", res.width, res.height);
 	}
 
 	public Resolution Str2Res(string str)
 	{
-		return default;
+		if (!string.IsNullOrEmpty(str))
+		{
+			string[] array = str.Split('x');
+			int width;
+			int height;
+			if (array.Length >= 2 && int.TryParse(array[0], out width) && int.TryParse(array[1], out height) && width > 0 && height > 0)
+			{
+				Resolution result = default(Resolution);
+				result.width = width;
+				result.height = height;
+				result.refreshRateRatio = Screen.currentResolution.refreshRateRatio;
+				if (!AvailableResolutions.Contains(result))
+				{
+					List<Resolution> availableResolutions = AvailableResolutions;
+					result.refreshRateRatio = availableResolutions[availableResolutions.Count - 1].refreshRateRatio;
+				}
+				return result;
+			}
+		}
+		return BiggestResolution;
 	}
 
 	public void ApplyChanges()
 	{
+		m_Save.SaveSetting<object>(RESOLUTION, Resolution);
+		m_Save.SaveSetting<int>(WINDOW_MODE, WindowMode);
+		UpdateResolution();
+		UpdateWindowMode();
+		m_DirtyVisuals = false;
 	}
 
 	private void UpdateResolution()
 	{
-		string resolution = Resolution;
-		Resolution resolution2 = Str2Res(resolution);
-		Resolution resolution3 = default;
-		int width = resolution3.width;
-		int height = resolution3.height;
+		Resolution resolution = Str2Res(Resolution);
 		int windowMode = WindowMode;
-		Screen.SetResolution(width, height, (FullScreenMode)windowMode);
+		Screen.SetResolution(resolution.width, resolution.height, (FullScreenMode)windowMode);
 	}
 
 	private void UpdateWindowMode()
 	{
+		PlatformManager platform = GolfManager.Instance.Platform;
+		Screen.fullScreenMode = (FullScreenMode)WindowMode;
 	}
 
 	public string GetWindowModeKey()
 	{
-		return null;
+		string value;
+		m_WindowsModesDictionary.TryGetValue((FullScreenMode)WindowMode, out value);
+		return value;
 	}
 
 	public bool IsMute()
 	{
-		return false;
+		return m_Save.LoadSetting<bool>(SOUND_MUTE, false);
 	}
 
 	public void MuteSound(bool mute, bool loadValues = true)
 	{
+		m_Save.SaveSetting<bool>(SOUND_MUTE, mute);
+		if (mute)
+		{
+			List<int> value = new List<int> { MusicVolume, SFXVolume };
+			m_Save.SaveSetting<List<int>>(MUTE, value);
+			MusicVolume = 0;
+			SFXVolume = 0;
+			return;
+		}
+		if (!loadValues)
+		{
+			return;
+		}
+		List<int> defaultValue = new List<int> { 50, 50 };
+		List<int> obj = m_Save.LoadSetting<List<int>>(MUTE, defaultValue);
+		if (obj == null || obj.Count < 2)
+		{
+			obj = defaultValue;
+		}
+		MusicVolume = obj[0];
+		SFXVolume = obj[1];
 	}
 
 	public void ForceMute(bool mute)
 	{
+		m_Save.SaveSetting<bool>(SOUND_MUTE, mute);
 	}
 }

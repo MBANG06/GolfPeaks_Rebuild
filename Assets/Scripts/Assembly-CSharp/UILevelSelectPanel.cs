@@ -1,10 +1,17 @@
 using System.Collections.Generic;
 using LSTools;
+using Rewired;
 using UnityEngine;
-using System;using Rewired;using UnityEngine.EventSystems;
+using UnityEngine.EventSystems;
 public class UILevelSelectPanel : AUIPanel
 {
 	public readonly AEvent<LevelData> OnLevelRequested;
+
+	public UILevelSelectPanel()
+	{
+		OnLevelRequested = new AEvent<LevelData>();
+		m_Panels = new Dictionary<WorldData, UILevelButtonsPanel>();
+	}
 
 	[SerializeField]
 	private LevelSelectData m_Data;
@@ -42,6 +49,39 @@ public class UILevelSelectPanel : AUIPanel
 
 	public override void Initialize()
 	{
+		base.Initialize();
+		if (m_Counter != null)
+		{
+			m_Counter.Initialize();
+		}
+		if (m_WorldSelectPanel != null)
+		{
+			m_Binder.Bind(m_WorldSelectPanel.OnWorldRequested, HandleWorldRequested);
+			m_Binder.Bind(m_WorldSelectPanel.OnPrevWorldRequested, HandlePrevWorldRequested);
+			m_Binder.Bind(m_WorldSelectPanel.OnNextWorldRequested, HandleNextWorldRequested);
+			m_WorldSelectPanel.Initialize();
+			m_WorldSelectPanel.LoadWorlds(m_Data);
+		}
+		for (int i = 0; i < m_Data.Worlds.Count; i++)
+		{
+			SpawnLevelButtonsPanel(m_Data.Worlds[i]);
+		}
+		if (m_WorldSelectPanel != null && m_Data.Worlds.Count > 0)
+		{
+			m_WorldSelectPanel.RequestWorld(m_Data.Worlds[0], callback: true);
+		}
+		LevelData levelFromDisplayName = m_Data.GetLevelFromDisplayName(GolfManager.Instance.Save.LastPlayedLevel);
+		if (levelFromDisplayName != null && m_WorldSelectPanel != null && levelFromDisplayName.ParentWorld != null && m_Data.Worlds.Contains(levelFromDisplayName.ParentWorld))
+		{
+			m_WorldSelectPanel.RequestWorld(levelFromDisplayName.ParentWorld, callback: true);
+			HandleLevelButtonSelected(GetLevelButton(levelFromDisplayName));
+		}
+		if (m_WorldCarousel != null)
+		{
+			m_WorldCarousel.ForcePosition(m_WorldCarousel.TargetPosition);
+			m_Binder.Bind(m_WorldCarousel.OnDragPositionUpdated, HandleDragPositionUpdated);
+			m_Binder.Bind(m_WorldCarousel.OnDragFinished, HandleDragFinished);
+		}
 	}
 
 	public override void Uninitialize()
@@ -63,90 +103,155 @@ public class UILevelSelectPanel : AUIPanel
 
 	public UILevelButton GetLevelButton(LevelData level)
 	{
+		foreach (KeyValuePair<WorldData, UILevelButtonsPanel> panel in m_Panels)
+		{
+			if (panel.Key.Levels.Contains(level))
+			{
+				UILevelButtonsPanel value = m_Panels[panel.Key];
+				if (value != null)
+				{
+					return value.GetLevelButton(level);
+				}
+			}
+		}
 		return null;
 	}
 
 	private void SpawnLevelButtonsPanel(WorldData worldData)
 	{
+		if (worldData == null)
+		{
+			return;
+		}
+		UILevelButtonsPanel uILevelButtonsPanel = UnityEngine.Object.Instantiate(m_LevelButtonsPanelTemplate);
+		uILevelButtonsPanel.Initialize();
+		uILevelButtonsPanel.LoadWorldLevels(m_Data, worldData);
+		m_Binder.Bind(uILevelButtonsPanel.OnLevelRequested, HandleLevelRequested);
+		m_Binder.Bind(uILevelButtonsPanel.OnLevelButtonSelected, HandleLevelButtonSelected);
+		m_Binder.Bind(uILevelButtonsPanel.OnLevelButtonHovered, HandleLevelButtonHovered);
+		m_WorldCarousel.AddElement(uILevelButtonsPanel);
+		uILevelButtonsPanel.gameObject.SetActive(value: true);
+		m_Panels.Add(worldData, uILevelButtonsPanel);
 	}
 
 	public void SelectNextWorld(bool resetSelection)
 	{
+		int selectedLevelButtonIndex = GetSelectedLevelButtonIndex();
+		int num = SelectWorldOffset(1);
+		if (num >= 0 && num < m_Data.Worlds.Count)
+		{
+			WorldData worldData = m_Data.Worlds[num];
+			if (worldData != null)
+			{
+				int num2 = Mathf.FloorToInt((float)selectedLevelButtonIndex / 3f) * 3;
+				if (worldData.Levels.Count > num2)
+				{
+					HandleLevelButtonSelected(GetLevelButton(worldData.Levels[num2]));
+				}
+				if (resetSelection)
+				{
+					ResetNavigation();
+				}
+			}
+			GolfManager.PlaySFX(ESFXType.ButtonClick);
+		}
+		else
+		{
+			GolfManager.PlaySFX(ESFXType.ButtonInvalid);
+		}
 	}
 
 	public void SelectPrevWorld(bool resetSelection)
 	{
+		int selectedLevelButtonIndex = GetSelectedLevelButtonIndex();
+		int num = SelectWorldOffset(-1);
+		if (num >= 0 && num < m_Data.Worlds.Count)
+		{
+			WorldData worldData = m_Data.Worlds[num];
+			if (worldData != null)
+			{
+				int num2 = Mathf.FloorToInt((float)selectedLevelButtonIndex / 3f) * 3 + 2;
+				if (worldData.Levels.Count > num2)
+				{
+					HandleLevelButtonSelected(GetLevelButton(worldData.Levels[num2]));
+				}
+				if (resetSelection)
+				{
+					ResetNavigation();
+				}
+			}
+			GolfManager.PlaySFX(ESFXType.ButtonClick);
+		}
+		else
+		{
+			GolfManager.PlaySFX(ESFXType.ButtonInvalid);
+		}
 	}
 
 	private int GetSelectedLevelButtonIndex()
 	{
-		return 0;
+		if (SelectedLevelButton != null && SelectedLevelButton.Level != null && SelectedLevelButton.Level.ParentWorld != null)
+		{
+			return SelectedLevelButton.Level.ParentWorld.Levels.IndexOf(SelectedLevelButton.Level);
+		}
+		return -1;
 	}
 
 	public void ResetNavigation()
 	{
-		if (SelectedLevelButton != null)
+		if (SelectedLevelButton != null && EventSystem.current != null)
 		{
-			EventSystem current = EventSystem.current;
-			if (current != null)
-			{
-				EventSystem current2 = EventSystem.current;
-				GameObject selectedGameObject = SelectedLevelButton.gameObject;
-				current2.SetSelectedGameObject(selectedGameObject);
-			}
+			EventSystem.current.SetSelectedGameObject(SelectedLevelButton.gameObject);
 		}
 	}
 
 	public void ClearNavigation()
 	{
-		EventSystem current = EventSystem.current;
-		if (current != null)
+		if (EventSystem.current != null)
 		{
-			EventSystem current2 = EventSystem.current;
-			current2.SetSelectedGameObject(null);
+			EventSystem.current.SetSelectedGameObject(null);
 		}
 	}
 
 	private int SelectWorldOffset(int offset)
 	{
-		return 0;
+		return SelectWorldFromPos(m_WorldCarousel.Position + (float)offset, callback: true);
 	}
 
 	private int SelectWorldFromPos(float newPos, bool callback)
 	{
-		return 0;
+		int num = Mathf.RoundToInt(newPos);
+		if (num >= 0 && num < m_Data.Worlds.Count)
+		{
+			WorldData worldData = m_Data.Worlds[num];
+			if (worldData != null)
+			{
+				m_WorldSelectPanel.RequestWorld(worldData, callback);
+				return num;
+			}
+		}
+		return -1;
 	}
 
 	private void SelectLevelButton(LevelData level)
 	{
-		UILevelButton levelButton = GetLevelButton(level);
-		HandleLevelButtonSelected(levelButton);
+		HandleLevelButtonSelected(GetLevelButton(level));
 	}
 
 	private void HandleLevelButtonSelected(UILevelButton button)
 	{
-		//IL_0089: Expected I4, but got I8
-		//IL_00a3: Expected Obj, but got I4
-		//IL_00cd: Invalid comparison between F4 and I4
-		//IL_00f0: Expected F4, but got I4
-		//IL_0108: Expected F4, but got I4
 		SelectedLevelButton = button;
-		LevelData levelData = button.Level;
-		if (!(levelData.ParentWorld != null))
+		if (button == null || button.Level == null)
 		{
 			return;
 		}
-		LevelSelectData data = m_Data;
-		int num = ((List<object>)(object)data.Worlds).IndexOf((object)levelData.ParentWorld);
-		int num2 = (int)(num & 0x80000000L);
-		bool flag = num2 == 0;
-		object obj = !flag;
-		if (obj == null)
+		LevelData level = button.Level;
+		if (level.ParentWorld != null)
 		{
-			UICarousel worldCarousel = m_WorldCarousel;
-			if (worldCarousel.Position != (float)num)
+			int num = m_Data.Worlds.IndexOf(level.ParentWorld);
+			if (num >= 0 && m_WorldCarousel.Position != (float)num)
 			{
-				int num3 = SelectWorldFromPos(num, callback: false);
+				SelectWorldFromPos(num, callback: false);
 				m_WorldCarousel.SetTargetPosition(num);
 			}
 		}
@@ -159,25 +264,20 @@ public class UILevelSelectPanel : AUIPanel
 
 	private void HandleDragPositionUpdated(float newPos)
 	{
-		int num = SelectWorldFromPos(newPos, callback: false);
+		SelectWorldFromPos(newPos, callback: false);
 	}
 
 	private void HandleDragFinished()
 	{
+		GolfManager.Instance.Vibrations.Selection();
 	}
 
 	private void HandleWorldRequested(WorldData worldData)
 	{
-		//IL_0030: Expected F4, but got I4
-		LevelSelectData data = m_Data;
-		int num = ((List<object>)(object)data.Worlds).IndexOf((object)worldData);
+		int num = m_Data.Worlds.IndexOf(worldData);
 		m_WorldCarousel.SetTargetPosition(num);
-		ReInput.ControllerHelper controllers = ReInput.controllers;
-		ControllerType lastActiveControllerType = controllers.GetLastActiveControllerType();
-		List<LevelData> levels = worldData.Levels;
-		object level = ((List<object>)(object)levels)[0];
-		UILevelButton levelButton = GetLevelButton((LevelData)level);
-		HandleLevelButtonSelected(levelButton);
+		ReInput.controllers.GetLastActiveControllerType();
+		HandleLevelButtonSelected(GetLevelButton(worldData.Levels[0]));
 	}
 
 	private void HandlePrevWorldRequested()
@@ -192,13 +292,11 @@ public class UILevelSelectPanel : AUIPanel
 
 	private void RequestWorldOffset(int offset)
 	{
-		UIWorldButtonsPanel worldSelectPanel = m_WorldSelectPanel;
-		LevelSelectData data = m_Data;
-		int num = ((List<object>)(object)data.Worlds).IndexOf((object)worldSelectPanel.CurrentWorld);
+		m_Data.Worlds.IndexOf(m_WorldSelectPanel.CurrentWorld);
 	}
 
 	private void HandleLevelRequested(LevelData data)
 	{
-		((AEvent<object>)(object)OnLevelRequested).Invoke((object)data);
+		OnLevelRequested.Invoke(data);
 	}
 }

@@ -1,6 +1,7 @@
 using LSTools;
 using UnityEngine;
-using System;using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
 public class UITutorialPanel : AUIPanel
 {
 	public readonly AEvent OnCloseRequested;
@@ -32,6 +33,14 @@ public class UITutorialPanel : AUIPanel
 
 	public override void Initialize()
 	{
+		base.Initialize();
+		GameUIManager uI = GolfManager.Instance.Game.UI;
+		m_TouchPanel = uI.TouchPanel;
+		m_HandPanel = uI.HandPanel;
+		m_LevelMgr = GolfManager.Instance.Game.LevelMgr;
+		m_UndoPanel.Initialize();
+		SetUndoPanelVisibility(set: false);
+		m_Binder.Bind(m_LevelMgr.OnLevelLoaded, HandleLevelLoaded);
 	}
 
 	protected override void Update()
@@ -54,10 +63,27 @@ public class UITutorialPanel : AUIPanel
 
 	public void RequestWindowSpawn(UITutorialWindow windowPrefab)
 	{
+		DespawnCurrentWindow();
+		if (windowPrefab != null)
+		{
+			m_TargetWindowPrefab = windowPrefab;
+			m_WindowSpawnTimer = 0f;
+			m_WindowShowTimer = 0f;
+			m_SpawnedWindow = false;
+		}
 	}
 
 	private void SpawnTargetWindow()
 	{
+		if (m_TargetWindowPrefab != null)
+		{
+			m_CurrentWindow = UnityEngine.Object.Instantiate(m_TargetWindowPrefab, Transform);
+			m_CurrentWindow.Initialize();
+			m_CurrentWindow.SetVisibility(!m_TouchPanel.IsAiming);
+			m_WindowShowTimer = WINDOW_SHOW_DELAY;
+		}
+		m_SpawnedWindow = true;
+		m_TargetWindowPrefab = null;
 	}
 
 	public void DespawnCurrentWindow()
@@ -74,22 +100,94 @@ public class UITutorialPanel : AUIPanel
 
 	private void UpdateWindowSpawning()
 	{
+		if (!m_SpawnedWindow)
+		{
+			m_WindowSpawnTimer += Time.deltaTime;
+			if (m_WindowSpawnTimer > WINDOW_SPAWN_DELAY)
+			{
+				SpawnTargetWindow();
+			}
+		}
 	}
 
 	private void UpdateWindowHide()
 	{
+		if (!m_SpawnedWindow || !(m_CurrentWindow != null))
+		{
+			return;
+		}
+		switch (m_CurrentWindow.HideReason)
+		{
+		case ETutorialHideReason.PlayerAim:
+			UpdateWindowHideAim();
+			break;
+		case ETutorialHideReason.CardSelection:
+			UpdateWindowHideSelection();
+			break;
+		case ETutorialHideReason.CardUsed:
+			UpdateWindowHideCardUsed();
+			break;
+		}
 	}
 
 	private void UpdateWindowHideAim()
 	{
+		if (!m_CurrentWindow.IsVisible)
+		{
+			if (!m_TouchPanel.IsAiming)
+			{
+				m_WindowShowTimer -= Time.deltaTime;
+				if (m_WindowShowTimer <= 0f && m_LevelMgr != null && m_LevelMgr.CurrentUndoStack.Count == 0)
+				{
+					m_CurrentWindow.Show();
+				}
+				return;
+			}
+		}
+		m_WindowShowTimer = WINDOW_SHOW_DELAY;
+		if (m_CurrentWindow.IsVisible && m_TouchPanel.IsAiming)
+		{
+			m_CurrentWindow.Hide();
+		}
 	}
 
 	private void UpdateWindowHideSelection()
 	{
+		if (!m_CurrentWindow.IsVisible)
+		{
+			if (m_HandPanel.SelectedCard == null)
+			{
+				m_WindowShowTimer -= Time.deltaTime;
+				if (m_WindowShowTimer <= 0f && m_LevelMgr != null && m_LevelMgr.CurrentUndoStack.Count == 0)
+				{
+					m_CurrentWindow.Show();
+				}
+				return;
+			}
+		}
+		m_WindowShowTimer = WINDOW_SHOW_DELAY;
+		if (m_CurrentWindow.IsVisible && m_HandPanel.SelectedCard != null)
+		{
+			m_CurrentWindow.Hide();
+		}
 	}
 
 	private void UpdateWindowHideCardUsed()
 	{
+		if (m_CurrentWindow.IsVisible)
+		{
+			m_WindowShowTimer = WINDOW_SHOW_DELAY;
+			if (m_CurrentWindow.IsVisible && m_LevelMgr != null && m_LevelMgr.CurrentUndoStack.Count >= 1)
+			{
+				m_CurrentWindow.Hide();
+			}
+			return;
+		}
+		m_WindowShowTimer -= Time.deltaTime;
+		if (m_WindowShowTimer <= 0f && m_LevelMgr != null && m_LevelMgr.CurrentUndoStack.Count == 0)
+		{
+			m_CurrentWindow.Show();
+		}
 	}
 
 	private void HandleLevelLoaded(Level level)
@@ -100,5 +198,10 @@ public class UITutorialPanel : AUIPanel
 	private void HandleWindowCloseRequested()
 	{
 		OnCloseRequested.Invoke();
+	}
+
+	public UITutorialPanel()
+	{
+		OnCloseRequested = new AEvent();
 	}
 }

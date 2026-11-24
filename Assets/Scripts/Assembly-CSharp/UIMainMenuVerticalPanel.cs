@@ -7,9 +7,20 @@ public class UIMainMenuVerticalPanel : AUIMainMenuPanel
 
 	protected override void InitializeButtons()
 	{
+		AddButtonSpacing();
+		AddButtonSpacing();
+		if (m_WatermarkCanvas != null)
+		{
+			m_WatermarkCanvas.PrepareVersionLabel();
+		}
+		base.InitializeButtons();
 	}
 
 	private void AddButtonSpacing()
 	{
+		GameObject gameObject = new GameObject();
+		gameObject.AddComponent(typeof(RectTransform));
+		Transform transform = gameObject.transform;
+		transform.SetParent(m_ButtonDir);
 	}
 }

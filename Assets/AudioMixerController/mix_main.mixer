@@ -19,9 +19,9 @@ AudioMixerController:
   - guid: 9567ca10e267a614ba9b645043482d43
     name: UJjpHRL
   - guid: 4fa854aa7d7de894288575e73dadfd19
-    name: lwLnjmJ
+    name: mus_volume
   - guid: 4267cb03ae3e81d46964f1328eac4029
-    name: WMvlnkH
+    name: sfx_volume
   m_AudioMixerGroupViews:
   - guids:
     - cce3605cab0a9409292c6a20f473c6cb

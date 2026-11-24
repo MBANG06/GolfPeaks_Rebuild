@@ -314,7 +314,6 @@ public class ES2Reader : IDisposable
 
 	public byte[] ReadRaw()
 	{
-		//IL_005d: Expected I4, but got I8
 		ES2Stream eS2Stream = stream;
 		if (stream != null && eS2Stream.stream != null)
 		{

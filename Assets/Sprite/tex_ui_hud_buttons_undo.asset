@@ -9,14 +9,14 @@ Sprite:
   m_Name: tex_ui_hud_buttons_undo
   m_Rect:
     serializedVersion: 2
-    x: 1510.0762
-    y: 1555.0762
-    width: 231.89713
-    height: 141.84775
-  m_Offset: {x: 1.9753228, y: 3.0000029}
+    x: 0
+    y: 0
+    width: 256
+    height: 256
+  m_Offset: {x: 0, y: 0}
   m_Border: {x: 0, y: 0, z: 0, w: 0}
   m_PixelsToUnits: 128
-  m_Pivot: {x: 0.5085181, y: 0.52114946}
+  m_Pivot: {x: 0.5, y: 0.5}
   m_Extrude: 1
   m_IsPolygon: 0
   m_AtlasName:
@@ -111,7 +111,7 @@ Sprite:
       y: 1555.0762
       width: 231.89713
       height: 141.84775
-    textureRectOffset: {x: 0, y: 0}
+    textureRectOffset: {x: 10.0762, y: 54.0762}
     atlasRectOffset: {x: 1500, y: 1501}
     settingsRaw: 67
     uvTransform: {x: 128, y: 1628, z: 128, w: 1629}

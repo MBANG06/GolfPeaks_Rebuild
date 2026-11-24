@@ -62,19 +62,46 @@ public class UIOptionShuffle : Selectable
 	public override void OnPointerEnter(PointerEventData eventData)
 	{
 		base.OnPointerEnter(eventData);
-		((AEvent<object>)(object)OnEnter).Invoke((object)this);
+		OnEnter.Invoke(this);
 	}
 
 	public override void OnSelect(BaseEventData eventData)
 	{
+		base.OnSelect(eventData);
+		OnSelected.Invoke(this);
+		m_ContentsAnimator.SetTrigger("Selected");
 	}
 
 	public override void OnDeselect(BaseEventData eventData)
 	{
+		base.OnDeselect(eventData);
+		m_ContentsAnimator.SetTrigger("Normal");
 	}
 
 	public void Initialize(string text, string labelKey, bool key = false)
 	{
+		m_Binder.Bind(m_LeftShuffleButton.OnClicked, HandleLeftButtonClicked);
+		m_Binder.Bind(m_LeftShuffleButton.OnDown, HandleLeftButtonDown);
+		m_Binder.Bind(m_RightShuffleButton.OnClicked, HandleRightButtonClicked);
+		m_Binder.Bind(m_RightShuffleButton.OnDown, HandleRightButtonDown);
+		if (!string.IsNullOrEmpty(text))
+		{
+			if (key)
+			{
+				m_ValueLocText.SetKey(text);
+			}
+			else
+			{
+				m_ValueLocText.SetStaticText(text);
+			}
+		}
+		ActivateLeftButton();
+		ActivateRightButton();
+		if (m_Label != null)
+		{
+			m_Label.gameObject.SetActive(value: true);
+			m_Label.SetText(labelKey, isKey: true);
+		}
 	}
 
 	protected void DeactivateButton(UIButton button)
@@ -94,30 +121,79 @@ public class UIOptionShuffle : Selectable
 
 	private void Update()
 	{
+		if (!Application.isPlaying)
+		{
+			return;
+		}
+		if (!(EventSystem.current.currentSelectedGameObject == base.gameObject))
+		{
+			return;
+		}
+		if (InputManager.GetUILeftDirInput())
+		{
+			if (m_IsLeftButtonActive)
+			{
+				m_LeftButtonAnimator.SetTrigger("Pressed");
+			}
+			HandleButtonClicked(-1);
+		}
+		if (InputManager.GetUIRightDirInput())
+		{
+			if (m_IsRightButtonActive)
+			{
+				m_RightButtonAnimator.SetTrigger("Pressed");
+			}
+			HandleButtonClicked(1);
+		}
 	}
 
 	private void HandleLeftButtonClicked()
 	{
-		//IL_000f: Expected I4, but got I8
-		bool flag = HandleButtonClicked(-1);
+		HandleButtonClicked(-1);
 	}
 
 	private void HandleRightButtonClicked()
 	{
-		bool flag = HandleButtonClicked(1);
+		HandleButtonClicked(1);
 	}
 
 	private bool HandleButtonClicked(int value)
 	{
-		return false;
+		if (value == 1)
+		{
+			if (!m_IsRightButtonActive)
+			{
+				GolfManager.PlaySFX(ESFXType.ButtonInvalid);
+				return false;
+			}
+		}
+		else if (value != -1 || !m_IsLeftButtonActive)
+		{
+			GolfManager.PlaySFX(ESFXType.ButtonInvalid);
+			return false;
+		}
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
+		GolfManager.Instance.Vibrations.Selection();
+		OnShuffleButtonClicked.Invoke(value);
+		return true;
 	}
 
 	private void HandleLeftButtonDown()
 	{
+		if (m_IsLeftButtonActive)
+		{
+			m_Binder.Bind(m_LeftShuffleButton.OnUp, HandleLeftButtonUp);
+			m_Binder.Bind(m_LeftShuffleButton.OnExit, HandleLeftButtonPointerExit);
+		}
 	}
 
 	private void HandleRightButtonDown()
 	{
+		if (m_IsRightButtonActive)
+		{
+			m_Binder.Bind(m_RightShuffleButton.OnUp, HandleRightButtonUp);
+			m_Binder.Bind(m_RightShuffleButton.OnExit, HandleRightButtonPointerExit);
+		}
 	}
 
 	private void HandleLeftButtonUp()
@@ -142,14 +218,19 @@ public class UIOptionShuffle : Selectable
 
 	private void LeftButtonUp()
 	{
+		m_Binder.Unbind(m_LeftShuffleButton.OnUp, HandleLeftButtonUp);
+		m_Binder.Unbind(m_LeftShuffleButton.OnExit, HandleLeftButtonPointerExit);
 	}
 
 	private void RightButtonUp()
 	{
+		m_Binder.Unbind(m_RightShuffleButton.OnUp, HandleRightButtonUp);
+		m_Binder.Unbind(m_RightShuffleButton.OnExit, HandleRightButtonPointerExit);
 	}
 
 	public void SetValueText(string text)
 	{
+		m_ValueLabel.SetText(text);
 	}
 
 	public void SetValueKey(string key)
@@ -181,5 +262,13 @@ public class UIOptionShuffle : Selectable
 	{
 		m_IsRightButtonActive = true;
 		m_RightShuffleButton.SetInteractable(set: true);
+	}
+
+	public UIOptionShuffle()
+	{
+		OnEnter = new AEvent<UIOptionShuffle>();
+		OnSelected = new AEvent<UIOptionShuffle>();
+		OnShuffleButtonClicked = new AEvent<int>();
+		m_Binder = new AEventBinder();
 	}
 }

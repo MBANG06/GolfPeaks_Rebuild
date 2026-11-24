@@ -9,14 +9,14 @@ Sprite:
   m_Name: tex_arrow_v2_drag
   m_Rect:
     serializedVersion: 2
-    x: 1858.0267
-    y: 1166.0267
-    width: 33.946495
-    height: 33.946503
-  m_Offset: {x: 85.00001, y: -85}
+    x: 0
+    y: 0
+    width: 256
+    height: 256
+  m_Offset: {x: 0, y: 0}
   m_Border: {x: 0, y: 0, z: 0, w: 0}
   m_PixelsToUnits: 128
-  m_Pivot: {x: 3.0039406, y: -2.0039399}
+  m_Pivot: {x: 0.5, y: 0.5}
   m_Extrude: 1
   m_IsPolygon: 0
   m_AtlasName:
@@ -111,7 +111,7 @@ Sprite:
       y: 1166.0267
       width: 33.946495
       height: 33.946503
-    textureRectOffset: {x: 0, y: 0}
+    textureRectOffset: {x: 26.0267, y: 196.0267}
     atlasRectOffset: {x: 1832, y: 970}
     settingsRaw: 67
     uvTransform: {x: 128, y: 1960, z: 128, w: 1098}

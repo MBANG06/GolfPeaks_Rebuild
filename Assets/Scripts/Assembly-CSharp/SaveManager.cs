@@ -34,75 +34,175 @@ public class SaveManager
 
 	public bool WasCloudSaveSynced { get; private set; }
 
-	public ES3File SaveFile => null;
+	public ES3File SaveFile => m_SaveFile;
 
 	public string LastPlayedLevel
 	{
 		get
 		{
-			return null;
+			return Load(LAST_PLAYED, string.Empty);
 		}
 		set
 		{
+			Save<object>(LAST_PLAYED, value);
 		}
+	}
+
+	public SaveManager()
+	{
+		OnSaveLoaded = new AEvent();
+		OnCloudSaveOpened = new AEvent();
+		m_Binder = new AEventBinder();
+		m_CloudSaveLoadedOnStart = false;
+		LoadLocalSaveData();
 	}
 
 	private void LoadLocalSaveData()
 	{
+		m_SettingsFile = TryLoadSaveFile(SETTINGS_SAVE_FILE);
+		m_SaveFile = TryLoadSaveFile();
 	}
 
 	private ES3File TryLoadSaveFile(string path)
 	{
-		return null;
+		try
+		{
+			return new ES3File(path);
+		}
+		catch (Exception ex)
+		{
+			Debug.LogError(ex.Message);
+			string text = DateTime.Now.ToFileTime().ToString() + "-" + path;
+			ES3.CopyFile(path, text);
+			ES3.DeleteFile(path);
+			return new ES3File(path);
+		}
 	}
 
 	private ES3File TryLoadSaveFile()
 	{
-		return null;
+		try
+		{
+			ES3File eS3File = new ES3File();
+			IsSaveLoaded = true;
+			OnSaveLoaded.Invoke();
+			return eS3File;
+		}
+		catch (Exception ex)
+		{
+			Debug.LogError(ex.Message);
+			string text = DateTime.Now.ToFileTime().ToString() + "-" + DEFAULT_FILE;
+			ES3.CopyFile(DEFAULT_FILE, text);
+			ES3.DeleteFile();
+			ES3File eS3File2 = new ES3File();
+			IsSaveLoaded = true;
+			OnSaveLoaded.Invoke();
+			return eS3File2;
+		}
 	}
 
 	public void Uninitialize()
 	{
+		m_SaveFile?.Sync();
+		m_SettingsFile?.Sync();
+		m_Binder.Unbind();
 	}
 
 	public void Save<T>(string key, object value)
 	{
+		if (m_SaveFile == null)
+		{
+			m_SaveFile = TryLoadSaveFile();
+		}
+		m_SaveFile.Save<T>(key, value);
+		ES3.Save<T>(key, value, m_SaveFile.settings);
+		m_SaveFile.Sync();
 	}
 
 	public void SaveSetting<T>(string key, object value)
 	{
+		if (m_SettingsFile == null)
+		{
+			m_SettingsFile = TryLoadSaveFile(SETTINGS_SAVE_FILE);
+		}
+		m_SettingsFile.Save<T>(key, value);
+		ES3.Save<T>(key, value, m_SettingsFile.settings);
+		m_SettingsFile.Sync();
 	}
 
 	public T LoadSetting<T>(string key, T defaultValue)
 	{
-		return default;
+		if (m_SettingsFile == null)
+		{
+			return defaultValue;
+		}
+		if (!ES3.KeyExists(key, m_SettingsFile.settings))
+		{
+			return defaultValue;
+		}
+		return m_SettingsFile.Load<T>(key);
 	}
 
 	public T Load<T>(string key, T defaultValue)
 	{
-		return default;
+		if (m_SaveFile == null)
+		{
+			return defaultValue;
+		}
+		if (!ES3.KeyExists(key, m_SaveFile.settings))
+		{
+			return defaultValue;
+		}
+		return m_SaveFile.Load<T>(key);
 	}
 
 	public bool IsLevelCompleted(LevelData data)
 	{
-		return false;
+		if (data == null)
+		{
+			return false;
+		}
+		string levelKey = GetLevelKey(data);
+		return Load(levelKey, INVALID_MOVE_COUNT) != INVALID_MOVE_COUNT;
 	}
 
 	public void SetLevelCompleted(LevelData data, int moveCount)
 	{
+		if (data != null)
+		{
+			string levelKey = GetLevelKey(data);
+			SetLevelCompleted(levelKey, moveCount);
+		}
 	}
 
 	private void SetLevelCompleted(string levelKey, int moveCount)
 	{
+		if (string.IsNullOrEmpty(levelKey))
+		{
+			return;
+		}
+		Load(levelKey, INVALID_MOVE_COUNT);
+		if (moveCount < 0)
+		{
+			return;
+		}
+		Save<int>(levelKey, moveCount);
 	}
 
 	public void ClearSaveData()
 	{
+		ES3.DeleteFile();
+		DeleteCloudSave();
+		m_SaveFile = null;
 	}
 
 	private string GetLevelKey(LevelData data)
 	{
-		return null;
+		if (data == null)
+		{
+			return string.Empty;
+		}
+		return string.Format(LEVEL_FORMAT, data.GetDisplayName());
 	}
 
 	public void OpenCloudSave()
@@ -116,9 +216,19 @@ public class SaveManager
 
 	private void WriteCloudSave()
 	{
+		if (GolfManager.Instance.Platform != null && GolfManager.Instance.Platform.CloudSaveManager != null)
+		{
+			Debug.Log("Uploading Cloud save...");
+			GolfManager.Instance.Platform.CloudSaveManager.UploadSave();
+		}
 	}
 
 	private void DeleteCloudSave()
 	{
+		if (GolfManager.Instance.Platform != null && GolfManager.Instance.Platform.CloudSaveManager != null)
+		{
+			Debug.Log("Removing cloud save...");
+			GolfManager.Instance.Platform.CloudSaveManager.DeleteSave();
+		}
 	}
 }

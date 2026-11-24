@@ -20,19 +20,23 @@ public class CameraController : AModule
 		public CameraController _003C_003E4__this;
 
 		object IEnumerator<object>.Current
-{			[DebuggerHidden]
+		{
+			[DebuggerHidden]
 			get
 			{
 				return _003C_003E2__current;
 			}
-}
+		}
+
 		object IEnumerator.Current
-{			[DebuggerHidden]
+		{
+			[DebuggerHidden]
 			get
 			{
 				return _003C_003E2__current;
 			}
-}
+		}
+
 		[DebuggerHidden]
 		public _003CDelayedCameraIntro_003Ed__28(int _003C_003E1__state)
 		{
@@ -46,18 +50,33 @@ public class CameraController : AModule
 
 		private bool MoveNext()
 		{
+			switch (_003C_003E1__state)
+			{
+			case 0:
+				_003C_003E2__current = null;
+				_003C_003E1__state = 1;
+				return true;
+			case 1:
+				_003C_003E2__current = null;
+				_003C_003E1__state = 2;
+				return true;
+			case 2:
+				_003C_003E1__state = -1;
+				_003C_003E4__this.m_GameVCamera.gameObject.SetActive(true);
+				break;
+			}
 			return false;
 		}
 
 		bool IEnumerator.MoveNext()
 		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
-			return this.MoveNext();
+			return MoveNext();
 		}
 
 		[DebuggerHidden]
 		void IEnumerator.Reset()
 		{
+			throw new NotSupportedException();
 		}
 	}
 
@@ -106,7 +125,49 @@ public class CameraController : AModule
 
 	private const float COLOR_LERP_SPEED = 0.03f;
 
-	public Camera ThumbnailCamera 	{
+	private enum BlendCurveStyle
+	{
+		Cut,
+		EaseInOut,
+		EaseIn
+	}
+
+	private const float DEFAULT_BLEND_DURATION = 1.4f;
+
+	private CinemachineVirtualCamera m_TargetVCamera;
+
+	private Vector3 m_BlendStartPosition;
+
+	private Quaternion m_BlendStartRotation;
+
+	private float m_BlendStartOrthoSize;
+
+	private Vector3 m_CurrentDriverPosition;
+
+	private Quaternion m_CurrentDriverRotation;
+
+	private float m_CurrentDriverOrthoSize;
+
+	private bool m_HasDriverPose;
+
+	private float m_BlendElapsed;
+
+	private float m_BlendDuration;
+
+	private BlendCurveStyle m_BlendCurveStyle;
+
+	private CameraShaker m_CameraShaker;
+
+	private Vector3 m_InitialCameraLocalPos;
+
+	private bool m_HasInitialCameraLocalPos;
+
+	private Vector3 m_LastDrivenLocalPos;
+
+	private bool m_HasLastDrivenLocalPos;
+
+	public Camera ThumbnailCamera
+	{
 		get
 		{
 			return m_ThumbnailCamera;
@@ -114,8 +175,21 @@ public class CameraController : AModule
 	}
 
 	public Vector3 InitialGameCameraPos { get; private set; }
+
 	private void Awake()
 	{
+		SetOrthographicSize(GolfManager.Instance.IsHorizontal ? DEFAULT_HORIZONTAL_ZOOM : DEFAULT_VERTICAL_ZOOM);
+		InitialGameCameraPos = m_GameVCamera.transform.localPosition;
+		m_CurrentBackgroundColor = m_Camera.backgroundColor;
+		m_TargetBackgroundColor = m_Camera.backgroundColor;
+		if (m_ThumbnailCamera != null)
+		{
+			m_ThumbnailCamera.gameObject.SetActive(false);
+		}
+		if (m_PostLayer != null)
+		{
+			m_PostLayer.antialiasingMode = PostProcessLayer.Antialiasing.None;
+		}
 	}
 
 	private void FixedUpdate()
@@ -133,31 +207,101 @@ public class CameraController : AModule
 
 	public void SetCameraIntro(LevelData data, bool isFromMain, bool isRestarting, bool reducedMotion)
 	{
+		bool isHorizontal = GolfManager.Instance.IsHorizontal;
+		LevelCameraData cameraData;
+		if (isHorizontal)
+		{
+			cameraData = data.HorizontalCameraData;
+		}
+		else if (PlatformManager.WidescreenPhoneCheck)
+		{
+			cameraData = data.VerticalIPXCameraData;
+		}
+		else
+		{
+			cameraData = data.VerticalCameraData;
+		}
+		SetCameraXPosition(m_IntroVCamera, cameraData.Offset.x);
+		SetCameraXPosition(m_OutroVCamera, cameraData.Offset.x);
+		m_GameVCamera.gameObject.SetActive(false);
+		m_OutroVCamera.gameObject.SetActive(false);
+		m_IntroVCamera.gameObject.SetActive(true);
+		WorldPaletteData palette = data.GetPalette();
+		if (palette != null)
+		{
+			m_TargetBackgroundColor = palette.BackgroundColor;
+			if (isFromMain)
+			{
+				SetBackgroundColor(m_TargetBackgroundColor);
+			}
+		}
+		m_GameVCamera.transform.localPosition = InitialGameCameraPos + new Vector3(cameraData.Offset.x, cameraData.Offset.y, 0f);
+		SetOrthographicSize((isHorizontal ? DEFAULT_HORIZONTAL_ZOOM : DEFAULT_VERTICAL_ZOOM) + cameraData.Zoom);
+		SetCameraPositions(DEFAULT_INTRO_Y_POS + cameraData.IntroOffset);
+		if (!isRestarting)
+		{
+			GolfManager.PlaySFX(ESFXType.CameraIntro);
+		}
+		if (m_IntroCoroutine != null)
+		{
+			StopCoroutine(m_IntroCoroutine);
+		}
+		if (reducedMotion)
+		{
+			m_GameVCamera.gameObject.SetActive(true);
+			m_OutroVCamera.gameObject.SetActive(false);
+			m_IntroVCamera.gameObject.SetActive(false);
+			m_FadeAnimation.StartFadeInAnimation();
+		}
+		else
+		{
+			m_IntroCoroutine = StartCoroutine(DelayedCameraIntro());
+		}
 	}
 
 	[IteratorStateMachine(typeof(_003CDelayedCameraIntro_003Ed__28))]
 	private IEnumerator DelayedCameraIntro()
 	{
-		return null;
+		yield return null;
+		yield return null;
+		m_GameVCamera.gameObject.SetActive(true);
 	}
 
 	private void SetCameraXPosition(CinemachineVirtualCamera cam, float x)
 	{
+		Vector3 localPosition = cam.transform.localPosition;
+		localPosition.x = x;
+		cam.transform.localPosition = localPosition;
 	}
 
 	private void SetOrthographicSize(float size)
 	{
-		CinemachineVirtualCamera introVCamera = m_IntroVCamera;
-		CinemachineVirtualCamera gameVCamera = m_GameVCamera;
-		CinemachineVirtualCamera outroVCamera = m_OutroVCamera;
+		m_IntroVCamera.m_Lens.OrthographicSize = size;
+		m_GameVCamera.m_Lens.OrthographicSize = size;
+		m_OutroVCamera.m_Lens.OrthographicSize = size;
 	}
 
 	private void SetCameraPositions(float yPos)
 	{
+		Vector3 localPosition = m_IntroVCamera.transform.localPosition;
+		localPosition.y = yPos;
+		m_IntroVCamera.transform.localPosition = localPosition;
+		m_OutroVCamera.transform.localPosition = localPosition;
 	}
 
 	public void SetCameraOutro(bool reducedMotion)
 	{
+		if (reducedMotion)
+		{
+			m_GameVCamera.gameObject.SetActive(true);
+			m_OutroVCamera.gameObject.SetActive(false);
+			m_IntroVCamera.gameObject.SetActive(false);
+			m_FadeAnimation.StartFadeOutAnimation(0f);
+		}
+		else
+		{
+			m_OutroVCamera.gameObject.SetActive(true);
+		}
 	}
 
 	public void PlayWorldEndConfetti()
@@ -186,38 +330,215 @@ public class CameraController : AModule
 
 	private void SetParticleEmission(ParticleSystem system, bool set)
 	{
-		//IL_0074: Expected Obj, but got I4
 		if (!(system != null))
 		{
 			return;
 		}
-		if (set)
+		if (set && !system.isPlaying)
 		{
-			bool isPlaying = system.isPlaying;
-			bool flag = !isPlaying;
-			object obj = !flag;
-			if (obj == null)
-			{
-				system.Play();
-			}
+			system.Play();
 		}
 		ParticleSystem.EmissionModule emission = system.emission;
-		ParticleSystem.EmissionModule emissionModule = default;
-		emissionModule.enabled = set;
+		emission.enabled = set;
 	}
 
 	public void ForceBackgroundColor(Color col)
 	{
-		Color targetBackgroundColor = default;
-		m_TargetBackgroundColor = targetBackgroundColor;
+		m_TargetBackgroundColor = col;
 		SetBackgroundColor(col);
 	}
 
 	private void FixedUpdateBackgroundColor()
 	{
+		if (m_CurrentBackgroundColor == m_TargetBackgroundColor)
+		{
+			return;
+		}
+		m_CurrentBackgroundColor += (m_TargetBackgroundColor - m_CurrentBackgroundColor) * COLOR_LERP_SPEED;
+		SetBackgroundColor(m_CurrentBackgroundColor);
 	}
 
 	private void SetBackgroundColor(Color col)
 	{
+		m_CurrentBackgroundColor = col;
+		m_Camera.backgroundColor = col;
+	}
+
+	private void OnEnable()
+	{
+		EnsureCameraShakerBaseline();
+	}
+
+	private void LateUpdate()
+	{
+		if (m_Camera == null)
+		{
+			return;
+		}
+		EnsureCameraShakerBaseline();
+		CinemachineVirtualCamera nextVCamera = SelectActiveVCamera();
+		if (nextVCamera == null)
+		{
+			return;
+		}
+		if (nextVCamera != m_TargetVCamera)
+		{
+			BeginCameraTransition(nextVCamera);
+		}
+		else if (m_BlendDuration > 0f && m_BlendElapsed < m_BlendDuration)
+		{
+			m_BlendElapsed = Mathf.Min(m_BlendElapsed + Time.deltaTime, m_BlendDuration);
+		}
+		ApplyCameraPose(nextVCamera);
+	}
+
+	private void EnsureCameraShakerBaseline()
+	{
+		if (m_Camera == null)
+		{
+			return;
+		}
+		if (!m_HasInitialCameraLocalPos)
+		{
+			m_CameraShaker = m_Camera.GetComponent<CameraShaker>();
+			m_InitialCameraLocalPos = m_Camera.transform.localPosition;
+			m_HasInitialCameraLocalPos = true;
+		}
+		if (m_CameraShaker == null && CameraShaker.Instance != null && CameraShaker.Instance.gameObject == m_Camera.gameObject)
+		{
+			m_CameraShaker = CameraShaker.Instance;
+			if (m_HasLastDrivenLocalPos)
+			{
+				m_InitialCameraLocalPos = m_LastDrivenLocalPos;
+			}
+		}
+	}
+
+	private CinemachineVirtualCamera SelectActiveVCamera()
+	{
+		CinemachineVirtualCamera best = null;
+		int bestPriority = int.MinValue;
+		ConsiderVCamera(m_OutroVCamera, ref best, ref bestPriority);
+		ConsiderVCamera(m_GameVCamera, ref best, ref bestPriority);
+		ConsiderVCamera(m_IntroVCamera, ref best, ref bestPriority);
+		return best;
+	}
+
+	private static void ConsiderVCamera(CinemachineVirtualCamera candidate, ref CinemachineVirtualCamera best, ref int bestPriority)
+	{
+		if (candidate == null || !candidate.gameObject.activeInHierarchy || !candidate.enabled)
+		{
+			return;
+		}
+		int priority = GetVCameraPriority(candidate);
+		if (best == null || priority > bestPriority)
+		{
+			best = candidate;
+			bestPriority = priority;
+		}
+	}
+
+	private static int GetVCameraPriority(CinemachineVirtualCamera vcam)
+	{
+		int priority = vcam.Priority;
+		return priority != 0 ? priority : vcam.m_Priority;
+	}
+
+	private void BeginCameraTransition(CinemachineVirtualCamera nextVCamera)
+	{
+		CinemachineVirtualCamera previousVCamera = m_TargetVCamera;
+		m_TargetVCamera = nextVCamera;
+		if (previousVCamera == null || nextVCamera == m_IntroVCamera)
+		{
+			m_BlendCurveStyle = BlendCurveStyle.Cut;
+			m_BlendDuration = 0f;
+			m_BlendElapsed = 0f;
+			return;
+		}
+		if (m_HasDriverPose)
+		{
+			m_BlendStartPosition = m_CurrentDriverPosition;
+			m_BlendStartRotation = m_CurrentDriverRotation;
+			m_BlendStartOrthoSize = m_CurrentDriverOrthoSize;
+		}
+		else
+		{
+			m_BlendStartPosition = m_Camera.transform.position;
+			m_BlendStartRotation = m_Camera.transform.rotation;
+			m_BlendStartOrthoSize = m_Camera.orthographicSize;
+		}
+		m_BlendElapsed = 0f;
+		m_BlendDuration = DEFAULT_BLEND_DURATION;
+		if (previousVCamera == m_IntroVCamera && nextVCamera == m_GameVCamera)
+		{
+			m_BlendCurveStyle = BlendCurveStyle.EaseInOut;
+		}
+		else if (previousVCamera == m_GameVCamera && nextVCamera == m_OutroVCamera)
+		{
+			m_BlendCurveStyle = BlendCurveStyle.EaseIn;
+		}
+		else
+		{
+			m_BlendCurveStyle = BlendCurveStyle.EaseInOut;
+		}
+	}
+
+	private static float EvaluateBlendWeight(float t, BlendCurveStyle style)
+	{
+		t = Mathf.Clamp01(t);
+		switch (style)
+		{
+		case BlendCurveStyle.Cut:
+			return 1f;
+		case BlendCurveStyle.EaseIn:
+			return t * t;
+		default:
+			return t * t * (3f - 2f * t);
+		}
+	}
+
+	private void ApplyCameraPose(CinemachineVirtualCamera targetVCamera)
+	{
+		Vector3 targetPosition = targetVCamera.transform.position;
+		Quaternion targetRotation = targetVCamera.transform.rotation;
+		float targetOrthoSize = targetVCamera.m_Lens.OrthographicSize;
+
+		if (m_BlendCurveStyle == BlendCurveStyle.Cut || m_BlendDuration <= 0f || m_BlendElapsed >= m_BlendDuration)
+		{
+			m_CurrentDriverPosition = targetPosition;
+			m_CurrentDriverRotation = targetRotation;
+			m_CurrentDriverOrthoSize = targetOrthoSize;
+		}
+		else
+		{
+			float weight = EvaluateBlendWeight(m_BlendElapsed / m_BlendDuration, m_BlendCurveStyle);
+			m_CurrentDriverPosition = Vector3.Lerp(m_BlendStartPosition, targetPosition, weight);
+			m_CurrentDriverRotation = Quaternion.Slerp(m_BlendStartRotation, targetRotation, weight);
+			m_CurrentDriverOrthoSize = Mathf.Lerp(m_BlendStartOrthoSize, targetOrthoSize, weight);
+		}
+		m_HasDriverPose = true;
+
+		Vector3 shakeOffset = Vector3.zero;
+		bool hasShakeOffset = false;
+		if (m_CameraShaker != null && (!m_HasLastDrivenLocalPos || (m_Camera.transform.localPosition - m_LastDrivenLocalPos).sqrMagnitude > 1e-8f))
+		{
+			shakeOffset = m_Camera.transform.localPosition - m_InitialCameraLocalPos;
+			hasShakeOffset = true;
+		}
+
+		m_Camera.transform.position = m_CurrentDriverPosition;
+		m_Camera.transform.rotation = m_CurrentDriverRotation;
+		m_LastDrivenLocalPos = m_Camera.transform.localPosition;
+		m_HasLastDrivenLocalPos = true;
+
+		if (hasShakeOffset)
+		{
+			m_Camera.transform.localPosition = m_LastDrivenLocalPos + shakeOffset;
+		}
+
+		if (m_CurrentDriverOrthoSize > 0f)
+		{
+			m_Camera.orthographicSize = m_CurrentDriverOrthoSize;
+		}
 	}
 }

@@ -89,20 +89,6 @@ public abstract class ES3Writer : IDisposable
 
 	public virtual void Write<T>(string key, object value)
 	{
-		// ILSpy could not decompile this member: Error decompiling @0600043E ES3Writer.Write: Index was outside the bounds of the array.
-		// Please report the exception below,
-		// along with the assembly it came from, at https://github.com/icsharpcode/ILSpy/issues/new
-		// Error decompiling @0600043E ES3Writer.Write
-		// in assembly "C:\Users\vclmi\Documents\ProjectGame\TestRV\GolfPeaks_analysis\cpp2il_ilrecovery3\Assembly-CSharp-firstpass.dll"
-		//  ---> System.IndexOutOfRangeException: Index was outside the bounds of the array.
-		//    at Internal.Runtime.CompilerHelpers.ThrowHelpers.ThrowIndexOutOfRangeException() + 0x24
-		//    at ICSharpCode.Decompiler.Util.BitSet.get_Item(Int32) + 0x2b
-		//    at ICSharpCode.Decompiler.IL.ILReader.ReadBlock(ILReader.ImportedBlock, CancellationToken) + 0x1e1
-		//    at ICSharpCode.Decompiler.IL.ILReader.ReadInstructions(CancellationToken) + 0xa7
-		//    at ICSharpCode.Decompiler.IL.ILReader.ReadIL(MethodDefinitionHandle, MethodBodyBlock, GenericContext, ILFunctionKind, CancellationToken) + 0x54
-		//    at ICSharpCode.Decompiler.CSharp.CSharpDecompiler.DecompileBody(IMethod, EntityDeclaration, DecompileRun, ITypeResolveContext, ExtensionInfo) + 0x252
-		// -- continuing with outer exception (ICSharpCode.Decompiler.DecompilerException) --
-		// 
 	}
 
 	internal virtual void Write(string key, Type type, byte[] value)
@@ -211,7 +197,7 @@ public abstract class ES3Writer : IDisposable
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	public virtual void MarkKeyForDeletion(string key)
 	{
-		bool flag = ((HashSet<object>)(object)keysToDelete).Add((object)key);
+		bool flag = keysToDelete.Add(key);
 	}
 
 	protected void Merge()

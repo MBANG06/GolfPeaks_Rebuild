@@ -1,9 +1,10 @@
 using LSTools;
 using UnityEngine;
-using System;using UnityEngine.EventSystems;
+using UnityEngine.EventSystems;
+
 public class UIOtherGamesPanel : AUIPanel
 {
-	public readonly AEvent OnCloseRequested;
+	public readonly AEvent OnCloseRequested = new AEvent();
 
 	[SerializeField]
 	private UIGolfButton m_CloseButton;
@@ -17,7 +18,8 @@ public class UIOtherGamesPanel : AUIPanel
 	[SerializeField]
 	private UIOtherGamesSection m_InbentoSection;
 
-	protected override bool m_InitializeVisible 	{
+	protected override bool m_InitializeVisible
+	{
 		get
 		{
 			return false;
@@ -26,6 +28,11 @@ public class UIOtherGamesPanel : AUIPanel
 
 	public override void Initialize()
 	{
+		base.Initialize();
+		m_Binder.Bind(m_CloseButton.OnClicked, HandleCloseButtonClicked);
+		m_PupChampsSection.Initialize();
+		m_RailboundSection.Initialize();
+		m_InbentoSection.Initialize();
 	}
 
 	protected override void HandleShow()

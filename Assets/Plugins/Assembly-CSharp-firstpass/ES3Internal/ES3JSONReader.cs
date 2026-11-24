@@ -49,16 +49,12 @@ namespace ES3Internal
 
 		internal override bool StartReadDictionaryKey()
 		{
-			//IL_0055: Expected Obj, but got I4
-			char c = PeekCharIgnoreWhitespace();
-			int num = c & 0xFFFF;
-			if (num == 125)
+			if (PeekCharIgnoreWhitespace() == '}')
 			{
-				char c2 = ReadCharIgnoreWhitespace();
+				ReadCharIgnoreWhitespace();
+				return false;
 			}
-			object obj = num - 125;
-			bool flag = obj == null;
-			return !flag;
+			return true;
 		}
 
 		internal override void EndReadDictionaryKey()
@@ -86,16 +82,12 @@ namespace ES3Internal
 
 		internal override bool StartReadCollectionItem()
 		{
-			//IL_0055: Expected Obj, but got I4
-			char c = PeekCharIgnoreWhitespace();
-			int num = c & 0xFFFF;
-			if (num == 93)
+			if (PeekCharIgnoreWhitespace() == ']')
 			{
-				char c2 = ReadCharIgnoreWhitespace();
+				ReadCharIgnoreWhitespace();
+				return false;
 			}
-			object obj = num - 93;
-			bool flag = obj == null;
-			return !flag;
+			return true;
 		}
 
 		internal override bool EndReadCollectionItem()
@@ -110,7 +102,6 @@ namespace ES3Internal
 
 		protected void Reset()
 		{
-			//IL_0060: Expected I8, but got I4
 			Stream baseStream = baseReader.BaseStream;
 			long position = baseStream.Position;
 			if (position != 0)
@@ -181,10 +172,7 @@ namespace ES3Internal
 
 		private static bool IsOpeningBrace(char c)
 		{
-			//IL_001c: Expected Obj, but got I4
-			int num = c & 0xFFDF;
-			object obj = num - 91;
-			return obj == null;
+			return (c & 0xFFDF) == 91;
 		}
 
 		private static bool IsEndOfValue(char c)
@@ -194,10 +182,7 @@ namespace ES3Internal
 
 		private static bool IsTerminator(char c)
 		{
-			//IL_001c: Expected Obj, but got I4
-			int num = c & 0xFFDF;
-			object obj = num - 93;
-			return obj == null;
+			return (c & 0xFFDF) == 93;
 		}
 
 		private static bool IsQuotationMark(char c)
@@ -207,9 +192,7 @@ namespace ES3Internal
 
 		private static bool IsEndOfStream(char c)
 		{
-			int num = ~(int)c;
-			int num2 = 0xFFFF & num;
-			return num2 == 0;
+			return c == endOfStreamChar;
 		}
 
 		private string GetValueString()

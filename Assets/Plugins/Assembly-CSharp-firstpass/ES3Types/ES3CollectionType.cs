@@ -17,19 +17,17 @@ namespace ES3Types
 		public ES3CollectionType(Type type)
 			: base(type)
 		{
-			//IL_007a: Expected Obj, but got I4
 			Type[] elementTypes = ES3Reflection.GetElementTypes(type);
-			if (elementTypes != null)
+			if (elementTypes != null && elementTypes.Length > 0)
 			{
 				ES3Type eS3Type = (elementType = ES3TypeMgr.GetOrCreateES3Type(elementTypes[0], throwException: false));
 				isCollection = true;
-				if ((object)(eS3Type != null) == null)
+				if (eS3Type == null)
 				{
 					base.type = null;
 				}
 				return;
 			}
-			NullReferenceException ex = new NullReferenceException();
 			throw new IndexOutOfRangeException();
 		}
 

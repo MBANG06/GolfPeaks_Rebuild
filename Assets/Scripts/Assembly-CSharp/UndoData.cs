@@ -1,4 +1,5 @@
-using System;public struct UndoData
+using System;
+public struct UndoData
 {
 	public ABlock PrevPosition;
 
@@ -12,6 +13,6 @@ using System;public struct UndoData
 
 	public override string ToString()
 	{
-		return null;
+		return string.Format("[{0},{1}] -> ({2})", PrevPosition.X, PrevPosition.Y, Card);
 	}
 }

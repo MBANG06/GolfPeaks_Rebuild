@@ -13,11 +13,13 @@ using System;using System.Runtime.CompilerServices;public class WaterResetMoveAc
 		}
 	}
 
-	protected override float m_RollDuration => 0f;
+	protected override float m_RollDuration => 0.2f;
 
 	public WaterResetMoveAction(ABlock block, Ball ball)
-		: base(null, null)
+		: base(block, ball)
 	{
+		m_WaterBlock = block as WaterBlock;
+		m_ResetBlock = ball.LastSafeBlock;
 	}
 
 	public override void HandleStart()
@@ -30,6 +32,13 @@ using System;using System.Runtime.CompilerServices;public class WaterResetMoveAc
 
 	public override void HandleUpdate()
 	{
+		base.HandleUpdate();
+		if (m_Timer > m_RollDuration && !m_BallSubmerged)
+		{
+			m_Ball.UnparentCurrentTrail();
+			m_Ball.SetOutOfBounds(set: true);
+			m_BallSubmerged = true;
+		}
 	}
 
 	public override void HandleFinished()

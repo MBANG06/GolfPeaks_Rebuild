@@ -2,6 +2,7 @@ using LSTools;
 using TMPro;
 using UnityEngine;
 using System;
+
 [RequireComponent(typeof(TMP_Text))]
 public class LocalizedTMP_Text : MonoBehaviour
 {
@@ -14,9 +15,9 @@ public class LocalizedTMP_Text : MonoBehaviour
 	[SerializeField]
 	private LocalizedFontSettings m_FontSettings;
 
-	private AEventBinder m_Binder;
+	private readonly AEventBinder m_Binder = new AEventBinder();
 
-	private bool m_DynamicLocalization;
+	private bool m_DynamicLocalization = true;
 
 	private void Awake()
 	{
@@ -25,6 +26,8 @@ public class LocalizedTMP_Text : MonoBehaviour
 
 	public void Start()
 	{
+		Localize();
+		m_Binder.Bind(LocalizationManager.LocalizationChanged, new Action(Localize));
 	}
 
 	public void OnDestroy()
@@ -34,7 +37,11 @@ public class LocalizedTMP_Text : MonoBehaviour
 
 	public string GetText()
 	{
-		return null;
+		if (m_TMPText != null)
+		{
+			return m_TMPText.text;
+		}
+		return string.Empty;
 	}
 
 	public void SetText(string text, bool isKey)
@@ -67,10 +74,23 @@ public class LocalizedTMP_Text : MonoBehaviour
 
 	private void Localize()
 	{
+		UpdateFont();
+		if (m_DynamicLocalization)
+		{
+			m_TMPText.text = LocalizationManager.Localize(m_LocalizationKey);
+		}
 	}
 
 	private void UpdateFont()
 	{
+		if (m_FontSettings != null)
+		{
+			TMP_FontAsset fontAssetForCode = m_FontSettings.GetFontAssetForCode(LocalizationManager.Language);
+			if (fontAssetForCode != null)
+			{
+				m_TMPText.font = fontAssetForCode;
+			}
+		}
 	}
 
 	private void OnValidate()
@@ -80,5 +100,9 @@ public class LocalizedTMP_Text : MonoBehaviour
 
 	private void FindReferences()
 	{
+		if (m_TMPText == null)
+		{
+			m_TMPText = GetComponent<TMP_Text>();
+		}
 	}
 }

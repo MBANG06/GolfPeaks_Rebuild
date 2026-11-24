@@ -24,6 +24,13 @@ public class QuicksandBlock : ABlock
 
 	protected override void HandleEnter(Ball ball)
 	{
+		base.HandleEnter(ball);
+		if (ball.Air != 0 || ball.Roll != 0)
+		{
+			return;
+		}
+		ball.Roll = 0;
+		ball.AddAction(new QuicksandResetMoveAction(this, ball));
 	}
 
 	protected override void HandleReset()
@@ -37,5 +44,10 @@ public class QuicksandBlock : ABlock
 
 	public void PlaySwallowAnim()
 	{
+		if (m_Animator != null)
+		{
+			m_Animator.SetTrigger(ANIM_SWALLOW_TRIGGER);
+		}
+		GolfManager.PlaySFX(ESFXType.QuicksandSwallow);
 	}
 }

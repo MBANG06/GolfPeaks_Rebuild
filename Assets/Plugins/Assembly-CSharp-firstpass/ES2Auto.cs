@@ -61,7 +61,6 @@ public class ES2Auto : MonoBehaviour
 
 		bool IEnumerator.MoveNext()
 		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 			return this.MoveNext();
 		}
 
@@ -294,7 +293,6 @@ public class ES2Auto : MonoBehaviour
 
 	private void OnDisable()
 	{
-		//IL_0049: Expected Obj, but got I4
 		if (~(isPlayMaker ? 1u : 0u) != 0 && ~(saveOnDisable ? 1u : 0u) == 0)
 		{
 			bool flag = (byte)(~(isQuitting ? 1u : 0u)) != 0;

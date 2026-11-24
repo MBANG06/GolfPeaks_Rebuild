@@ -27,9 +27,11 @@ public class VibrationsManager : AModule
 
 	public void TurnOnVibrations()
 	{
+		Taptic.tapticOn = true;
 	}
 
 	public void TurnOffVibrations()
 	{
+		Taptic.tapticOn = false;
 	}
 }

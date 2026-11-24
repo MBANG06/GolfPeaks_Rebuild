@@ -9,14 +9,14 @@ Sprite:
   m_Name: tex_ui_buttons_options
   m_Rect:
     serializedVersion: 2
-    x: 260.02676
-    y: 1728.0762
-    width: 156.89713
-    height: 160.89713
-  m_Offset: {x: -4.475312, y: 0.4753103}
+    x: 0
+    y: 0
+    width: 256
+    height: 256
+  m_Offset: {x: 0, y: 0}
   m_Border: {x: 0, y: 0, z: 0, w: 0}
   m_PixelsToUnits: 128
-  m_Pivot: {x: 0.47147614, y: 0.5029541}
+  m_Pivot: {x: 0.5, y: 0.5}
   m_Extrude: 1
   m_IsPolygon: 0
   m_AtlasName:
@@ -111,7 +111,7 @@ Sprite:
       y: 1728.0762
       width: 156.89713
       height: 160.89713
-    textureRectOffset: {x: 0, y: 0}
+    textureRectOffset: {x: 54.02676, y: 47.0762}
     atlasRectOffset: {x: 206, y: 1681}
     settingsRaw: 67
     uvTransform: {x: 128, y: 334, z: 128, w: 1809}

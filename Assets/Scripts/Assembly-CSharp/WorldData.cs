@@ -22,7 +22,19 @@ public class WorldData : ScriptableObject
 	[NonSerialized]
 	private List<LevelData> m_Levels;
 
-	public List<LevelData> Levels => null;
+	public List<LevelData> Levels
+	{
+		get
+		{
+			if (m_Levels == null)
+			{
+				m_Levels = new List<LevelData>();
+				m_Levels.AddRange(BaseLevels);
+				m_Levels.AddRange(BonusLevels);
+			}
+			return m_Levels;
+		}
+	}
 
 	private void OnValidate()
 	{
@@ -31,50 +43,42 @@ public class WorldData : ScriptableObject
 
 	public LevelData GetPreviousLevel(LevelData data)
 	{
-		List<LevelData> levels = Levels;
-		if (levels != null)
+		int num = Levels.IndexOf(data);
+		if (num < 1)
 		{
-			if (!((List<object>)(object)levels).Contains((object)data))
-			{
-				goto IL_00d6;
-			}
-			List<LevelData> levels2 = Levels;
-			if (levels2 != null)
-			{
-				int num = ((List<object>)(object)levels2).IndexOf((object)data);
-				int index = num - 1;
-				if (num < 1)
-				{
-					goto IL_00d6;
-				}
-				List<LevelData> levels3 = Levels;
-				if (levels3 != null)
-				{
-					return (LevelData)((List<object>)(object)levels3)[index];
-				}
-			}
+			return null;
 		}
-		return (LevelData)(object)new NullReferenceException();
-		IL_00d6:
-		return null;
+		return Levels[num - 1];
 	}
 
 	public bool AreBaseLevelsCompleted()
 	{
-		return false;
+		for (int i = 0; i < BaseLevels.Count; i++)
+		{
+			LevelData levelData = BaseLevels[i];
+			if (levelData != null && !levelData.IsCompleted())
+			{
+				return false;
+			}
+		}
+		return true;
 	}
 
 	public bool AreBonusLevelsCompleted()
 	{
-		return false;
+		for (int i = 0; i < BonusLevels.Count; i++)
+		{
+			LevelData levelData = BonusLevels[i];
+			if (levelData != null && !levelData.IsCompleted())
+			{
+				return false;
+			}
+		}
+		return true;
 	}
 
 	public bool AreAllLevelsCompleted()
 	{
-		if (AreBaseLevelsCompleted())
-		{
-			return AreBonusLevelsCompleted();
-		}
-		return false;
+		return AreBaseLevelsCompleted() && AreBonusLevelsCompleted();
 	}
 }

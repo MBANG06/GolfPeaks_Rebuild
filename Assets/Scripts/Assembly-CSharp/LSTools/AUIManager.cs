@@ -1,10 +1,12 @@
+using System;
 using System.Collections.Generic;
-using System;using UnityEngine;
+using UnityEngine;
+
 namespace LSTools
 {
 	public abstract class AUIManager : AModule
 	{
-		private List<AUIPanel> m_InitializedPanels;
+		private List<AUIPanel> m_InitializedPanels = new List<AUIPanel>();
 
 		protected override void HandleUninitialization()
 		{
@@ -13,6 +15,11 @@ namespace LSTools
 
 		protected void AddPanel(AUIPanel panel)
 		{
+			if (panel != null)
+			{
+				panel.Initialize();
+				m_InitializedPanels.Add(panel);
+			}
 		}
 
 		protected void RemovePanel(AUIPanel panel, bool isClearing = false)
@@ -22,13 +29,18 @@ namespace LSTools
 				panel.Uninitialize();
 				if (!isClearing)
 				{
-					bool flag = ((List<object>)(object)m_InitializedPanels).Remove((object)panel);
+					m_InitializedPanels.Remove(panel);
 				}
 			}
 		}
 
 		protected void ClearPanels()
 		{
+			for (int i = m_InitializedPanels.Count - 1; i >= 0; i--)
+			{
+				RemovePanel(m_InitializedPanels[i], true);
+			}
+			m_InitializedPanels.Clear();
 		}
 	}
 }

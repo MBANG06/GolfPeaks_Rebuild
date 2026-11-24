@@ -37,11 +37,29 @@ namespace LSTools
 
 		private void Update()
 		{
+			if (m_CameraTransform != null)
+			{
+				Transform.LookAt(Transform.position + m_CameraTransform.rotation * (m_ReverseFace ? Vector3.forward : Vector3.back), m_CameraTransform.rotation * GetAxis(m_Axis));
+			}
 		}
 
 		public static Vector3 GetAxis(EBillboardAxis refAxis)
 		{
-			return default;
+			switch (refAxis)
+			{
+				case EBillboardAxis.Down:
+					return Vector3.down;
+				case EBillboardAxis.Left:
+					return Vector3.left;
+				case EBillboardAxis.Right:
+					return Vector3.right;
+				case EBillboardAxis.Forward:
+					return Vector3.forward;
+				case EBillboardAxis.Back:
+					return Vector3.back;
+				default:
+					return Vector3.up;
+			}
 		}
 	}
 }

@@ -1,16 +1,17 @@
 using System.Collections.Generic;
 using LSTools;
 using UnityEngine;
-using System;
+
 public class UITutorialWindow : AUIBehaviour
 {
 	[SerializeField]
 	private ETutorialHideReason m_HideReason;
 
 	[SerializeField]
-	private List<AUIAnimWidget> m_AnimWidgets;
+	private List<AUIAnimWidget> m_AnimWidgets = new List<AUIAnimWidget>();
 
-	public ETutorialHideReason HideReason 	{
+	public ETutorialHideReason HideReason
+	{
 		get
 		{
 			return m_HideReason;
@@ -31,5 +32,12 @@ public class UITutorialWindow : AUIBehaviour
 
 	private void SetWidgetsVisibility(bool set)
 	{
+		for (int i = 0; i < m_AnimWidgets.Count; i++)
+		{
+			if (m_AnimWidgets[i] != null)
+			{
+				m_AnimWidgets[i].SetVisibility(set);
+			}
+		}
 	}
 }

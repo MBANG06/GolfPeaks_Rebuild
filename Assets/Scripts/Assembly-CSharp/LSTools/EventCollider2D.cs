@@ -7,23 +7,24 @@ namespace LSTools
 		[SerializeField]
 		private Collider2D m_Collider;
 
-		public AEvent<Collision2D> OnColliderIntersection;
+		public AEvent<Collision2D> OnColliderIntersection = new AEvent<Collision2D>();
 
-		public AEvent<Collision2D> OnColliderEntered;
+		public AEvent<Collision2D> OnColliderEntered = new AEvent<Collision2D>();
 
-		public AEvent<Collision2D> OnColliderStayed;
+		public AEvent<Collision2D> OnColliderStayed = new AEvent<Collision2D>();
 
-		public AEvent<Collision2D> OnColliderExited;
+		public AEvent<Collision2D> OnColliderExited = new AEvent<Collision2D>();
 
-		public AEvent<Collider2D> OnTriggerIntersection;
+		public AEvent<Collider2D> OnTriggerIntersection = new AEvent<Collider2D>();
 
-		public AEvent<Collider2D> OnTriggerEntered;
+		public AEvent<Collider2D> OnTriggerEntered = new AEvent<Collider2D>();
 
-		public AEvent<Collider2D> OnTriggerStayed;
+		public AEvent<Collider2D> OnTriggerStayed = new AEvent<Collider2D>();
 
-		public AEvent<Collider2D> OnTriggerExited;
+		public AEvent<Collider2D> OnTriggerExited = new AEvent<Collider2D>();
 
-		public Collider2D Collider 		{
+		public Collider2D Collider
+		{
 			get
 			{
 				return m_Collider;
@@ -37,36 +38,36 @@ namespace LSTools
 
 		private void OnCollisionEnter2D(Collision2D collision)
 		{
-			((AEvent<object>)(object)OnColliderIntersection).Invoke((object)collision);
-			((AEvent<object>)(object)OnColliderEntered).Invoke((object)collision);
+			OnColliderIntersection.Invoke(collision);
+			OnColliderEntered.Invoke(collision);
 		}
 
 		private void OnCollisionStay2D(Collision2D collision)
 		{
-			((AEvent<object>)(object)OnColliderIntersection).Invoke((object)collision);
-			((AEvent<object>)(object)OnColliderStayed).Invoke((object)collision);
+			OnColliderIntersection.Invoke(collision);
+			OnColliderStayed.Invoke(collision);
 		}
 
 		private void OnCollisionExit2D(Collision2D collision)
 		{
-			((AEvent<object>)(object)OnColliderExited).Invoke((object)collision);
+			OnColliderExited.Invoke(collision);
 		}
 
 		private void OnTriggerEnter2D(Collider2D other)
 		{
-			((AEvent<object>)(object)OnTriggerIntersection).Invoke((object)other);
-			((AEvent<object>)(object)OnTriggerEntered).Invoke((object)other);
+			OnTriggerIntersection.Invoke(other);
+			OnTriggerEntered.Invoke(other);
 		}
 
 		private void OnTriggerStay2D(Collider2D other)
 		{
-			((AEvent<object>)(object)OnTriggerIntersection).Invoke((object)other);
-			((AEvent<object>)(object)OnTriggerStayed).Invoke((object)other);
+			OnTriggerIntersection.Invoke(other);
+			OnTriggerStayed.Invoke(other);
 		}
 
 		private void OnTriggerExit2D(Collider2D other)
 		{
-			((AEvent<object>)(object)OnTriggerExited).Invoke((object)other);
+			OnTriggerExited.Invoke(other);
 		}
 
 		private void OnValidate()
@@ -76,6 +77,10 @@ namespace LSTools
 
 		private void GetReferences()
 		{
+			if (m_Collider == null)
+			{
+				m_Collider = GetComponent<Collider2D>();
+			}
 		}
 	}
 }

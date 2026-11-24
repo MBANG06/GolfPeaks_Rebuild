@@ -15,7 +15,8 @@ public class UIGameBlackBarsPanel : AUIPanel
 
 	private const float BAR_SPEED = 2f;
 
-	protected override bool m_InitializeVisible 	{
+	protected override bool m_InitializeVisible
+	{
 		get
 		{
 			return false;
@@ -51,21 +52,12 @@ public class UIGameBlackBarsPanel : AUIPanel
 
 	private void UpdateBarsVisibility()
 	{
-		//IL_003c: Invalid comparison between F4 and I4
-		//IL_00fc: Invalid comparison between F4 and I4
 		if (m_CurrentBarVisiblity != m_TargetBarVisibility)
 		{
-			float num = m_TargetBarVisibility - m_CurrentBarVisiblity;
-			double num2 = ((num < 0f) ? (-1.0) : 1.0);
-			float deltaTime = Time.deltaTime;
-			float num3 = deltaTime + deltaTime;
-			double num4 = num2 * (double)num3;
-			float num5 = m_CurrentBarVisiblity + (float)num4;
-			float num6 = m_TargetBarVisibility - num5;
-			double num7 = ((num6 < 0f) ? (-1.0) : 1.0);
-			bool flag = num2 == num7;
-			m_CurrentBarVisiblity = num5;
-			if (!flag)
+			float num = ((m_TargetBarVisibility - m_CurrentBarVisiblity < 0f) ? (-1f) : 1f);
+			m_CurrentBarVisiblity += num * (BAR_SPEED * Time.deltaTime);
+			float num2 = ((m_TargetBarVisibility - m_CurrentBarVisiblity < 0f) ? (-1f) : 1f);
+			if (num != num2)
 			{
 				m_CurrentBarVisiblity = m_TargetBarVisibility;
 			}
@@ -75,9 +67,16 @@ public class UIGameBlackBarsPanel : AUIPanel
 
 	private void ForceBarsVisibility(bool set)
 	{
+		float num = (set ? 1f : 0f);
+		m_CurrentBarVisiblity = num;
+		m_TargetBarVisibility = num;
+		SetBarVisibility();
 	}
 
 	private void SetBarVisibility()
 	{
+		Vector3 localScale = new Vector3(1f, m_CurrentBarVisiblity, 1f);
+		m_TopBar.localScale = localScale;
+		m_BottomBar.localScale = localScale;
 	}
 }

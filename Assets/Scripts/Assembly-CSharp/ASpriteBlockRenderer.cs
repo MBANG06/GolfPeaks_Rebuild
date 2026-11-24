@@ -17,7 +17,11 @@ public abstract class ASpriteBlockRenderer : ABlockRenderer
 		FindReferences();
 	}
 
-	private void FindReferences()
+	protected void FindReferences()
 	{
+		if (m_Renderer == null)
+		{
+			m_Renderer = GetComponent<SpriteRenderer>();
+		}
 	}
 }

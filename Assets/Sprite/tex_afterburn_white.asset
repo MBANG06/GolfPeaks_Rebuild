@@ -9,14 +9,14 @@ Sprite:
   m_Name: tex_afterburn_white
   m_Rect:
     serializedVersion: 2
-    x: 0.042907715
-    y: 1827.0762
-    width: 1010.881
-    height: 114.84776
-  m_Offset: {x: 0.516611, y: 0.49999925}
+    x: 0
+    y: 0
+    width: 1024
+    height: 128
+  m_Offset: {x: 0, y: 0}
   m_Border: {x: 0, y: 0, z: 0, w: 0}
   m_PixelsToUnits: 256
-  m_Pivot: {x: 0.50051105, y: 0.5043536}
+  m_Pivot: {x: 0.5, y: 0.5}
   m_Extrude: 1
   m_IsPolygon: 0
   m_AtlasName:
@@ -111,7 +111,7 @@ Sprite:
       y: 1827.0762
       width: 1010.881
       height: 114.84776
-    textureRectOffset: {x: 0, y: 0}
+    textureRectOffset: {x: 6.0429077, y: 6.0762}
     atlasRectOffset: {x: -6, y: 1821}
     settingsRaw: 67
     uvTransform: {x: 256, y: 506, z: 256, w: 1885}

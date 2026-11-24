@@ -1,20 +1,18 @@
 fileFormatVersion: 2
-guid: cc7e543252cb63203527c9e973a2c818
-timeCreated: 1793944334
-licenseType: Free
+guid: 50e0d2058bb5d14439de033f3a83dac8
 PluginImporter:
-  serializedVersion: 2
   externalObjects: {}
+  serializedVersion: 2
   iconMap: {}
   executionOrder: {}
   defineConstraints: []
   isPreloaded: 0
   isOverridable: 0
   isExplicitlyReferenced: 0
-  validateReferences: 0
+  validateReferences: 1
   platformData:
   - first:
-      Any:
+      Any: 
     second:
       enabled: 1
       settings: {}
@@ -24,9 +22,12 @@ PluginImporter:
       enabled: 0
       settings:
         DefaultValueInitialized: true
-  output:
-    dllType: 0
-    scriptingRuntimeVersion: 0
-  userData:
-  assetBundleName:
-  assetBundleVariant:
+  - first:
+      Windows Store Apps: WindowsStoreApps
+    second:
+      enabled: 0
+      settings:
+        CPU: AnyCPU
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

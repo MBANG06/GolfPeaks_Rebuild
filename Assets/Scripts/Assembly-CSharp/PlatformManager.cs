@@ -1,5 +1,9 @@
+using System;
+using GooglePlayGames;
+using GooglePlayGames.BasicApi;
 using LSTools;
-using System;using System.Runtime.CompilerServices;using GooglePlayGames;using GooglePlayGames.BasicApi;using Rewired;using UnityEngine;
+using UnityEngine;
+
 public class PlatformManager : AModule
 {
 	public ACloudSaveManager CloudSaveManager;
@@ -8,51 +12,31 @@ public class PlatformManager : AModule
 
 	public static bool IsHorizontal { get; private set; }
 
-	public bool IsDesktop 	{
-		get
-		{
-			return false;
-		}
-	}
+	public bool IsDesktop => false;
 
-	public static bool IsMobile 	{
-		get
-		{
-			return true;
-		}
-	}
+	public static bool IsMobile => true;
 
-	public static bool IsTablet 	=> false;
-	public bool IsEditorOrNotMobile 	{
-		get
-		{
-			return Application.isEditor;
-		}
-	}
+	public static bool IsTablet => !Application.isEditor && DeviceDiagonalSizeInInches() >= 7.5f;
 
-	public bool IsDevelopmentBuildOrEditor 	{
-		get
-		{
-			if (Debug.isDebugBuild)
-			{
-				return true;
-			}
-			return Application.isEditor;
-		}
-	}
+	public bool IsEditorOrNotMobile => Application.isEditor;
 
-	public bool IsSteamDeck 	{
-		get
-		{
-			return false;
-		}
-	}
+	public bool IsDevelopmentBuildOrEditor => Debug.isDebugBuild || Application.isEditor;
 
-	public static bool WidescreenPhoneCheck 	=> false;
+	public bool IsSteamDeck => false;
+
+	public static bool WidescreenPhoneCheck => Screen.width / Screen.height < 1;
+
 	protected override void HandleInitialization()
 	{
 		InitializeScreen();
-		if (!Application.isEditor)
+		if (Application.isEditor)
+		{
+			if (CloudSaveManager != null)
+			{
+				CloudSaveManager.LoadFinished = true;
+			}
+		}
+		else
 		{
 			InitializeAndroid();
 		}
@@ -60,26 +44,59 @@ public class PlatformManager : AModule
 
 	protected override void HandleUninitialization()
 	{
-		bool isEditor = Application.isEditor;
+		if (!Application.isEditor)
+		{
+			UninitializeAndroid();
+		}
 	}
 
 	private void Update()
 	{
-		bool isEditor = Application.isEditor;
+		if (!Application.isEditor)
+		{
+			UpdateAndroid();
+		}
 	}
 
 	private void InitializeScreen()
 	{
+		IsHorizontal = (Application.isEditor ? (Screen.width >= Screen.height) : (DeviceDiagonalSizeInInches() >= 7.5f));
+		if (!IsHorizontal)
+		{
+			Screen.orientation = ScreenOrientation.Portrait;
+			return;
+		}
+		Screen.orientation = ScreenOrientation.LandscapeRight;
+		Screen.orientation = ScreenOrientation.AutoRotation;
+		Screen.autorotateToLandscapeLeft = true;
+		Screen.autorotateToLandscapeRight = true;
+		Screen.autorotateToPortrait = false;
+		Screen.autorotateToPortraitUpsideDown = false;
+	}
+
+	public void RefreshEditorScreen()
+	{
+		if (Application.isEditor)
+		{
+			InitializeScreen();
+		}
 	}
 
 	public static bool CheckHorizontal()
 	{
-		return false;
+		return Application.isEditor ? (Screen.width >= Screen.height) : (DeviceDiagonalSizeInInches() >= 7.5f);
 	}
 
-	private static float DeviceDiagonalSizeInInches()
+	internal static float DeviceDiagonalSizeInInches()
 	{
-		return 0f;
+		float dpi = Screen.dpi;
+		if (dpi == 0f)
+		{
+			dpi = 72f;
+		}
+		float num = (float)Screen.width / dpi;
+		float num2 = (float)Screen.height / dpi;
+		return Mathf.Sqrt(num * num + num2 * num2);
 	}
 
 	private void InitializeSteam()
@@ -113,6 +130,7 @@ public class PlatformManager : AModule
 
 	private void InitializeAndroid()
 	{
+		CloudSaveManager.Initialize();
 	}
 
 	private void UpdateAndroid()
@@ -125,5 +143,10 @@ public class PlatformManager : AModule
 
 	private void OnApplicationQuit()
 	{
+	}
+
+	public PlatformManager()
+	{
+		CloudSaveManager = new AndroidCloudSaveManager();
 	}
 }

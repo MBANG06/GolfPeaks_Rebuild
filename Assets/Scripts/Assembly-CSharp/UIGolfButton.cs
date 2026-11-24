@@ -11,6 +11,9 @@ public class UIGolfButton : UIButton
 
 	protected override void HandleButtonClicked()
 	{
+		GolfManager.Instance.Vibrations.Selection();
+		PlayClickSound();
+		base.HandleButtonClicked();
 	}
 
 	private void PlayClickSound()

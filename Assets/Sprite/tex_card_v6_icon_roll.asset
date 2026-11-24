@@ -9,14 +9,14 @@ Sprite:
   m_Name: tex_card_v6_icon_roll
   m_Rect:
     serializedVersion: 2
-    x: 1264.0762
-    y: 582
-    width: 126.84776
-    height: 29.92388
-  m_Offset: {x: -0.50000525, y: 49.03806}
+    x: 0
+    y: 0
+    width: 128
+    height: 128
+  m_Offset: {x: 0, y: 0}
   m_Border: {x: 0, y: 0, z: 0, w: 0}
   m_PixelsToUnits: 256
-  m_Pivot: {x: 0.49605823, y: 2.13876}
+  m_Pivot: {x: 0.5, y: 0.5}
   m_Extrude: 1
   m_IsPolygon: 0
   m_AtlasName:
@@ -111,7 +111,7 @@ Sprite:
       y: 582
       width: 126.84776
       height: 29.92388
-    textureRectOffset: {x: 0, y: 0}
+    textureRectOffset: {x: 1.0762, y: 0}
     atlasRectOffset: {x: 1263, y: 582}
     settingsRaw: 67
     uvTransform: {x: 256, y: 1327, z: 256, w: 646}

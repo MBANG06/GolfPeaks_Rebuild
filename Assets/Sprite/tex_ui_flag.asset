@@ -9,14 +9,14 @@ Sprite:
   m_Name: tex_ui_flag
   m_Rect:
     serializedVersion: 2
-    x: 1878.0762
-    y: 1497
-    width: 93.84776
-    height: 120.92388
-  m_Offset: {x: -0.99999976, y: 3.5380573}
+    x: 0
+    y: 0
+    width: 128
+    height: 128
+  m_Offset: {x: 0, y: 0}
   m_Border: {x: 0, y: 0, z: 0, w: 0}
   m_PixelsToUnits: 64
-  m_Pivot: {x: 0.48934445, y: 0.52925855}
+  m_Pivot: {x: 0.5, y: 0.5}
   m_Extrude: 1
   m_IsPolygon: 0
   m_AtlasName:
@@ -111,7 +111,7 @@ Sprite:
       y: 1497
       width: 93.84776
       height: 120.92388
-    textureRectOffset: {x: 0, y: 0}
+    textureRectOffset: {x: 18.0762, y: 0}
     atlasRectOffset: {x: 1860, y: 1497}
     settingsRaw: 67
     uvTransform: {x: 64, y: 1924, z: 64, w: 1561}

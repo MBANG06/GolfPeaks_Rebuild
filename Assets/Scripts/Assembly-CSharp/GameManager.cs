@@ -48,6 +48,7 @@ public class GameManager : ASceneManager
 
 	private void Awake()
 	{
+		GolfManager.Instance.RegisterGame(this);
 	}
 
 	private void OnDestroy()
@@ -57,6 +58,11 @@ public class GameManager : ASceneManager
 
 	protected override void HandleInitialization()
 	{
+		GolfManager.Instance.RegisterAudio(m_Audio);
+		AddModule(m_LevelMgr);
+		AddModule(m_UI);
+		AddModule(m_Flow);
+		AddModule(m_Camera);
 	}
 
 	protected override void HandleUninitialization()

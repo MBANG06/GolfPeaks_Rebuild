@@ -1,8 +1,10 @@
 using System;
 using System.ComponentModel;
+using System.IO;
 using System.Text;
+using ES3Internal;
 using UnityEngine;
-using System.IO;using ES3Internal;
+
 public class ES3Settings : ICloneable
 {
 	private static ES3Settings _defaults;
@@ -22,7 +24,7 @@ public class ES3Settings : ICloneable
 
 	public int bufferSize;
 
-	public Encoding encoding= Encoding.UTF8;
+	public Encoding encoding = Encoding.UTF8;
 
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	public bool typeChecking;
@@ -34,31 +36,44 @@ public class ES3Settings : ICloneable
 	public ES3.ReferenceMode memberReferenceMode;
 
 	[EditorBrowsable(EditorBrowsableState.Never)]
-	public ES3.ReferenceMode referenceMode= ES3.ReferenceMode.ByRefAndValue;
+	public ES3.ReferenceMode referenceMode = ES3.ReferenceMode.ByRefAndValue;
 
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	public string[] assemblyNames;
 
 	public ES3.Location location
-{		get
+	{
+		get
 		{
-			//IL_0076: Expected Obj, but got I4
-			ES3.Location result = _location;
-			bool flag = _location == ES3.Location.File;
-			object obj = !flag;
-			if (obj == null)
+			if (_location == ES3.Location.File && Application.platform == RuntimePlatform.WebGLPlayer)
 			{
-				RuntimePlatform platform = Application.platform;
-				result = ((platform == RuntimePlatform.WebGLPlayer) ? ES3.Location.PlayerPrefs : _location);
+				return ES3.Location.PlayerPrefs;
 			}
-			return result;
+			return _location;
 		}
 		set
 		{
 			_location = value;
 		}
-}
-	public string FullPath => null;
+	}
+
+	public string FullPath
+	{
+		get
+		{
+			string targetPath = string.IsNullOrEmpty(path) ? "SaveData.ES3" : path;
+			if (IsAbsolute(targetPath) || location == ES3.Location.Resources)
+			{
+				return targetPath;
+			}
+			string baseDir = (directory == ES3.Directory.DataPath) ? Application.dataPath : Application.persistentDataPath;
+			if (string.IsNullOrEmpty(baseDir))
+			{
+				return Path.GetFullPath(targetPath);
+			}
+			return Path.Combine(baseDir, targetPath);
+		}
+	}
 
 	private void CopyInto(ES3Settings newSettings)
 	{
@@ -67,12 +82,14 @@ public class ES3Settings : ICloneable
 		newSettings.path = path;
 		newSettings.encryptionType = encryptionType;
 		newSettings.encryptionPassword = encryptionPassword;
+		newSettings.format = format;
 		newSettings.bufferSize = bufferSize;
-		newSettings.encoding = encoding;
+		newSettings.encoding = encoding ?? Encoding.UTF8;
 		newSettings.typeChecking = typeChecking;
 		newSettings.safeReflection = safeReflection;
 		newSettings.memberReferenceMode = memberReferenceMode;
-		newSettings.assemblyNames = assemblyNames;
+		newSettings.referenceMode = referenceMode;
+		newSettings.assemblyNames = (assemblyNames != null) ? (string[])assemblyNames.Clone() : null;
 	}
 
 	public ES3Settings()
@@ -83,13 +100,26 @@ public class ES3Settings : ICloneable
 	public ES3Settings(string path)
 		: this()
 	{
-		this.path = path;
+		if (!string.IsNullOrEmpty(path))
+		{
+			this.path = path;
+		}
 	}
 
 	public ES3Settings(string path, ES3Settings settings)
 	{
-		settings?.CopyInto(this);
-		this.path = path;
+		if (settings == null)
+		{
+			ApplyDefaults();
+		}
+		else
+		{
+			settings.CopyInto(this);
+		}
+		if (!string.IsNullOrEmpty(path))
+		{
+			this.path = path;
+		}
 	}
 
 	public ES3Settings(ES3.EncryptionType encryptionType, string encryptionPassword)
@@ -102,7 +132,10 @@ public class ES3Settings : ICloneable
 	public ES3Settings(string path, ES3.EncryptionType encryptionType, string encryptionPassword)
 		: this()
 	{
-		this.path = path;
+		if (!string.IsNullOrEmpty(path))
+		{
+			this.path = path;
+		}
 		this.encryptionType = encryptionType;
 		this.encryptionPassword = encryptionPassword;
 	}
@@ -125,20 +158,54 @@ public class ES3Settings : ICloneable
 
 	protected void ApplyDefaults()
 	{
+		if (_defaults == null)
+		{
+			LoadDefaults();
+		}
+		_defaults.CopyInto(this);
 	}
 
 	internal static void LoadDefaults()
 	{
+		ES3Settings defaults = new ES3Settings(false);
+		defaults._location = ES3.Location.File;
+		defaults.path = "SaveData.ES3";
+		defaults.encryptionType = ES3.EncryptionType.None;
+		defaults.encryptionPassword = "password";
+		defaults.directory = ES3.Directory.PersistentDataPath;
+		defaults.format = ES3.Format.JSON;
+		defaults.bufferSize = 2048;
+		defaults.encoding = Encoding.UTF8;
+		defaults.typeChecking = true;
+		defaults.safeReflection = true;
+		defaults.memberReferenceMode = ES3.ReferenceMode.ByRef;
+		defaults.referenceMode = ES3.ReferenceMode.ByRefAndValue;
+		defaults.assemblyNames = new string[] { "Assembly-CSharp", "Assembly-CSharp-firstpass" };
+		_defaults = defaults;
 	}
 
 	private static bool IsAbsolute(string path)
 	{
-		return false;
+		if (string.IsNullOrEmpty(path))
+		{
+			return false;
+		}
+		if (path[0] == '/' || path[0] == '\\')
+		{
+			return true;
+		}
+		if (path.Length > 1 && path[1] == ':')
+		{
+			return true;
+		}
+		return Path.IsPathRooted(path);
 	}
 
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	public object Clone()
 	{
-		return null;
+		ES3Settings clone = new ES3Settings(false);
+		CopyInto(clone);
+		return clone;
 	}
 }

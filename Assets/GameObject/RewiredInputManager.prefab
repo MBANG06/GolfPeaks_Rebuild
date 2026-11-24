@@ -1120,4 +1120,4 @@ MonoBehaviour:
     customControllerIdCounter: 0
     controllerMapLayoutManagerSetIdCounter: 0
     controllerMapEnablerSetIdCounter: 0
-  _controllerDataFiles: {fileID: 11400000, guid: 34362d19002b9f644ac6da1d500937d3, type: 2}
+  _controllerDataFiles: {fileID: 0}

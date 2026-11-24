@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace LSTools
@@ -6,12 +7,12 @@ namespace LSTools
 	{
 		public static Vector2Int NormalizeValues(this Vector2Int v)
 		{
-			return default;
+			return new Vector2Int(Math.Sign(v.x), Math.Sign(v.y));
 		}
 
 		public static Vector2Int SwapValues(this Vector2Int v)
 		{
-			return default;
+			return new Vector2Int(v.y, v.x);
 		}
 	}
 }

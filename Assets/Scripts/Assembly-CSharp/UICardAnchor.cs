@@ -31,32 +31,40 @@ public class UICardAnchor : CachedMonoBehaviour
 	public Vector3 Offset { get; private set; }
 	private void Awake()
 	{
-		Transform transform = Transform;
-		Vector3 localPosition = transform.localPosition;
-		Vector3 lastPos = default;
-		m_LastPos = lastPos;
+		m_LastPos = Transform.localPosition;
 		FindReferences();
 	}
 
 	private void Update()
 	{
+		Vector3 localPosition = Transform.localPosition;
+		if ((m_LastPos - localPosition).sqrMagnitude >= 1E-10f)
+		{
+			OnPositionChanged.Invoke();
+		}
+		m_LastPos = Transform.localPosition;
 	}
 
 	public void ResetSelection()
 	{
+		Offset = new Vector3(0f, DESELECTED_OFFSET, 0f);
+		OnPositionChanged.Invoke();
 	}
 
 	public void SetSelection(bool set)
 	{
+		Offset = new Vector3(0f, set ? SELECTED_OFFSET : DESELECTED_OFFSET, 0f);
+		OnPositionChanged.Invoke();
 	}
 
 	public void SetDespawn()
 	{
+		Offset = new Vector3(0f, DESPAWN_OFFSET, 0f);
 	}
 
 	public Vector3 GetPosition()
 	{
-		return default;
+		return Transform.position + new Vector3(Offset.x * Transform.lossyScale.x, Offset.y * Transform.lossyScale.y, Offset.z * Transform.lossyScale.z);
 	}
 
 	private void OnValidate()
@@ -66,5 +74,15 @@ public class UICardAnchor : CachedMonoBehaviour
 
 	private void FindReferences()
 	{
+		if (m_LayoutElement == null)
+		{
+			m_LayoutElement = GetComponent<LayoutElement>();
+		}
+	}
+
+	public UICardAnchor()
+	{
+		OnPositionChanged = new AEvent();
+		m_MovementCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 	}
 }

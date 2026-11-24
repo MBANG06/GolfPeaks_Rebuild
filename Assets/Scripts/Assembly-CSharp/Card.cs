@@ -6,11 +6,34 @@ public class Card
 	{
 		public int Compare(Card x, Card y)
 		{
-			return 0;
+			if (x.Air >= 1 && x.Roll >= 1)
+			{
+				if (y.Air < 1 || y.Roll < 1)
+				{
+					return 1;
+				}
+			}
+			else if (y.Air >= 1 && y.Roll >= 1)
+			{
+				return -1;
+			}
+			return CompareDefault(x, y);
 		}
 
 		public static int CompareDefault(Card x, Card y, bool useID = true)
 		{
+			if (x.Air != y.Air)
+			{
+				return x.Air.CompareTo(y.Air);
+			}
+			if (x.Roll != y.Roll)
+			{
+				return x.Roll.CompareTo(y.Roll);
+			}
+			if (useID)
+			{
+				return x.Id.CompareTo(y.Id);
+			}
 			return 0;
 		}
 	}
@@ -30,6 +53,6 @@ public class Card
 
 	public override string ToString()
 	{
-		return null;
+		return string.Format("{0},{1}", Air, Roll);
 	}
 }

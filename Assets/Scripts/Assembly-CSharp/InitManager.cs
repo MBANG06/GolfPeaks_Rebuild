@@ -1,64 +1,10 @@
-using System;
+﻿using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.Events;
+
 public class InitManager : MonoBehaviour
 {
-	[CompilerGenerated]
-	private sealed class _003CDelayedServiceInitCheck_003Ed__7 : IEnumerator<object>, IEnumerator, IDisposable
-	{
-		private int _003C_003E1__state;
-
-		private object _003C_003E2__current;
-
-		public InitManager _003C_003E4__this;
-
-		object IEnumerator<object>.Current
-{			[DebuggerHidden]
-			get
-			{
-				return _003C_003E2__current;
-			}
-}
-		object IEnumerator.Current
-{			[DebuggerHidden]
-			get
-			{
-				return _003C_003E2__current;
-			}
-}
-		[DebuggerHidden]
-		public _003CDelayedServiceInitCheck_003Ed__7(int _003C_003E1__state)
-		{
-			this._003C_003E1__state = _003C_003E1__state;
-		}
-
-		[DebuggerHidden]
-		void IDisposable.Dispose()
-		{
-		}
-
-		private bool MoveNext()
-		{
-			return false;
-		}
-
-		bool IEnumerator.MoveNext()
-		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
-			return this.MoveNext();
-		}
-
-		[DebuggerHidden]
-		void IEnumerator.Reset()
-		{
-		}
-	}
-
 	[SerializeField]
 	private LevelData m_StartupLevel;
 
@@ -68,6 +14,10 @@ public class InitManager : MonoBehaviour
 
 	private const float GAME_SERVICE_INIT_DELAY = 1f;
 
+	private const string GAME_SCENE = "game";
+
+	private const string MENU_SCENE = "menu";
+
 	private void Start()
 	{
 		Initialize();
@@ -76,35 +26,66 @@ public class InitManager : MonoBehaviour
 
 	private void Initialize()
 	{
+		GolfManager.Instance.Initialize();
 	}
 
 	private void CheckServiceInit()
 	{
+		bool loadFinished = GolfManager.Instance.Platform.CloudSaveManager.LoadFinished;
+		if (!loadFinished && m_GameServiceInitCounter < GAME_SERVICE_INIT_ATTEMPTS)
+		{
+			m_GameServiceInitCounter++;
+			StartCoroutine(DelayedServiceInitCheck());
+			return;
+		}
+		LoadTargetScene();
 	}
 
-	[IteratorStateMachine(typeof(_003CDelayedServiceInitCheck_003Ed__7))]
 	private IEnumerator DelayedServiceInitCheck()
 	{
-		return null;
+		yield return new WaitForSeconds(GAME_SERVICE_INIT_DELAY);
+		CheckServiceInit();
 	}
 
 	private void LoadTargetScene()
 	{
+		if (GolfManager.Instance.Save != null && !GolfManager.Instance.Save.IsSaveLoaded)
+		{
+			StartNewGame();
+			return;
+		}
+		LoadMainMenu();
 	}
 
 	private void StartNewGame()
 	{
+		SceneManager.sceneLoaded += HandleGameSceneLoaded;
+		SceneManager.LoadSceneAsync(GAME_SCENE);
 	}
 
 	private void HandleGameSceneLoaded(Scene scene, LoadSceneMode mode)
 	{
+		if (scene.name != GAME_SCENE)
+		{
+			return;
+		}
+		SceneManager.sceneLoaded -= HandleGameSceneLoaded;
+		GolfManager.Instance.Game.Flow.LoadLevel(m_StartupLevel, isRestarting: false, isFromMain: true);
 	}
 
 	private void LoadMainMenu()
 	{
+		SceneManager.sceneLoaded += HandleMenuSceneLoaded;
+		SceneManager.LoadSceneAsync(MENU_SCENE);
 	}
 
 	private void HandleMenuSceneLoaded(Scene scene, LoadSceneMode mode)
 	{
+		if (scene.name != MENU_SCENE)
+		{
+			return;
+		}
+		SceneManager.sceneLoaded -= HandleMenuSceneLoaded;
+		GolfManager.Instance.Menu.Flow.HandleTransitionFromGame(null);
 	}
 }

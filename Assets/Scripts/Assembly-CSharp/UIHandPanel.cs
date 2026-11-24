@@ -46,12 +46,35 @@ public class UIHandPanel : AUIPanel
 
 		private bool MoveNext()
 		{
-			return false;
+			switch (_003C_003E1__state)
+			{
+			case 0:
+				_003C_003E1__state = -1;
+				_003Ctimer_003E5__2 = 0f;
+				break;
+			case 1:
+				_003C_003E1__state = -1;
+				if (_003Ctimer_003E5__2 >= UIHandPanel.SHAKE_DURATION)
+				{
+					_003C_003E4__this.m_CardAnchorsDir.localPosition = _003C_003E4__this.m_ShakeInitialPos;
+					_003C_003E4__this.m_InvalidCoroutine = null;
+					return false;
+				}
+				break;
+			default:
+				return false;
+			}
+			float num = _003C_003E4__this.m_ShakeCurve.Evaluate(_003Ctimer_003E5__2 / UIHandPanel.SHAKE_DURATION);
+			Vector3 lossyScale = _003C_003E4__this.RectTransform.lossyScale;
+			_003C_003E4__this.m_CardAnchorsDir.localPosition = new Vector3(_003C_003E4__this.m_ShakeInitialPos.x + UIHandPanel.SHAKE_STRENGTH * num * lossyScale.x, _003C_003E4__this.m_ShakeInitialPos.y, _003C_003E4__this.m_ShakeInitialPos.z);
+			_003Ctimer_003E5__2 += Time.deltaTime;
+			_003C_003E2__current = null;
+			_003C_003E1__state = 1;
+			return true;
 		}
 
 		bool IEnumerator.MoveNext()
 		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 			return this.MoveNext();
 		}
 
@@ -113,40 +136,130 @@ public class UIHandPanel : AUIPanel
 
 	public override void Initialize()
 	{
+		base.Initialize();
+		SortedCards = new List<Card>();
+		m_CardAnchorTemplate.gameObject.SetActive(false);
+		m_HorizontalCardViewTemplate.gameObject.SetActive(false);
+		m_VerticalCardViewTemplate.gameObject.SetActive(false);
+		ResetCardSelection();
+		m_LevelMgr = GolfManager.Instance.Game.LevelMgr;
+		m_Binder.Bind(m_LevelMgr.OnCardAdded, HandleCardAdded);
+		m_Binder.Bind(m_LevelMgr.OnCardRemoved, HandleCardRemoved);
+		m_Binder.Bind(m_LevelMgr.OnCurrentExecutedCardSet, HandleCurrentExecutedCardSet);
+		m_Binder.Bind(m_LevelMgr.OnLevelLoaded, HandleLevelLoaded);
+		m_ShakeInitialPos = m_CardAnchorsDir.localPosition;
+		if (m_GamepadInputView != null)
+		{
+			m_GamepadInputView.Initialize();
+		}
 	}
 
 	public void FlashInvalid()
 	{
+		if (SortedCards.Count >= 1)
+		{
+			if (m_InvalidCoroutine != null)
+			{
+				StopCoroutine(m_InvalidCoroutine);
+			}
+			m_InvalidCoroutine = StartCoroutine(Cor_InvalidAnim());
+			GolfManager.PlaySFX(ESFXType.CardInvalid);
+		}
 	}
 
 	[IteratorStateMachine(typeof(_003CCor_InvalidAnim_003Ed__27))]
 	private IEnumerator Cor_InvalidAnim()
 	{
-		return null;
+		return new _003CCor_InvalidAnim_003Ed__27(0)
+		{
+			_003C_003E4__this = this
+		};
 	}
 
 	private void HandleCardAdded(Card card)
 	{
+		UICardAnchor anchor = UnityEngine.Object.Instantiate(m_CardAnchorTemplate, m_CardAnchorsDir);
+		anchor.gameObject.SetActive(true);
+		anchor.ResetSelection();
+		UICardView template = (GolfManager.Instance.IsHorizontal ? m_HorizontalCardViewTemplate : m_VerticalCardViewTemplate);
+		UICardView view = UnityEngine.Object.Instantiate(template, m_CardViewsDir);
+		view.gameObject.SetActive(true);
+		view.Initialize();
+		view.Setup(card, anchor, m_CardsAddedThisFrame);
+		m_Binder.Bind(view.OnEnter, HandleCardSelected);
+		m_Binder.Bind(view.OnSelected, HandleCardSelected);
+		m_Binder.Bind(view.OnClicked, HandleCardClicked);
+		if (m_LevelMgr.CurrentLevel != null)
+		{
+			view.SetPalette(m_LevelMgr.CurrentLevel.Data.GetPalette());
+		}
+		m_CardsAddedThisFrame++;
+		m_CardViews.Add(card, view);
+		SortCardViews();
 	}
 
 	private void HandleCardRemoved(Card card, bool force)
 	{
+		if (!m_CardViews.ContainsKey(card))
+		{
+			return;
+		}
+		UICardView uICardView = m_CardViews[card];
+		if (!(uICardView != null))
+		{
+			return;
+		}
+		m_Binder.Unbind(uICardView.OnClicked, HandleCardClicked);
+		m_Binder.Unbind(uICardView.OnSelected, HandleCardSelected);
+		m_Binder.Unbind(uICardView.OnEnter, HandleCardSelected);
+		m_CardViews.Remove(card);
+		uICardView.UnparentAnchor();
+		uICardView.Anchor.SetDespawn();
+		SortCardViews();
+		if (force)
+		{
+			HandleRemovalAnimationFinished(uICardView);
+			return;
+		}
+		m_Binder.Bind(uICardView.OnHidden, HandleRemovalAnimationFinished);
+		uICardView.Hide(false, true);
+		GolfManager.PlaySFX(ESFXType.CardRemove);
 	}
 
 	private void HandleRemovalAnimationFinished(AUIBehaviour behaviour)
 	{
+		if (!(behaviour is UICardView uICardView))
+		{
+			return;
+		}
+		if (uICardView.Anchor != null)
+		{
+			UnityEngine.Object.Destroy(uICardView.Anchor.gameObject);
+		}
+		UnityEngine.Object.Destroy(uICardView.gameObject);
 	}
 
 	private void HandleCurrentExecutedCardSet(Card card)
 	{
 		if (card != null)
 		{
-			bool flag = ((Dictionary<object, object>)(object)m_CardViews).ContainsKey((object)card);
+			m_CardViews.ContainsKey(card);
 		}
 	}
 
 	private void SortCardViews()
 	{
+		SortedCards = new List<Card>(m_LevelMgr.CurrentCards);
+		SortedCards.Sort(m_CardSorter);
+		for (int i = 0; i < SortedCards.Count; i++)
+		{
+			UICardView view = m_CardViews[SortedCards[i]];
+			SetCardViewAnchorIndex(view, i);
+		}
+		if (m_GamepadInputView != null)
+		{
+			m_GamepadInputView.SetInteractable(m_CardViews.Count > 1);
+		}
 	}
 
 	private void SetCardViewAnchorIndex(UICardView view, int i)
@@ -162,16 +275,59 @@ public class UIHandPanel : AUIPanel
 
 	public void SelectCard(Card target, bool skipSFX = false)
 	{
+		if (target == null)
+		{
+			ResetCardSelection();
+			return;
+		}
+		foreach (Card sortedCard in SortedCards)
+		{
+			if (sortedCard == null)
+			{
+				continue;
+			}
+			UICardView uICardView = m_CardViews[sortedCard];
+			if (!(uICardView != null))
+			{
+				continue;
+			}
+			bool set = sortedCard.Id == target.Id;
+			uICardView.SetSelection(set);
+			uICardView.Anchor.SetSelection(set);
+			if (set)
+			{
+				SelectedCard = uICardView;
+				if (!skipSFX)
+				{
+					GolfManager.PlaySFX(ESFXType.CardClick);
+				}
+			}
+		}
 	}
 
 	public void ResetCardSelection()
 	{
+		foreach (Card sortedCard in SortedCards)
+		{
+			if (sortedCard == null)
+			{
+				continue;
+			}
+			UICardView uICardView = m_CardViews[sortedCard];
+			uICardView.SetSelection(false);
+			uICardView.Anchor.ResetSelection();
+		}
+		SelectedCard = null;
 	}
 
 	private void HandleLevelLoaded(Level level)
 	{
+		if (level == null || level.Data == null)
+		{
+			return;
+		}
 		WorldPaletteData palette = level.Data.GetPalette();
-		if (palette != null)
+		if (palette != null && m_GamepadInputView != null)
 		{
 			m_GamepadInputView.SetPalette(palette);
 		}
@@ -187,5 +343,18 @@ public class UIHandPanel : AUIPanel
 
 	private void HandleCardClicked(Card card)
 	{
+		if (card == null)
+		{
+			return;
+		}
+		GolfManager.Instance.Vibrations.Selection();
+		OnCardClicked.Invoke(card);
+	}
+
+	public UIHandPanel()
+	{
+		OnCardClicked = new AEvent<Card>();
+		m_CardSorter = new Card.CardSorter();
+		m_CardViews = new Dictionary<Card, UICardView>();
 	}
 }

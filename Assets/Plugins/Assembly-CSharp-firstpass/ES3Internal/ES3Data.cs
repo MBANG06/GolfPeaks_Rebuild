@@ -11,16 +11,7 @@ namespace ES3Internal
 
 		public ES3Data(Type type, byte[] bytes)
 		{
-			//IL_002d: Expected Obj, but got I4
-			bool flag = type == null;
-			bool flag2 = !flag;
-			object obj = !flag2;
-			ES3Type eS3Type = null;
-			if (obj == null)
-			{
-				eS3Type = ES3TypeMgr.GetOrCreateES3Type(type);
-			}
-			this.type = eS3Type;
+			this.type = ((object)type != null) ? ES3TypeMgr.GetOrCreateES3Type(type) : null;
 			this.bytes = bytes;
 		}
 

@@ -37,8 +37,15 @@ public class MenuManager : ASceneManager
 		}
 	}
 
+	public MenuManager()
+	{
+		OnQuitRequested = new AEvent();
+		m_Binder = new AEventBinder();
+	}
+
 	private void Awake()
 	{
+		GolfManager.Instance.RegisterMenu(this);
 	}
 
 	private void OnDestroy()
@@ -49,6 +56,13 @@ public class MenuManager : ASceneManager
 
 	protected override void HandleInitialization()
 	{
+		GolfManager.Instance.RegisterAudio(m_Audio);
+		AddModule(m_UI);
+		AddModule(m_Flow);
+		if (m_Flow != null)
+		{
+			m_Binder.Bind(m_Flow.OnQuitRequested, HandleQuitRequested);
+		}
 	}
 
 	protected override void HandleUninitialization()

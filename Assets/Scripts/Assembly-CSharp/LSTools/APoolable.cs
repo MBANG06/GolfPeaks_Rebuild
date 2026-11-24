@@ -1,4 +1,6 @@
-using UnityEngine;namespace LSTools
+using UnityEngine;
+
+namespace LSTools
 {
 	public abstract class APoolable : CachedMonoBehaviour
 	{
@@ -8,6 +10,8 @@ using UnityEngine;namespace LSTools
 
 		public void Create(AComponentPool pool)
 		{
+			m_ParentPool = pool;
+			HandleCreation();
 		}
 
 		protected virtual void HandleCreation()
@@ -41,6 +45,10 @@ using UnityEngine;namespace LSTools
 
 		private void Update()
 		{
+			if (IsSpawned)
+			{
+				HandleUpdate();
+			}
 		}
 
 		protected virtual void HandleUpdate()

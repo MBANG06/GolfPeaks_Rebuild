@@ -1,12 +1,13 @@
 public class BallBlinkAction : AAction
 {
-	private float m_BlinkDuration= 0.9f;
+	private float m_BlinkDuration = 0.9f;
 
-	private int m_BlinkCount;
+	private int m_BlinkCount = 3;
 
 	private Ball m_Ball;
 
-	protected override float m_Duration 	{
+	protected override float m_Duration
+	{
 		get
 		{
 			return m_BlinkDuration;
@@ -27,6 +28,11 @@ public class BallBlinkAction : AAction
 
 	public override void HandleUpdate()
 	{
+		bool flag = m_Ratio * (float)m_BlinkCount * 2f % 2f > 1f;
+		if (flag != m_Ball.IsOutOfBounds)
+		{
+			m_Ball.SetOutOfBounds(flag);
+		}
 	}
 
 	public override void HandleFinished()

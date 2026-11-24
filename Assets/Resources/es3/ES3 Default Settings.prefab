@@ -46,7 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   settings:
     _location: 0
-    path: SaveData.es3
+    path: SaveData.ES3
     encryptionType: 0
     encryptionPassword: password
     directory: 0

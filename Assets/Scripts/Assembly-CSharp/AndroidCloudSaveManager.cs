@@ -6,6 +6,8 @@ public class AndroidCloudSaveManager : ACloudSaveManager
 {
 	public override void Initialize()
 	{
+		CloudInitialized = true;
+		LoadFinished = true;
 	}
 
 	public override void RequestSave()

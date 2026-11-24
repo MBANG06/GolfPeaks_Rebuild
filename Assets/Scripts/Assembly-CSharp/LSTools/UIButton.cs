@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using System;using UnityEngine.Events;
+using System;
+using UnityEngine.Events;
 namespace LSTools
 {
 	[RequireComponent(typeof(Button))]
@@ -33,10 +34,13 @@ namespace LSTools
 
 		protected override void Awake()
 		{
+			FindReferences();
+			m_Button.onClick.AddListener(HandleButtonClicked);
 		}
 
 		private void OnDestroy()
 		{
+			m_Button.onClick.RemoveListener(HandleButtonClicked);
 		}
 
 		protected virtual void HandleButtonClicked()
@@ -51,16 +55,21 @@ namespace LSTools
 
 		public bool IsInteractable()
 		{
-			return false;
+			return m_Button.interactable;
 		}
 
 		protected override void FindReferences()
 		{
+			base.FindReferences();
+			if (m_Button == null)
+			{
+				m_Button = GetComponent<Button>();
+			}
 		}
 
 		public virtual void OnPointerEnter(PointerEventData eventData)
 		{
-			((AEvent<object>)(object)OnEnter).Invoke((object)this);
+			OnEnter.Invoke(this);
 		}
 
 		public virtual void OnPointerDown(PointerEventData eventData)
@@ -77,12 +86,12 @@ namespace LSTools
 
 		public virtual void OnPointerExit(PointerEventData eventData)
 		{
-			((AEvent<object>)(object)OnExit).Invoke((object)this);
+			OnExit.Invoke(this);
 		}
 
 		public void OnSelect(BaseEventData eventData)
 		{
-			((AEvent<object>)(object)OnSelected).Invoke((object)this);
+			OnSelected.Invoke(this);
 		}
 
 		public void ActivateButton()
@@ -93,6 +102,16 @@ namespace LSTools
 		public void DeactivateButton()
 		{
 			m_Button.interactable = false;
+		}
+
+		public UIButton()
+		{
+			OnClicked = new AEvent();
+			OnEnter = new AEvent<UIButton>();
+			OnDown = new AEvent();
+			OnUp = new AEvent();
+			OnExit = new AEvent<UIButton>();
+			OnSelected = new AEvent<UIButton>();
 		}
 	}
 }

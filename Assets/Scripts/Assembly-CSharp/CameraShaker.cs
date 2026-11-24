@@ -26,19 +26,23 @@ public class CameraShaker : MonoBehaviour
 		private float _003Ctimer_003E5__2;
 
 		object IEnumerator<object>.Current
-{			[DebuggerHidden]
+		{
+			[DebuggerHidden]
 			get
 			{
 				return _003C_003E2__current;
 			}
-}
+		}
+
 		object IEnumerator.Current
-{			[DebuggerHidden]
+		{
+			[DebuggerHidden]
 			get
 			{
 				return _003C_003E2__current;
 			}
-}
+		}
+
 		[DebuggerHidden]
 		public _003CShakeRoutine_003Ed__5(int _003C_003E1__state)
 		{
@@ -52,18 +56,44 @@ public class CameraShaker : MonoBehaviour
 
 		private bool MoveNext()
 		{
+			switch (_003C_003E1__state)
+			{
+			case 0:
+				_003C_003E1__state = -1;
+				_003Ctimer_003E5__2 = 0f;
+				break;
+			case 1:
+				_003C_003E1__state = -1;
+				break;
+			default:
+				return false;
+			}
+			if (_003Ctimer_003E5__2 < duration)
+			{
+				_003Ctimer_003E5__2 += Time.deltaTime;
+				float num = strength * (1f - _003Ctimer_003E5__2 / duration);
+				Vector3 insideUnitSphere = UnityEngine.Random.insideUnitSphere;
+				float x = (((axes & ShakeAxes.X) != ShakeAxes.None) ? num : 0f);
+				float y = (((axes & ShakeAxes.Y) != ShakeAxes.None) ? num : 0f);
+				float z = (((axes & ShakeAxes.Z) != ShakeAxes.None) ? num : 0f);
+				_003C_003E4__this.camera.transform.localPosition = new Vector3(_003C_003E4__this.cameraPos.x + insideUnitSphere.x * x, _003C_003E4__this.cameraPos.y + insideUnitSphere.y * y, _003C_003E4__this.cameraPos.z + insideUnitSphere.z * z);
+				_003C_003E2__current = null;
+				_003C_003E1__state = 1;
+				return true;
+			}
+			_003C_003E4__this.camera.transform.localPosition = _003C_003E4__this.cameraPos;
 			return false;
 		}
 
 		bool IEnumerator.MoveNext()
 		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 			return this.MoveNext();
 		}
 
 		[DebuggerHidden]
 		void IEnumerator.Reset()
 		{
+			throw new NotSupportedException();
 		}
 	}
 
@@ -75,17 +105,25 @@ public class CameraShaker : MonoBehaviour
 
 	private void Awake()
 	{
+		Instance = this;
+		camera = GetComponent<Camera>();
+		cameraPos = camera.transform.localPosition;
 	}
 
 	public void Shake(float duration, float strength, ShakeAxes axes = ShakeAxes.XY)
 	{
-		IEnumerator routine = ShakeRoutine(duration, strength, axes);
-		Coroutine coroutine = StartCoroutine(routine);
+		StartCoroutine(ShakeRoutine(duration, strength, axes));
 	}
 
 	[IteratorStateMachine(typeof(_003CShakeRoutine_003Ed__5))]
 	private IEnumerator ShakeRoutine(float duration, float strength, ShakeAxes axes)
 	{
-		return null;
+		return new _003CShakeRoutine_003Ed__5(0)
+		{
+			_003C_003E4__this = this,
+			duration = duration,
+			strength = strength,
+			axes = axes
+		};
 	}
 }

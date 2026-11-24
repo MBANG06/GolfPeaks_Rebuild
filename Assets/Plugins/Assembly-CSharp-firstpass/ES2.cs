@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-using System;using System.Buffers;using System.Reflection;using System.Runtime.CompilerServices;using System.Text;using Rewired;
+using System;using System.Buffers;using System.Reflection;using System.Runtime.CompilerServices;using System.Text;
 public static class ES2
 {
 	public static bool initialised;

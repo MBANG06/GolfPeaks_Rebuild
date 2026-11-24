@@ -8,6 +8,15 @@ public class LevelList : ScriptableObject
 
 	public LevelData GetLevel(string name)
 	{
+		if (!string.IsNullOrEmpty(name) && Levels != null)
+		{
+			return Levels.Find((LevelData x) => x != null && x.name == name);
+		}
 		return null;
+	}
+
+	public LevelList()
+	{
+		Levels = new List<LevelData>();
 	}
 }

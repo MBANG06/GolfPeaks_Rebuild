@@ -6,12 +6,14 @@ using UnityEngine;namespace LSTools
 
 		public bool IsInitialized { get; private set; }
 
+		protected AModule()
+		{
+			m_Binder = new AEventBinder();
+		}
+
 		public void Initialize()
 		{
-			//IL_0016: Expected Obj, but got I4
-			bool flag = (byte)(~(IsInitialized ? 1u : 0u)) != 0;
-			object obj = !flag;
-			if (obj == null)
+			if (!IsInitialized)
 			{
 				HandleInitialization();
 				IsInitialized = true;
@@ -20,7 +22,7 @@ using UnityEngine;namespace LSTools
 
 		public void Uninitialize()
 		{
-			if (~(IsInitialized ? 1u : 0u) == 0)
+			if (IsInitialized)
 			{
 				HandleUninitialization();
 				IsInitialized = false;

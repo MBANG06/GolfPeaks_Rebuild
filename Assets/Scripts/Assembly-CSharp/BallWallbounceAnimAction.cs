@@ -4,10 +4,10 @@ public class BallWallbounceAnimAction : AAction
 
 	private EDirection m_Direction;
 
-	protected override float m_Duration 	{
+	protected override float m_Duration
+	{
 		get
 		{
-			//IL_0006: Expected F4, but got I4
 			return 0f;
 		}
 	}

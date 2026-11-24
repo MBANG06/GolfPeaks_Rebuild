@@ -1,4 +1,7 @@
-using System;using UnityEngine;public class EasingHelper
+using System;
+using UnityEngine;
+
+public class EasingHelper
 {
 	public enum Ease
 	{
@@ -42,308 +45,336 @@ using System;using UnityEngine;public class EasingHelper
 
 	public static float Linear(float start, float end, float value)
 	{
-		return 0f;
+		return Mathf.Lerp(start, end, value);
 	}
 
 	public static float Spring(float start, float end, float value)
 	{
-		return 0f;
+		value = Mathf.Clamp01(value);
+		value = (Mathf.Sin(value * Mathf.PI * (0.2f + 2.5f * value * value * value)) * Mathf.Pow(1f - value, 2.2f) + value) * (1f + 1.2f * (1f - value));
+		return start + (end - start) * value;
 	}
 
 	public static float EaseInQuad(float start, float end, float value)
 	{
-		float num = end - start;
-		float num2 = num * value;
-		float num3 = num2 * value;
-		return num3 + start;
+		end -= start;
+		return end * value * value + start;
 	}
 
 	public static float EaseOutQuad(float start, float end, float value)
 	{
-		float num = end - start;
-		float num2 = num * value;
-		float num3 = value + -2f;
-		float num4 = num2 * num3;
-		return start - num4;
+		end -= start;
+		return (0f - end) * value * (value - 2f) + start;
 	}
 
 	public static float EaseInOutQuad(float start, float end, float value)
 	{
-		float num = value + value;
-		float num2 = end - start;
-		float num5;
-		if ((double)num < 1.0)
+		value /= 0.5f;
+		end -= start;
+		if (value < 1f)
 		{
-			float num3 = num2 * 0.5f;
-			float num4 = num3 * num;
-			num5 = num * num4;
+			return end * 0.5f * value * value + start;
 		}
-		else
-		{
-			float num6 = num + -1f;
-			float num7 = num2 * -0.5f;
-			float num8 = num6 + -2f;
-			float num9 = num6 * num8;
-			float num10 = num9 + -1f;
-			num5 = num7 * num10;
-		}
-		return num5 + start;
+		value -= 1f;
+		return (0f - end) * 0.5f * (value * (value - 2f) - 1f) + start;
 	}
 
 	public static float EaseInCubic(float start, float end, float value)
 	{
-		float num = end - start;
-		float num2 = num * value;
-		float num3 = num2 * value;
-		float num4 = num3 * value;
-		return num4 + start;
+		end -= start;
+		return end * value * value * value + start;
 	}
 
 	public static float EaseOutCubic(float start, float end, float value)
 	{
-		float num = value + -1f;
-		float num2 = num * num;
-		float num3 = num * num2;
-		float num4 = end - start;
-		float num5 = num3 + 1f;
-		float num6 = num4 * num5;
-		return num6 + start;
+		value -= 1f;
+		end -= start;
+		return end * (value * value * value + 1f) + start;
 	}
 
 	public static float EaseInOutCubic(float start, float end, float value)
 	{
-		float num = value + value;
-		float num2 = end - start;
-		float num6;
-		if ((double)num < 1.0)
+		value /= 0.5f;
+		end -= start;
+		if (value < 1f)
 		{
-			float num3 = num2 * 0.5f;
-			float num4 = num3 * num;
-			float num5 = num * num4;
-			num6 = num * num5;
+			return end * 0.5f * value * value * value + start;
 		}
-		else
-		{
-			float num7 = num + -2f;
-			float num8 = num7 * num7;
-			float num9 = num7 * num8;
-			float num10 = num2 * 0.5f;
-			float num11 = num9 + 2f;
-			num6 = num10 * num11;
-		}
-		return num6 + start;
+		value -= 2f;
+		return end * 0.5f * (value * value * value + 2f) + start;
 	}
 
 	public static float EaseInQuart(float start, float end, float value)
 	{
-		float num = end - start;
-		float num2 = num * value;
-		float num3 = num2 * value;
-		float num4 = num3 * value;
-		float num5 = num4 * value;
-		return num5 + start;
+		end -= start;
+		return end * value * value * value * value + start;
 	}
 
 	public static float EaseOutQuart(float start, float end, float value)
 	{
-		float num = value + -1f;
-		float num2 = num * num;
-		float num3 = num * num2;
-		float num4 = num * num3;
-		float num5 = end - start;
-		float num6 = num4 + -1f;
-		float num7 = num5 * num6;
-		return start - num7;
+		value -= 1f;
+		end -= start;
+		return (0f - end) * (value * value * value * value - 1f) + start;
 	}
 
 	public static float EaseInOutQuart(float start, float end, float value)
 	{
-		float num = value + value;
-		float num2 = end - start;
-		float num7;
-		if ((double)num < 1.0)
+		value /= 0.5f;
+		end -= start;
+		if (value < 1f)
 		{
-			float num3 = num2 * 0.5f;
-			float num4 = num3 * num;
-			float num5 = num * num4;
-			float num6 = num * num5;
-			num7 = num * num6;
+			return end * 0.5f * value * value * value * value + start;
 		}
-		else
-		{
-			float num8 = num + -2f;
-			float num9 = num2 * -0.5f;
-			float num10 = num8 * num8;
-			float num11 = num8 * num10;
-			float num12 = num8 * num11;
-			float num13 = num12 + -2f;
-			num7 = num9 * num13;
-		}
-		return num7 + start;
+		value -= 2f;
+		return (0f - end) * 0.5f * (value * value * value * value - 2f) + start;
 	}
 
 	public static float EaseInQuint(float start, float end, float value)
 	{
-		float num = end - start;
-		float num2 = num * value;
-		float num3 = num2 * value;
-		float num4 = num3 * value;
-		float num5 = num4 * value;
-		float num6 = num5 * value;
-		return num6 + start;
+		end -= start;
+		return end * value * value * value * value * value + start;
 	}
 
 	public static float EaseOutQuint(float start, float end, float value)
 	{
-		float num = value + -1f;
-		float num2 = num * num;
-		float num3 = num * num2;
-		float num4 = num * num3;
-		float num5 = num * num4;
-		float num6 = end - start;
-		float num7 = num5 + 1f;
-		float num8 = num6 * num7;
-		return num8 + start;
+		value -= 1f;
+		end -= start;
+		return end * (value * value * value * value * value + 1f) + start;
 	}
 
 	public static float EaseInOutQuint(float start, float end, float value)
 	{
-		float num = value + value;
-		float num2 = end - start;
-		float num8;
-		if ((double)num < 1.0)
+		value /= 0.5f;
+		end -= start;
+		if (value < 1f)
 		{
-			float num3 = num2 * 0.5f;
-			float num4 = num3 * num;
-			float num5 = num * num4;
-			float num6 = num * num5;
-			float num7 = num * num6;
-			num8 = num * num7;
+			return end * 0.5f * value * value * value * value * value + start;
 		}
-		else
-		{
-			float num9 = num + -2f;
-			float num10 = num9 * num9;
-			float num11 = num9 * num10;
-			float num12 = num9 * num11;
-			float num13 = num9 * num12;
-			float num14 = num2 * 0.5f;
-			float num15 = num13 + 2f;
-			num8 = num14 * num15;
-		}
-		return num8 + start;
+		value -= 2f;
+		return end * 0.5f * (value * value * value * value * value + 2f) + start;
 	}
 
 	public static float EaseInSine(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		return (0f - end) * Mathf.Cos(value * (Mathf.PI * 0.5f)) + end + start;
 	}
 
 	public static float EaseOutSine(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		return end * Mathf.Sin(value * (Mathf.PI * 0.5f)) + start;
 	}
 
 	public static float EaseInOutSine(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		return (0f - end) * 0.5f * (Mathf.Cos(Mathf.PI * value) - 1f) + start;
 	}
 
 	public static float EaseInExpo(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		return end * Mathf.Pow(2f, 10f * (value - 1f)) + start;
 	}
 
 	public static float EaseOutExpo(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		return end * (0f - Mathf.Pow(2f, -10f * value) + 1f) + start;
 	}
 
 	public static float EaseInOutExpo(float start, float end, float value)
 	{
-		return 0f;
+		value /= 0.5f;
+		end -= start;
+		if (value < 1f)
+		{
+			return end * 0.5f * Mathf.Pow(2f, 10f * (value - 1f)) + start;
+		}
+		value -= 1f;
+		return end * 0.5f * (0f - Mathf.Pow(2f, -10f * value) + 2f) + start;
 	}
 
 	public static float EaseInCirc(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		return (0f - end) * (Mathf.Sqrt(1f - value * value) - 1f) + start;
 	}
 
 	public static float EaseOutCirc(float start, float end, float value)
 	{
-		return 0f;
+		value -= 1f;
+		end -= start;
+		return end * Mathf.Sqrt(1f - value * value) + start;
 	}
 
 	public static float EaseInOutCirc(float start, float end, float value)
 	{
-		return 0f;
+		value /= 0.5f;
+		end -= start;
+		if (value < 1f)
+		{
+			return (0f - end) * 0.5f * (Mathf.Sqrt(1f - value * value) - 1f) + start;
+		}
+		value -= 2f;
+		return end * 0.5f * (Mathf.Sqrt(1f - value * value) + 1f) + start;
 	}
 
 	public static float EaseInBounce(float start, float end, float value)
 	{
-		float num = end - start;
-		float value2 = 1f - value;
-		float num2 = EaseOutBounce(0f, num, value2);
-		float num3 = num - num2;
-		return num3 + start;
+		end -= start;
+		float d = 1f;
+		return end - EaseOutBounce(0f, end, d - value) + start;
 	}
 
 	public static float EaseOutBounce(float start, float end, float value)
 	{
-		return 0f;
+		value /= 1f;
+		end -= start;
+		if (value < 1f / 2.75f)
+		{
+			return end * (7.5625f * value * value) + start;
+		}
+		if (value < 2f / 2.75f)
+		{
+			value -= 1.5f / 2.75f;
+			return end * (7.5625f * value * value + 0.75f) + start;
+		}
+		if ((double)value < 2.5 / 2.75)
+		{
+			value -= 2.25f / 2.75f;
+			return end * (7.5625f * value * value + 0.9375f) + start;
+		}
+		value -= 2.625f / 2.75f;
+		return end * (7.5625f * value * value + 0.984375f) + start;
 	}
 
 	public static float EaseInOutBounce(float start, float end, float value)
 	{
-		float num = end - start;
-		float num2 = value + value;
-		float num5;
-		if ((double)value < 0.5)
+		end -= start;
+		float d = 1f;
+		if (value < d * 0.5f)
 		{
-			float value2 = 1f - num2;
-			float num3 = EaseOutBounce(0f, num, value2);
-			float num4 = num - num3;
-			num5 = num4 * 0.5f;
+			return EaseInBounce(0f, end, value * 2f) * 0.5f + start;
 		}
-		else
-		{
-			float value3 = num2 + -1f;
-			float num6 = EaseOutBounce(0f, num, value3);
-			float num7 = num6 * 0.5f;
-			float num8 = num * 0.5f;
-			num5 = num8 + num7;
-		}
-		return num5 + start;
+		return EaseOutBounce(0f, end, value * 2f - d) * 0.5f + end * 0.5f + start;
 	}
 
 	public static float EaseInBack(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		value /= 1f;
+		float s = 1.70158f;
+		return end * value * value * ((s + 1f) * value - s) + start;
 	}
 
 	public static float EaseOutBack(float start, float end, float value)
 	{
-		return 0f;
+		float s = 1.70158f;
+		end -= start;
+		value -= 1f;
+		return end * (value * value * ((s + 1f) * value + s) + 1f) + start;
 	}
 
 	public static float EaseInOutBack(float start, float end, float value)
 	{
-		return 0f;
+		float s = 1.70158f;
+		end -= start;
+		value /= 0.5f;
+		if (value < 1f)
+		{
+			s *= 1.525f;
+			return end * 0.5f * (value * value * ((s + 1f) * value - s)) + start;
+		}
+		value -= 2f;
+		s *= 1.525f;
+		return end * 0.5f * (value * value * ((s + 1f) * value + s) + 2f) + start;
 	}
 
 	public static float EaseInElastic(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		float d = 1f;
+		float p = d * 0.3f;
+		float s;
+		float a = 0f;
+		if (value == 0f)
+		{
+			return start;
+		}
+		if ((value /= d) == 1f)
+		{
+			return start + end;
+		}
+		if (a == 0f || a < Mathf.Abs(end))
+		{
+			a = end;
+			s = p / 4f;
+		}
+		else
+		{
+			s = p / (2f * Mathf.PI) * Mathf.Asin(end / a);
+		}
+		return 0f - a * Mathf.Pow(2f, 10f * (value -= 1f)) * Mathf.Sin((value * d - s) * (2f * Mathf.PI) / p) + start;
 	}
 
 	public static float EaseOutElastic(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		float d = 1f;
+		float p = d * 0.3f;
+		float s;
+		float a = 0f;
+		if (value == 0f)
+		{
+			return start;
+		}
+		if ((value /= d) == 1f)
+		{
+			return start + end;
+		}
+		if (a == 0f || a < Mathf.Abs(end))
+		{
+			a = end;
+			s = p * 0.25f;
+		}
+		else
+		{
+			s = p / (2f * Mathf.PI) * Mathf.Asin(end / a);
+		}
+		return a * Mathf.Pow(2f, -10f * value) * Mathf.Sin((value * d - s) * (2f * Mathf.PI) / p) + end + start;
 	}
 
 	public static float EaseInOutElastic(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		float d = 1f;
+		float p = d * 0.3f;
+		float s;
+		float a = 0f;
+		if (value == 0f)
+		{
+			return start;
+		}
+		if ((value /= d * 0.5f) == 2f)
+		{
+			return start + end;
+		}
+		if (a == 0f || a < Mathf.Abs(end))
+		{
+			a = end;
+			s = p / 4f;
+		}
+		else
+		{
+			s = p / (2f * Mathf.PI) * Mathf.Asin(end / a);
+		}
+		if (value < 1f)
+		{
+			return -0.5f * (a * Mathf.Pow(2f, 10f * (value -= 1f)) * Mathf.Sin((value * d - s) * (2f * Mathf.PI) / p)) + start;
+		}
+		return a * Mathf.Pow(2f, -10f * (value -= 1f)) * Mathf.Sin((value * d - s) * (2f * Mathf.PI) / p) * 0.5f + end + start;
 	}
 
 	public static float LinearD(float start, float end, float value)
@@ -353,255 +384,446 @@ using System;using UnityEngine;public class EasingHelper
 
 	public static float EaseInQuadD(float start, float end, float value)
 	{
-		float num = end - start;
-		float num2 = num + num;
-		return num2 * value;
+		return 2f * (end - start) * value;
 	}
 
 	public static float EaseOutQuadD(float start, float end, float value)
 	{
-		//IL_0018: Expected Obj, but got F4
-		float num = end - start;
-		object obj = 0f - num;
-		float num2 = value + -2f;
-		float num3 = (float)obj * value;
-		float num4 = num * num2;
-		return num3 - num4;
+		end -= start;
+		return (0f - end) * value - end * (value - 2f);
 	}
 
 	public static float EaseInOutQuadD(float start, float end, float value)
 	{
-		float num = value + value;
-		float num2 = end - start;
-		float num3 = num + -1f;
-		double num4 = 1.0 - (double)num3;
-		if ((double)num < 1.0)
+		value /= 0.5f;
+		end -= start;
+		if (value < 1f)
 		{
-			num4 = num;
+			return end * value;
 		}
-		return num2 * (float)num4;
+		value -= 1f;
+		return end * (1f - value);
 	}
 
 	public static float EaseInCubicD(float start, float end, float value)
 	{
-		float num = end - start;
-		float num2 = num * 3f;
-		float num3 = num2 * value;
-		return num3 * value;
+		return 3f * (end - start) * value * value;
 	}
 
 	public static float EaseOutCubicD(float start, float end, float value)
 	{
-		float num = end - start;
-		float num2 = value + -1f;
-		float num3 = num * 3f;
-		float num4 = num3 * num2;
-		return num2 * num4;
+		value -= 1f;
+		end -= start;
+		return 3f * end * value * value;
 	}
 
 	public static float EaseInOutCubicD(float start, float end, float value)
 	{
-		float num = value + value;
-		float num2 = end - start;
-		float num3 = num + -2f;
-		if ((double)num < 1.0)
+		value /= 0.5f;
+		end -= start;
+		if (value < 1f)
 		{
-			num3 = num;
+			return 1.5f * end * value * value;
 		}
-		float num4 = num2 * 1.5f;
-		float num5 = num4 * num3;
-		return num3 * num5;
+		value -= 2f;
+		return 1.5f * end * value * value;
 	}
 
 	public static float EaseInQuartD(float start, float end, float value)
 	{
-		float num = end - start;
-		float num2 = num * 4f;
-		float num3 = num2 * value;
-		float num4 = num3 * value;
-		return num4 * value;
+		return 4f * (end - start) * value * value * value;
 	}
 
 	public static float EaseOutQuartD(float start, float end, float value)
 	{
-		float num = end - start;
-		float num2 = value + -1f;
-		float num3 = num * -4f;
-		float num4 = num3 * num2;
-		float num5 = num2 * num4;
-		return num2 * num5;
+		value -= 1f;
+		end -= start;
+		return -4f * end * value * value * value;
 	}
 
 	public static float EaseInOutQuartD(float start, float end, float value)
 	{
-		float num = value + value;
-		float num2 = end - start;
-		float num3 = num + -2f;
-		double num4 = ((!((double)num < 1.0)) ? (-2.0) : 2.0);
-		if (!((double)num < 1.0))
+		value /= 0.5f;
+		end -= start;
+		if (value < 1f)
 		{
-			num = num3;
+			return 2f * end * value * value * value;
 		}
-		float num5 = num2 * (float)num4;
-		float num6 = num5 * num;
-		float num7 = num * num6;
-		return num * num7;
+		value -= 2f;
+		return -2f * end * value * value * value;
 	}
 
 	public static float EaseInQuintD(float start, float end, float value)
 	{
-		float num = end - start;
-		float num2 = num * 5f;
-		float num3 = num2 * value;
-		float num4 = num3 * value;
-		float num5 = num4 * value;
-		return num5 * value;
+		return 5f * (end - start) * value * value * value * value;
 	}
 
 	public static float EaseOutQuintD(float start, float end, float value)
 	{
-		float num = end - start;
-		float num2 = value + -1f;
-		float num3 = num * 5f;
-		float num4 = num3 * num2;
-		float num5 = num2 * num4;
-		float num6 = num2 * num5;
-		return num2 * num6;
+		value -= 1f;
+		end -= start;
+		return 5f * end * value * value * value * value;
 	}
 
 	public static float EaseInOutQuintD(float start, float end, float value)
 	{
-		float num = value + value;
-		float num2 = end - start;
-		float num3 = num + -2f;
-		if ((double)num < 1.0)
+		value /= 0.5f;
+		end -= start;
+		if (value < 1f)
 		{
-			num3 = num;
+			return 2.5f * end * value * value * value * value;
 		}
-		float num4 = num2 * 2.5f;
-		float num5 = num4 * num3;
-		float num6 = num3 * num5;
-		float num7 = num3 * num6;
-		return num3 * num7;
+		value -= 2f;
+		return 2.5f * end * value * value * value * value;
 	}
 
 	public static float EaseInSineD(float start, float end, float value)
 	{
-		return 0f;
+		return (end - start) * 0.5f * Mathf.PI * Mathf.Sin(0.5f * Mathf.PI * value);
 	}
 
 	public static float EaseOutSineD(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		return Mathf.PI * 0.5f * end * Mathf.Cos(value * (Mathf.PI * 0.5f));
 	}
 
 	public static float EaseInOutSineD(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		return end * 0.5f * Mathf.PI * Mathf.Cos(Mathf.PI * value);
 	}
 
 	public static float EaseInExpoD(float start, float end, float value)
 	{
-		return 0f;
+		return 10f * NATURAL_LOG_OF_2 * (end - start) * Mathf.Pow(2f, 10f * (value - 1f));
 	}
 
 	public static float EaseOutExpoD(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		return 5f * NATURAL_LOG_OF_2 * end * Mathf.Pow(2f, 1f - 10f * value);
 	}
 
 	public static float EaseInOutExpoD(float start, float end, float value)
 	{
-		return 0f;
+		value /= 0.5f;
+		end -= start;
+		if (value < 1f)
+		{
+			return 5f * NATURAL_LOG_OF_2 * end * Mathf.Pow(2f, 10f * (value - 1f));
+		}
+		value -= 1f;
+		return 5f * NATURAL_LOG_OF_2 * end / Mathf.Pow(2f, 10f * value);
 	}
 
 	public static float EaseInCircD(float start, float end, float value)
 	{
-		return 0f;
+		return (end - start) * value / Mathf.Sqrt(1f - value * value);
 	}
 
 	public static float EaseOutCircD(float start, float end, float value)
 	{
-		return 0f;
+		value -= 1f;
+		end -= start;
+		return (0f - end) * value / Mathf.Sqrt(1f - value * value);
 	}
 
 	public static float EaseInOutCircD(float start, float end, float value)
 	{
-		return 0f;
+		value /= 0.5f;
+		end -= start;
+		if (value < 1f)
+		{
+			return end * value / (2f * Mathf.Sqrt(1f - value * value));
+		}
+		value -= 2f;
+		return (0f - end) * value / (2f * Mathf.Sqrt(1f - value * value));
 	}
 
 	public static float EaseInBounceD(float start, float end, float value)
 	{
-		float end2 = end - start;
-		float value2 = 1f - value;
-		return EaseOutBounceD(0f, end2, value2);
+		end -= start;
+		float d = 1f;
+		return EaseOutBounceD(0f, end, d - value);
 	}
 
 	public static float EaseOutBounceD(float start, float end, float value)
 	{
-		return 0f;
+		value /= 1f;
+		end -= start;
+		if (value < 1f / 2.75f)
+		{
+			return 2f * end * 7.5625f * value;
+		}
+		if (value < 2f / 2.75f)
+		{
+			value -= 1.5f / 2.75f;
+			return 2f * end * 7.5625f * value;
+		}
+		if ((double)value < 2.5 / 2.75)
+		{
+			value -= 2.25f / 2.75f;
+			return 2f * end * 7.5625f * value;
+		}
+		value -= 2.625f / 2.75f;
+		return 2f * end * 7.5625f * value;
 	}
 
 	public static float EaseInOutBounceD(float start, float end, float value)
 	{
-		float end2 = end - start;
-		float num = value + value;
-		float value2;
-		if ((double)value < 0.5)
+		end -= start;
+		float d = 1f;
+		if (value < d * 0.5f)
 		{
-			double num2 = 1.0 - (double)num;
-			value2 = (float)num2;
+			return EaseInBounceD(0f, end, value * 2f) * 0.5f;
 		}
-		else
-		{
-			value2 = num + -1f;
-		}
-		float num3 = EaseOutBounceD(0f, end2, value2);
-		return num3 * 0.5f;
+		return EaseOutBounceD(0f, end, value * 2f - d) * 0.5f;
 	}
 
 	public static float EaseInBackD(float start, float end, float value)
 	{
-		return 0f;
+		float s = 1.70158f;
+		return 3f * (s + 1f) * (end - start) * value * value - 2f * s * (end - start) * value;
 	}
 
 	public static float EaseOutBackD(float start, float end, float value)
 	{
-		return 0f;
+		float s = 1.70158f;
+		end -= start;
+		value -= 1f;
+		return end * ((s + 1f) * value * value + 2f * value * ((s + 1f) * value + s));
 	}
 
 	public static float EaseInOutBackD(float start, float end, float value)
 	{
-		return 0f;
+		float s = 1.70158f;
+		end -= start;
+		value /= 0.5f;
+		if (value < 1f)
+		{
+			s *= 1.525f;
+			return 0.5f * end * (s + 1f) * value * value + end * value * ((s + 1f) * value - s);
+		}
+		value -= 2f;
+		s *= 1.525f;
+		return 0.5f * end * ((s + 1f) * value * value + 2f * value * ((s + 1f) * value + s));
 	}
 
 	public static float EaseInElasticD(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		float d = 1f;
+		float p = d * 0.3f;
+		float s;
+		float a = 0f;
+		if (a == 0f || a < Mathf.Abs(end))
+		{
+			a = end;
+			s = p / 4f;
+		}
+		else
+		{
+			s = p / (2f * Mathf.PI) * Mathf.Asin(end / a);
+		}
+		float c = 2f * Mathf.PI;
+		return (0f - a) * d * c * Mathf.Cos(c * (d * (value - 1f) - s) / p) / p - 5f * NATURAL_LOG_OF_2 * a * Mathf.Sin(c * (d * (value - 1f) - s) / p) * Mathf.Pow(2f, 10f * (value - 1f) + 1f);
 	}
 
 	public static float EaseOutElasticD(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		float d = 1f;
+		float p = d * 0.3f;
+		float s;
+		float a = 0f;
+		if (a == 0f || a < Mathf.Abs(end))
+		{
+			a = end;
+			s = p * 0.25f;
+		}
+		else
+		{
+			s = p / (2f * Mathf.PI) * Mathf.Asin(end / a);
+		}
+		return a * Mathf.PI * d * Mathf.Pow(2f, 1f - 10f * value) * Mathf.Cos(2f * Mathf.PI * (d * value - s) / p) / p - 5f * NATURAL_LOG_OF_2 * a * Mathf.Pow(2f, 1f - 10f * value) * Mathf.Sin(2f * Mathf.PI * (d * value - s) / p);
 	}
 
 	public static float EaseInOutElasticD(float start, float end, float value)
 	{
-		return 0f;
+		end -= start;
+		float d = 1f;
+		float p = d * 0.3f;
+		float s;
+		float a = 0f;
+		if (a == 0f || a < Mathf.Abs(end))
+		{
+			a = end;
+			s = p / 4f;
+		}
+		else
+		{
+			s = p / (2f * Mathf.PI) * Mathf.Asin(end / a);
+		}
+		if (value < 1f)
+		{
+			value -= 1f;
+			return -5f * NATURAL_LOG_OF_2 * a * Mathf.Pow(2f, 10f * value) * Mathf.Sin(2f * Mathf.PI * (d * value - 2f) / p) - a * Mathf.PI * d * Mathf.Pow(2f, 10f * value) * Mathf.Cos(2f * Mathf.PI * (d * value - s) / p) / p;
+		}
+		value -= 1f;
+		return a * Mathf.PI * d * Mathf.Cos(2f * Mathf.PI * (d * value - s) / p) / (p * Mathf.Pow(2f, 10f * value)) - 5f * NATURAL_LOG_OF_2 * a * Mathf.Sin(2f * Mathf.PI * (d * value - s) / p) / Mathf.Pow(2f, 10f * value);
 	}
 
 	public static float SpringD(float start, float end, float value)
 	{
-		return 0f;
+		value = Mathf.Clamp01(value);
+		end -= start;
+		return end * (6f * (1f - value) / 5f + 1f) * (-2.2f * Mathf.Pow(1f - value, 1.2f) * Mathf.Sin(Mathf.PI * value * (2.5f * value * value * value + 0.2f)) + Mathf.Pow(1f - value, 2.2f) * (Mathf.PI * (2.5f * value * value * value + 0.2f) + 7.5f * Mathf.PI * value * value * value) * Mathf.Cos(Mathf.PI * value * (2.5f * value * value * value + 0.2f)) + 1f) - 6f * end * (Mathf.Pow(1f - value, 2.2f) * Mathf.Sin(Mathf.PI * value * (2.5f * value * value * value + 0.2f)) + value / 5f);
 	}
 
 	public static Function GetEasingFunction(Ease easingFunction)
 	{
-		return null;
+		switch (easingFunction)
+		{
+		case Ease.EaseInQuad:
+			return EaseInQuad;
+		case Ease.EaseOutQuad:
+			return EaseOutQuad;
+		case Ease.EaseInOutQuad:
+			return EaseInOutQuad;
+		case Ease.EaseInCubic:
+			return EaseInCubic;
+		case Ease.EaseOutCubic:
+			return EaseOutCubic;
+		case Ease.EaseInOutCubic:
+			return EaseInOutCubic;
+		case Ease.EaseInQuart:
+			return EaseInQuart;
+		case Ease.EaseOutQuart:
+			return EaseOutQuart;
+		case Ease.EaseInOutQuart:
+			return EaseInOutQuart;
+		case Ease.EaseInQuint:
+			return EaseInQuint;
+		case Ease.EaseOutQuint:
+			return EaseOutQuint;
+		case Ease.EaseInOutQuint:
+			return EaseInOutQuint;
+		case Ease.EaseInSine:
+			return EaseInSine;
+		case Ease.EaseOutSine:
+			return EaseOutSine;
+		case Ease.EaseInOutSine:
+			return EaseInOutSine;
+		case Ease.EaseInExpo:
+			return EaseInExpo;
+		case Ease.EaseOutExpo:
+			return EaseOutExpo;
+		case Ease.EaseInOutExpo:
+			return EaseInOutExpo;
+		case Ease.EaseInCirc:
+			return EaseInCirc;
+		case Ease.EaseOutCirc:
+			return EaseOutCirc;
+		case Ease.EaseInOutCirc:
+			return EaseInOutCirc;
+		case Ease.Linear:
+			return Linear;
+		case Ease.Spring:
+			return Spring;
+		case Ease.EaseInBounce:
+			return EaseInBounce;
+		case Ease.EaseOutBounce:
+			return EaseOutBounce;
+		case Ease.EaseInOutBounce:
+			return EaseInOutBounce;
+		case Ease.EaseInBack:
+			return EaseInBack;
+		case Ease.EaseOutBack:
+			return EaseOutBack;
+		case Ease.EaseInOutBack:
+			return EaseInOutBack;
+		case Ease.EaseInElastic:
+			return EaseInElastic;
+		case Ease.EaseOutElastic:
+			return EaseOutElastic;
+		case Ease.EaseInOutElastic:
+			return EaseInOutElastic;
+		default:
+			return null;
+		}
 	}
 
 	public static Function GetEasingFunctionDerivative(Ease easingFunction)
 	{
-		return null;
+		switch (easingFunction)
+		{
+		case Ease.EaseInQuad:
+			return EaseInQuadD;
+		case Ease.EaseOutQuad:
+			return EaseOutQuadD;
+		case Ease.EaseInOutQuad:
+			return EaseInOutQuadD;
+		case Ease.EaseInCubic:
+			return EaseInCubicD;
+		case Ease.EaseOutCubic:
+			return EaseOutCubicD;
+		case Ease.EaseInOutCubic:
+			return EaseInOutCubicD;
+		case Ease.EaseInQuart:
+			return EaseInQuartD;
+		case Ease.EaseOutQuart:
+			return EaseOutQuartD;
+		case Ease.EaseInOutQuart:
+			return EaseInOutQuartD;
+		case Ease.EaseInQuint:
+			return EaseInQuintD;
+		case Ease.EaseOutQuint:
+			return EaseOutQuintD;
+		case Ease.EaseInOutQuint:
+			return EaseInOutQuintD;
+		case Ease.EaseInSine:
+			return EaseInSineD;
+		case Ease.EaseOutSine:
+			return EaseOutSineD;
+		case Ease.EaseInOutSine:
+			return EaseInOutSineD;
+		case Ease.EaseInExpo:
+			return EaseInExpoD;
+		case Ease.EaseOutExpo:
+			return EaseOutExpoD;
+		case Ease.EaseInOutExpo:
+			return EaseInOutExpoD;
+		case Ease.EaseInCirc:
+			return EaseInCircD;
+		case Ease.EaseOutCirc:
+			return EaseOutCircD;
+		case Ease.EaseInOutCirc:
+			return EaseInOutCircD;
+		case Ease.Linear:
+			return LinearD;
+		case Ease.Spring:
+			return SpringD;
+		case Ease.EaseInBounce:
+			return EaseInBounceD;
+		case Ease.EaseOutBounce:
+			return EaseOutBounceD;
+		case Ease.EaseInOutBounce:
+			return EaseInOutBounceD;
+		case Ease.EaseInBack:
+			return EaseInBackD;
+		case Ease.EaseOutBack:
+			return EaseOutBackD;
+		case Ease.EaseInOutBack:
+			return EaseInOutBackD;
+		case Ease.EaseInElastic:
+			return EaseInElasticD;
+		case Ease.EaseOutElastic:
+			return EaseOutElasticD;
+		case Ease.EaseInOutElastic:
+			return EaseInOutElasticD;
+		default:
+			return null;
+		}
 	}
 }

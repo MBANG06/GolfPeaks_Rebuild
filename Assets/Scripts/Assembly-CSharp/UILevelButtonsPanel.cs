@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using LSTools;
 using UnityEngine;
-using System;
+
 public class UILevelButtonsPanel : AUICarouselElement
 {
-	public readonly AEvent<UILevelButton> OnLevelButtonSelected;
+	public readonly AEvent<UILevelButton> OnLevelButtonSelected = new AEvent<UILevelButton>();
 
-	public readonly AEvent<UILevelButton> OnLevelButtonHovered;
+	public readonly AEvent<UILevelButton> OnLevelButtonHovered = new AEvent<UILevelButton>();
 
-	public readonly AEvent<LevelData> OnLevelRequested;
+	public readonly AEvent<LevelData> OnLevelRequested = new AEvent<LevelData>();
 
 	[SerializeField]
 	private UILevelButton m_ButtonTemplate;
@@ -18,7 +18,13 @@ public class UILevelButtonsPanel : AUICarouselElement
 
 	private Dictionary<LevelData, UILevelButton> m_ActiveButtons;
 
-	private new readonly AEventBinder m_Binder;
+	private readonly AEventBinder m_Binder;
+
+	public UILevelButtonsPanel()
+	{
+		m_ActiveButtons = new Dictionary<LevelData, UILevelButton>();
+		m_Binder = new AEventBinder();
+	}
 
 	private void OnDestroy()
 	{
@@ -28,45 +34,83 @@ public class UILevelButtonsPanel : AUICarouselElement
 	public override void Initialize()
 	{
 		base.Initialize();
-		GameObject gameObject = m_ButtonTemplate.gameObject;
-		gameObject.SetActive(value: false);
+		m_ButtonTemplate.gameObject.SetActive(value: false);
 	}
 
 	public void LoadWorldLevels(LevelSelectData selectData, WorldData worldData)
 	{
+		ClearList();
+		if (worldData == null)
+		{
+			return;
+		}
+		List<LevelData> levels = worldData.Levels;
+		for (int i = 0; i < levels.Count; i++)
+		{
+			LevelData level = levels[i];
+			if (level == null)
+			{
+				continue;
+			}
+			UILevelButton button = UnityEngine.Object.Instantiate(m_ButtonTemplate, m_ButtonDir);
+			button.SetLevel(level);
+			m_Binder.Bind(button.OnSelected, HandleLevelButtonSelected);
+			m_Binder.Bind(button.OnEnter, HandleLevelButtonHovered);
+			m_Binder.Bind(button.OnLevelRequested, HandleLevelRequested);
+			button.gameObject.SetActive(value: true);
+			m_ActiveButtons.Add(level, button);
+		}
 	}
 
 	public UILevelButton GetLevelButton(LevelData level)
 	{
-		if (m_ActiveButtons != null)
+		if (m_ActiveButtons.ContainsKey(level))
 		{
-			if (!((Dictionary<object, object>)(object)m_ActiveButtons).ContainsKey((object)level))
-			{
-				return null;
-			}
-			if (m_ActiveButtons != null)
-			{
-				return (UILevelButton)((Dictionary<object, object>)(object)m_ActiveButtons)[(object)level];
-			}
+			return m_ActiveButtons[level];
 		}
-		return (UILevelButton)(object)new NullReferenceException();
+		return null;
 	}
 
 	private void ClearList()
 	{
+		foreach (UILevelButton value in m_ActiveButtons.Values)
+		{
+			UnityEngine.Object.Destroy(value.gameObject);
+		}
+		m_ActiveButtons.Clear();
 	}
 
 	private void HandleLevelButtonSelected(UIButton button)
 	{
+		UILevelButton uILevelButton = button as UILevelButton;
+		if (uILevelButton != null)
+		{
+			int touchCount = InputManager.GetTouchCount();
+			if (touchCount == 0)
+			{
+				GolfManager.PlaySFX((ESFXType)touchCount);
+			}
+			OnLevelButtonSelected.Invoke(uILevelButton);
+		}
 	}
 
 	private void HandleLevelButtonHovered(UIButton button)
 	{
+		UILevelButton uILevelButton = button as UILevelButton;
+		if (uILevelButton != null)
+		{
+			int touchCount = InputManager.GetTouchCount();
+			if (touchCount == 0)
+			{
+				GolfManager.PlaySFX((ESFXType)touchCount);
+			}
+			OnLevelButtonHovered.Invoke(uILevelButton);
+		}
 	}
 
 	private void HandleLevelRequested(LevelData data)
 	{
 		GolfManager.PlaySFX(ESFXType.LevelButtonClick);
-		((AEvent<object>)(object)OnLevelRequested).Invoke((object)data);
+		OnLevelRequested.Invoke(data);
 	}
 }

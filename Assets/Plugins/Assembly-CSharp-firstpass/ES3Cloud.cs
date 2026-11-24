@@ -49,8 +49,6 @@ public class ES3Cloud : ES3WebClass
 		[DebuggerHidden]
 		void IDisposable.Dispose()
 		{
-			//IL_002f: Expected Obj, but got I4
-			//IL_0049: Expected Obj, but got I4
 			if (_003C_003E1__state != 1)
 			{
 				object obj = _003C_003E1__state + 3;
@@ -71,7 +69,6 @@ public class ES3Cloud : ES3WebClass
 
 		bool IEnumerator.MoveNext()
 		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 			return this.MoveNext();
 		}
 
@@ -127,8 +124,6 @@ public class ES3Cloud : ES3WebClass
 		[DebuggerHidden]
 		void IDisposable.Dispose()
 		{
-			//IL_002f: Expected Obj, but got I4
-			//IL_0049: Expected Obj, but got I4
 			if (_003C_003E1__state != 1)
 			{
 				object obj = _003C_003E1__state + 3;
@@ -149,7 +144,6 @@ public class ES3Cloud : ES3WebClass
 
 		bool IEnumerator.MoveNext()
 		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 			return this.MoveNext();
 		}
 
@@ -205,8 +199,6 @@ public class ES3Cloud : ES3WebClass
 		[DebuggerHidden]
 		void IDisposable.Dispose()
 		{
-			//IL_002f: Expected Obj, but got I4
-			//IL_0049: Expected Obj, but got I4
 			if (_003C_003E1__state != 1)
 			{
 				object obj = _003C_003E1__state + 3;
@@ -227,7 +219,6 @@ public class ES3Cloud : ES3WebClass
 
 		bool IEnumerator.MoveNext()
 		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 			return this.MoveNext();
 		}
 
@@ -279,8 +270,6 @@ public class ES3Cloud : ES3WebClass
 		[DebuggerHidden]
 		void IDisposable.Dispose()
 		{
-			//IL_002f: Expected Obj, but got I4
-			//IL_0049: Expected Obj, but got I4
 			if (_003C_003E1__state != 1)
 			{
 				object obj = _003C_003E1__state + 3;
@@ -301,7 +290,6 @@ public class ES3Cloud : ES3WebClass
 
 		bool IEnumerator.MoveNext()
 		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 			return this.MoveNext();
 		}
 
@@ -355,8 +343,6 @@ public class ES3Cloud : ES3WebClass
 		[DebuggerHidden]
 		void IDisposable.Dispose()
 		{
-			//IL_002f: Expected Obj, but got I4
-			//IL_0049: Expected Obj, but got I4
 			if (_003C_003E1__state != 1)
 			{
 				object obj = _003C_003E1__state + 3;
@@ -377,7 +363,6 @@ public class ES3Cloud : ES3WebClass
 
 		bool IEnumerator.MoveNext()
 		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 			return this.MoveNext();
 		}
 
@@ -433,8 +418,6 @@ public class ES3Cloud : ES3WebClass
 		[DebuggerHidden]
 		void IDisposable.Dispose()
 		{
-			//IL_002f: Expected Obj, but got I4
-			//IL_0049: Expected Obj, but got I4
 			if (_003C_003E1__state != 1)
 			{
 				object obj = _003C_003E1__state + 3;
@@ -455,7 +438,6 @@ public class ES3Cloud : ES3WebClass
 
 		bool IEnumerator.MoveNext()
 		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 			return this.MoveNext();
 		}
 
@@ -516,7 +498,6 @@ public class ES3Cloud : ES3WebClass
 
 		bool IEnumerator.MoveNext()
 		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 			return this.MoveNext();
 		}
 
@@ -568,8 +549,6 @@ public class ES3Cloud : ES3WebClass
 		[DebuggerHidden]
 		void IDisposable.Dispose()
 		{
-			//IL_002f: Expected Obj, but got I4
-			//IL_0049: Expected Obj, but got I4
 			if (_003C_003E1__state != 1)
 			{
 				object obj = _003C_003E1__state + 3;
@@ -590,7 +569,6 @@ public class ES3Cloud : ES3WebClass
 
 		bool IEnumerator.MoveNext()
 		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 			return this.MoveNext();
 		}
 
@@ -781,7 +759,6 @@ public class ES3Cloud : ES3WebClass
 
 	public IEnumerator DownloadFile(ES3File es3File, string user, string password)
 	{
-		//IL_0017: Expected I8, but got I4
 		return DownloadFile(es3File, user, password, 0L);
 	}
 

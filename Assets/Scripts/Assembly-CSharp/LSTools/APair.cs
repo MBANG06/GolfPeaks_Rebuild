@@ -8,8 +8,8 @@ namespace LSTools
 
 		public APair(T0 first, T1 second)
 		{
-			First = default;
-			Second = default;
+			First = first;
+			Second = second;
 		}
 	}
 }

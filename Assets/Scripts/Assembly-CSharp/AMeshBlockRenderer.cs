@@ -12,6 +12,13 @@ public abstract class AMeshBlockRenderer : ABlockRenderer
 
 	public override void Initialize(ABlock block)
 	{
+		m_Block = block;
+		FindReferences();
+		if (m_Material == null)
+		{
+			m_Material = new Material(m_Renderer.material);
+			m_Renderer.material = m_Material;
+		}
 	}
 
 	private void OnValidate()
@@ -21,5 +28,9 @@ public abstract class AMeshBlockRenderer : ABlockRenderer
 
 	private void FindReferences()
 	{
+		if (m_Renderer == null)
+		{
+			m_Renderer = GetComponent<MeshRenderer>();
+		}
 	}
 }

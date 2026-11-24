@@ -77,6 +77,7 @@ public class LevelManager : AModule
 
 	protected override void HandleInitialization()
 	{
+		CurrentCards = new List<Card>();
 	}
 
 	protected override void HandleUninitialization()
@@ -91,7 +92,7 @@ public class LevelManager : AModule
 			GenerateLevel(data);
 			GenerateCards(data.Cards);
 		}
-		((AEvent<object>)(object)OnLevelLoaded).Invoke((object)CurrentLevel);
+		OnLevelLoaded.Invoke(CurrentLevel);
 	}
 
 	public void UnloadLevel(bool isReloading, bool forceUnload = false)
@@ -103,10 +104,20 @@ public class LevelManager : AModule
 
 	public void SetCurrentLevelCompleted()
 	{
+		if (CurrentLevel != null)
+		{
+			CurrentLevel.SetCompleted(true);
+		}
 	}
 
 	public void AddCard(Card card)
 	{
+		if (CurrentCards.Contains(card))
+		{
+			return;
+		}
+		CurrentCards.Add(card);
+		OnCardAdded.Invoke(card);
 	}
 
 	public void RemoveCard(Card card, bool force)
@@ -114,22 +125,32 @@ public class LevelManager : AModule
 		if (CurrentExecutedCard == card)
 		{
 			CurrentExecutedCard = null;
-			((AEvent<object>)(object)OnCurrentExecutedCardSet).Invoke((object)null);
+			OnCurrentExecutedCardSet.Invoke(null);
 		}
-		if (((List<object>)(object)CurrentCards).Remove((object)card))
+		if (CurrentCards.Remove(card))
 		{
-			((AEvent<object, bool>)(object)OnCardRemoved).Invoke((object)card, force);
+			OnCardRemoved.Invoke(card, force);
 		}
 	}
 
 	public void ClearCards(bool force)
 	{
+		if (CurrentCards != null)
+		{
+			Card[] array = new Card[CurrentCards.Count];
+			CurrentCards.CopyTo(array);
+			for (int i = 0; i < array.Length; i++)
+			{
+				RemoveCard(array[i], force);
+			}
+		}
+		CurrentExecutedCard = null;
 	}
 
 	public void SetCurrentExecutedCard(Card card)
 	{
 		CurrentExecutedCard = card;
-		((AEvent<object>)(object)OnCurrentExecutedCardSet).Invoke((object)card);
+		OnCurrentExecutedCardSet.Invoke(card);
 	}
 
 	public void AddUndo(UndoData undo)
@@ -142,18 +163,28 @@ public class LevelManager : AModule
 
 	public void UndoLastMove()
 	{
+		if (CurrentUndoStack.Count < 1)
+		{
+			GolfManager.PlaySFX(ESFXType.ButtonInvalid);
+			return;
+		}
+		Ball ball = CurrentLevel.Ball;
+		UndoData undoData = CurrentUndoStack.Pop();
+		ball.ForcePosition(undoData.PrevPosition, true);
+		ball.SetOutOfBounds(false);
+		ball.ClearActiveTrails();
+		CurrentLevel.Reset();
+		AddCard(undoData.Card);
+		OnUndoStackUpdated.Invoke();
+		OnUndoPerformed.Invoke(undoData);
+		GolfManager.PlaySFX(ESFXType.Undo);
 	}
 
 	public LevelData GetPrevLevel()
 	{
 		if (m_LevelSelectData != null)
 		{
-			Level level = CurrentLevel;
-			if (CurrentLevel != null && (object)m_LevelSelectData != null)
-			{
-				return m_LevelSelectData.GetPrevLevel(level.Data);
-			}
-			return (LevelData)(object)new NullReferenceException();
+			return m_LevelSelectData.GetPrevLevel(CurrentLevel.Data);
 		}
 		return null;
 	}
@@ -162,12 +193,7 @@ public class LevelManager : AModule
 	{
 		if (m_LevelSelectData != null)
 		{
-			Level level = CurrentLevel;
-			if (CurrentLevel != null && (object)m_LevelSelectData != null)
-			{
-				return m_LevelSelectData.GetNextLevel(level.Data);
-			}
-			return (LevelData)(object)new NullReferenceException();
+			return m_LevelSelectData.GetNextLevel(CurrentLevel.Data);
 		}
 		return null;
 	}
@@ -176,58 +202,160 @@ public class LevelManager : AModule
 	{
 		if (m_LevelSelectData != null)
 		{
-			Level level = CurrentLevel;
-			if (CurrentLevel != null && (object)m_LevelSelectData != null)
-			{
-				return m_LevelSelectData.GetNextBaseLevel(level.Data);
-			}
-			return (LevelData)(object)new NullReferenceException();
+			return m_LevelSelectData.GetNextBaseLevel(CurrentLevel.Data);
 		}
 		return null;
 	}
 
 	public WorldData GetNextWorld(WorldData data)
 	{
-		if (m_LevelSelectData != null && data != null)
+		if (m_LevelSelectData == null || data == null)
 		{
-			bool flag = data == null;
-			bool flag2 = !flag;
-			WorldData data2 = data;
-			if (!flag2)
-			{
-				Level level = CurrentLevel;
-				if (CurrentLevel == null || (object)m_LevelSelectData == null)
-				{
-					goto IL_0121;
-				}
-				WorldData world = m_LevelSelectData.GetWorld(level.Data);
-				data2 = world;
-			}
-			if ((object)m_LevelSelectData != null)
-			{
-				return m_LevelSelectData.GetNextWorld(data2);
-			}
-			goto IL_0121;
+			return null;
 		}
-		return null;
-		IL_0121:
-		return (WorldData)(object)new NullReferenceException();
+		if (data == null)
+		{
+			data = m_LevelSelectData.GetWorld(CurrentLevel.Data);
+		}
+		return m_LevelSelectData.GetNextWorld(data);
 	}
 
 	private void GenerateLevel(LevelData levelData)
 	{
+		BlockData[,] array = ParseLevelData(levelData.Level);
+		Level level = new Level();
+		level.Blocks = new ABlock[array.GetLength(0), array.GetLength(1)];
+		CurrentLevel = level;
+		level.Initialize(levelData);
+		for (int y = 0; y < level.YSize; y++)
+		{
+			for (int x = 0; x < level.XSize; x++)
+			{
+				BlockData blockData = array[x, y];
+				ABlock block = UnityEngine.Object.Instantiate(m_BlockList[blockData.Type], Transform);
+				block.Initialize(blockData, CurrentLevel);
+				CurrentLevel.SetBlock(block, x, y);
+			}
+		}
+		for (int y = 0; y < level.YSize; y++)
+		{
+			for (int x = 0; x < level.XSize; x++)
+			{
+				level.Blocks[x, y].SecondInitialization();
+			}
+		}
+		Ball ball = UnityEngine.Object.Instantiate(m_BallPrefab, Transform);
+		level.SetBall(ball);
+		CurrentUndoStack = new Stack<UndoData>();
+		TotalMoveCountInLevel = 0;
 	}
 
 	private void GenerateCards(string cardData)
 	{
+		LastAddedCardID = 0;
+		CurrentCards = new List<Card>();
+		string[] array = cardData.Split(';', StringSplitOptions.None);
+		for (int i = 0; i < array.Length; i++)
+		{
+			string[] array2 = array[i].Split(',', StringSplitOptions.None);
+			int air = ((array2.Length > 0) ? int.Parse(array2[0]) : 0);
+			int roll = ((array2.Length > 1) ? int.Parse(array2[1]) : 0);
+			AddCard(new Card(LastAddedCardID++, air, roll));
+		}
 	}
 
 	private BlockData[,] ParseLevelData(string levelData)
 	{
-		return null;
+		string[] source = levelData.Split('\n', StringSplitOptions.None);
+		List<string> list = source.Where((string s) => !string.IsNullOrEmpty(s)).ToList();
+		string[] array = list[0].Split(';', StringSplitOptions.None);
+		int num = m_BlockList.Blocks.IndexOf(m_VoidBlockPrefab);
+		string text = num.ToString();
+		StringBuilder stringBuilder = new StringBuilder();
+		stringBuilder.Append(text).Append(',').Append(-6).Append(';');
+		int num2 = array.Length + 2;
+		string value = stringBuilder.ToString();
+		stringBuilder.Remove(0, stringBuilder.Length);
+		for (int i = 0; i < num2; i++)
+		{
+			stringBuilder.Append(value);
+		}
+		string text2 = stringBuilder.ToString();
+		list.Insert(0, text2);
+		list.Add(text2);
+		int num3 = list.Count;
+		int num4 = array.Length + 2;
+		BlockData[,] array2 = new BlockData[num4, num3];
+		for (int j = 0; j < num3; j++)
+		{
+			string[] array3 = list[j].Split(';', StringSplitOptions.None);
+			List<string> list2 = array3.ToList();
+			list2.Insert(0, text);
+			list2.Add(text);
+			int num5 = ((num4 < list2.Count) ? num4 : list2.Count);
+			for (int k = 0; k < num5; k++)
+			{
+				string[] data = list2[k].Split(',', StringSplitOptions.None);
+				array2[k, j] = new BlockData(k, j, data);
+			}
+		}
+		return array2;
 	}
 
 	private void ClearLevel(bool forceClear = false)
 	{
+		if (CurrentLevel != null)
+		{
+			for (int y = 0; y < CurrentLevel.YSize; y++)
+			{
+				for (int x = 0; x < CurrentLevel.XSize; x++)
+				{
+					ABlock block = CurrentLevel.Blocks[x, y];
+					if (block != null)
+					{
+						block.Uninitialize();
+						GameObject gameObject = block.gameObject;
+						if (!forceClear)
+						{
+							UnityEngine.Object.Destroy(gameObject);
+						}
+						else
+						{
+							UnityEngine.Object.DestroyImmediate(gameObject);
+						}
+					}
+				}
+			}
+			if (CurrentLevel.Ball != null)
+			{
+				Ball ball = CurrentLevel.Ball;
+				ball.Uninitialize();
+				GameObject gameObject2 = ball.gameObject;
+				if (!forceClear)
+				{
+					UnityEngine.Object.Destroy(gameObject2);
+				}
+				else
+				{
+					UnityEngine.Object.DestroyImmediate(gameObject2);
+				}
+			}
+		}
+		CurrentLevel = null;
+		if (CurrentUndoStack != null)
+		{
+			CurrentUndoStack.Clear();
+		}
+	}
+
+	public LevelManager()
+	{
+		OnLevelLoaded = new AEvent<Level>();
+		OnLevelUnloaded = new AEvent();
+		OnCardAdded = new AEvent<Card>();
+		OnCardRemoved = new AEvent<Card, bool>();
+		OnCurrentExecutedCardSet = new AEvent<Card>();
+		OnUndoPerformed = new AEvent<UndoData>();
+		OnUndoStackUpdated = new AEvent();
 	}
 }

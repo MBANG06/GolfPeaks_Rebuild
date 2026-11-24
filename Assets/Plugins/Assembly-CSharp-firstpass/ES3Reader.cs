@@ -53,7 +53,6 @@ public abstract class ES3Reader : IDisposable
 
 			bool IEnumerator.MoveNext()
 			{
-				//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 				return this.MoveNext();
 			}
 
@@ -121,7 +120,6 @@ public abstract class ES3Reader : IDisposable
 
 			bool IEnumerator.MoveNext()
 			{
-				//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 				return this.MoveNext();
 			}
 

@@ -41,18 +41,110 @@ public static class LocalizationCodes
 
 	public static List<string> LATIN_LANGUAGES;
 
+	static LocalizationCodes()
+	{
+		LANGUAGE_ORDER = new List<string>
+		{
+			ENGLISH,
+			POLISH,
+			FRENCH,
+			GERMAN,
+			SPANISH,
+			PORTUGUESE,
+			ITALIAN,
+			DUTCH,
+			NORWEGIAN,
+			SWEDISH,
+			CZECH,
+			RUSSIAN,
+			JAPANESE,
+			CHINESE_S,
+			CHINESE_T,
+			KOREAN
+		};
+		LATIN_LANGUAGES = new List<string>
+		{
+			ENGLISH,
+			POLISH,
+			FRENCH,
+			GERMAN,
+			SPANISH,
+			PORTUGUESE,
+			ITALIAN,
+			DUTCH,
+			NORWEGIAN,
+			SWEDISH,
+			CZECH
+		};
+	}
+
 	public static string GetCodeForLanguage(SystemLanguage language)
 	{
-		return null;
+		switch (language)
+		{
+		case SystemLanguage.Chinese:
+		case SystemLanguage.ChineseSimplified:
+			return CHINESE_S;
+		case SystemLanguage.ChineseTraditional:
+			return CHINESE_T;
+		case SystemLanguage.Czech:
+			return CZECH;
+		case SystemLanguage.Dutch:
+			return DUTCH;
+		case SystemLanguage.English:
+			return ENGLISH;
+		case SystemLanguage.French:
+			return FRENCH;
+		case SystemLanguage.German:
+			return GERMAN;
+		case SystemLanguage.Italian:
+			return ITALIAN;
+		case SystemLanguage.Japanese:
+			return JAPANESE;
+		case SystemLanguage.Korean:
+			return KOREAN;
+		case SystemLanguage.Norwegian:
+			return NORWEGIAN;
+		case SystemLanguage.Polish:
+			return POLISH;
+		case SystemLanguage.Portuguese:
+			return PORTUGUESE;
+		case SystemLanguage.Russian:
+			return RUSSIAN;
+		case SystemLanguage.Spanish:
+			return SPANISH;
+		case SystemLanguage.Swedish:
+			return SWEDISH;
+		default:
+			return DEFAULT;
+		}
 	}
 
 	public static string GetPrevLanguage(string currentCode)
 	{
-		return null;
+		int num = LANGUAGE_ORDER.IndexOf(currentCode);
+		if (num == -1)
+		{
+			return DEFAULT;
+		}
+		if (num == 0)
+		{
+			return LANGUAGE_ORDER[LANGUAGE_ORDER.Count - 1];
+		}
+		return LANGUAGE_ORDER[num - 1];
 	}
 
 	public static string GetNextLanguage(string currentCode)
 	{
-		return null;
+		int num = LANGUAGE_ORDER.IndexOf(currentCode);
+		if (num == -1)
+		{
+			return DEFAULT;
+		}
+		if (num == LANGUAGE_ORDER.Count - 1)
+		{
+			return LANGUAGE_ORDER[0];
+		}
+		return LANGUAGE_ORDER[num + 1];
 	}
 }

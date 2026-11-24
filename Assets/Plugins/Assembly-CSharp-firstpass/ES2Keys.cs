@@ -50,7 +50,6 @@ public static class ES2Keys
 
 	public static Key[] KeysFromES2Type(ES2Type keyType, ES2Type valueType, Key collectionType)
 	{
-		//IL_0088: Expected Obj, but got I4
 		byte b;
 		byte b2;
 		if (valueType != null)

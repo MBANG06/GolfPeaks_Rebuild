@@ -6,6 +6,7 @@ namespace LSTools
 
 		protected override void HandleInitialization()
 		{
+			FSM = new FiniteStateMachine();
 		}
 
 		protected virtual void Update()
@@ -18,7 +19,6 @@ namespace LSTools
 
 		protected override void HandleUninitialization()
 		{
-			//IL_0033: Expected I4, but got I8
 			if (FSM != null)
 			{
 				FSM.TransitionTo(-1);

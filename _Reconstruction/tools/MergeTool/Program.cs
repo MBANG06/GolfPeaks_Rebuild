@@ -42,6 +42,11 @@ internal static class Program
             return RevertFailures(args);
         }
 
+        if (args.Contains("--list-stubs"))
+        {
+            return ListStubs(args);
+        }
+
         var skeletonFiles = Directory.EnumerateFiles(skeletonRoot, "*.cs", SearchOption.AllDirectories)
             .Where(p => !p.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
             .Where(p => Path.GetFileName(p) != "AssemblyInfo.cs")
@@ -412,6 +417,116 @@ internal static class Program
 
         Console.WriteLine($"revert-failures: files={byFile.Count} filesChanged={filesChanged} membersReverted={membersReverted} unresolved={unresolved}");
         return 0;
+    }
+
+    private static int ListStubs(string[] args)
+    {
+        string Arg(string name)
+        {
+            int i = Array.IndexOf(args, name);
+            return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+        }
+
+        string currentRoot = Arg("--current-root");
+        string stubRoot = Arg("--stub-root");
+        string outPath = Arg("--out");
+        string label = Arg("--label") ?? "stubs";
+        if (currentRoot == null || stubRoot == null)
+        {
+            Console.WriteLine("list-stubs usage: --list-stubs --current-root <dir> --stub-root <dir> --out <tsv> [--label x]");
+            return 2;
+        }
+
+        var rows = new List<string> { "file\ttype\tkind\tmember" };
+        var perFile = new Dictionary<string, int>();
+        int total = 0;
+        foreach (var currentFile in Directory.EnumerateFiles(currentRoot, "*.cs", SearchOption.AllDirectories))
+        {
+            var rel = Path.GetRelativePath(currentRoot, currentFile);
+            var stubFile = Path.Combine(stubRoot, rel);
+            if (!File.Exists(stubFile)) continue;
+
+            var curRoot = CSharpSyntaxTree.ParseText(File.ReadAllText(currentFile), path: currentFile).GetRoot();
+            var stubRootNode = CSharpSyntaxTree.ParseText(File.ReadAllText(stubFile), path: stubFile).GetRoot();
+
+            var stubIndex = new Dictionary<string, Dictionary<string, MemberDeclarationSyntax>>();
+            foreach (var td in stubRootNode.DescendantNodes().OfType<TypeDeclarationSyntax>())
+            {
+                var fn = FullTypeName(td);
+                if (fn == null) continue;
+                if (!stubIndex.TryGetValue(fn, out var map)) stubIndex[fn] = map = new Dictionary<string, MemberDeclarationSyntax>();
+                foreach (var m in td.Members)
+                {
+                    var key = KeyOf(m);
+                    if (key != null) map[key] = m;
+                }
+            }
+
+            foreach (var td in curRoot.DescendantNodes().OfType<TypeDeclarationSyntax>())
+            {
+                var fn = FullTypeName(td);
+                if (fn == null || !stubIndex.TryGetValue(fn, out var map)) continue;
+                foreach (var m in td.Members)
+                {
+                    var key = KeyOf(m);
+                    if (key == null) continue;
+                    if (!map.TryGetValue(key, out var stubMember)) continue;
+                    if (!BodiesEqual(m, stubMember)) continue;
+                    var kindName = m.Kind().ToString().Replace("Declaration", "");
+                    rows.Add(rel.Replace('\\', '/') + "\t" + fn + "\t" + kindName + "\t" + key);
+                    perFile[rel] = perFile.TryGetValue(rel, out var c) ? c + 1 : 1;
+                    total++;
+                }
+            }
+        }
+
+        if (outPath != null) File.WriteAllLines(outPath, rows, new UTF8Encoding(false));
+        Console.WriteLine($"[{label}] stub members={total} files={perFile.Count}");
+        foreach (var kv in perFile.OrderByDescending(k => k.Value).Take(30))
+            Console.WriteLine($"  {kv.Value,4}  {kv.Key}");
+        return 0;
+    }
+
+    private static bool BodiesEqual(MemberDeclarationSyntax cur, MemberDeclarationSyntax stub)
+    {
+        switch (cur)
+        {
+            case MethodDeclarationSyntax cm when stub is MethodDeclarationSyntax sm:
+                return Eq(cm.Body, sm.Body) && Eq(cm.ExpressionBody, sm.ExpressionBody);
+            case ConstructorDeclarationSyntax cc when stub is ConstructorDeclarationSyntax sc:
+                return Eq(cc.Body, sc.Body);
+            case DestructorDeclarationSyntax cd when stub is DestructorDeclarationSyntax sd:
+                return Eq(cd.Body, sd.Body) && Eq(cd.ExpressionBody, sd.ExpressionBody);
+            case OperatorDeclarationSyntax co when stub is OperatorDeclarationSyntax so:
+                return Eq(co.Body, so.Body) && Eq(co.ExpressionBody, so.ExpressionBody);
+            case ConversionOperatorDeclarationSyntax cco when stub is ConversionOperatorDeclarationSyntax sco:
+                return Eq(cco.Body, sco.Body) && Eq(cco.ExpressionBody, sco.ExpressionBody);
+            case PropertyDeclarationSyntax cp when stub is PropertyDeclarationSyntax sp:
+                return AccessorsEqual(cp.AccessorList, sp.AccessorList) && Eq(cp.ExpressionBody, sp.ExpressionBody);
+            case IndexerDeclarationSyntax ci when stub is IndexerDeclarationSyntax si:
+                return AccessorsEqual(ci.AccessorList, si.AccessorList) && Eq(ci.ExpressionBody, si.ExpressionBody);
+            case EventDeclarationSyntax ce when stub is EventDeclarationSyntax se:
+                return AccessorsEqual(ce.AccessorList, se.AccessorList);
+            default:
+                return false;
+        }
+    }
+
+    private static bool Eq(SyntaxNode a, SyntaxNode b)
+        => (a == null && b == null) || (a != null && b != null && a.ToString() == b.ToString());
+
+    private static bool AccessorsEqual(AccessorListSyntax a, AccessorListSyntax b)
+    {
+        if (a == null || b == null) return a == null && b == null;
+        if (a.Accessors.Count != b.Accessors.Count) return false;
+        for (int i = 0; i < a.Accessors.Count; i++)
+        {
+            var x = a.Accessors[i];
+            var y = b.Accessors[i];
+            if (x.Keyword.Text != y.Keyword.Text) return false;
+            if (!Eq(x.Body, y.Body) || !Eq(x.ExpressionBody, y.ExpressionBody)) return false;
+        }
+        return true;
     }
 
     private static string KeyOf(MemberDeclarationSyntax m)

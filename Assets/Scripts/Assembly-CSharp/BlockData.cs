@@ -28,11 +28,27 @@ using System;public struct BlockData
 
 	public BlockData(int x, int y, string[] data)
 	{
-		X = 0;
-		Y = 0;
-		Type = 0;
-		Elevation = 0;
-		Direction = EDirection.NW;
-		Additional = 0;
+		X = x;
+		Y = y;
+		if (data.Length == 0)
+		{
+			Type = -1;
+			Elevation = 0;
+			Direction = (EDirection)0;
+			Additional = 0;
+			return;
+		}
+		Type = int.Parse(data[0]);
+		Elevation = ((data.Length >= 2) ? int.Parse(data[1]) : 0);
+		if (data.Length > 2)
+		{
+			Direction = (EDirection)Enum.Parse(typeof(EDirection), data[2]);
+			Additional = ((data.Length >= 4) ? int.Parse(data[3]) : 0);
+		}
+		else
+		{
+			Direction = (EDirection)0;
+			Additional = 0;
+		}
 	}
 }

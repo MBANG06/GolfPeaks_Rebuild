@@ -6,6 +6,7 @@ namespace LSTools
 	{
 		public static void SetStartColor(this ParticleSystem.MainModule main, Color col)
 		{
+			main.startColor = col;
 		}
 	}
 }

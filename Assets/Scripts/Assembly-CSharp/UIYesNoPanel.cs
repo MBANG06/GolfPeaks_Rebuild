@@ -1,11 +1,12 @@
 using LSTools;
 using UnityEngine;
-using System;using UnityEngine.EventSystems;
+using UnityEngine.EventSystems;
+
 public class UIYesNoPanel : AUIPanel
 {
-	public readonly AEvent OnYesRequested;
+	public readonly AEvent OnYesRequested = new AEvent();
 
-	public readonly AEvent OnNoRequested;
+	public readonly AEvent OnNoRequested = new AEvent();
 
 	[SerializeField]
 	private UIGolfButton m_YesButton;
@@ -13,7 +14,8 @@ public class UIYesNoPanel : AUIPanel
 	[SerializeField]
 	private UIGolfButton m_NoButton;
 
-	protected override bool m_InitializeVisible 	{
+	protected override bool m_InitializeVisible
+	{
 		get
 		{
 			return false;
@@ -22,6 +24,9 @@ public class UIYesNoPanel : AUIPanel
 
 	public override void Initialize()
 	{
+		base.Initialize();
+		m_Binder.Bind(m_YesButton.OnClicked, HandleYesClicked);
+		m_Binder.Bind(m_NoButton.OnClicked, HandleNoClicked);
 	}
 
 	protected override void HandleShow()

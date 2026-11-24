@@ -80,7 +80,7 @@ namespace Agens.Stickers
 		public Texture2D AppStore 		{
 			get
 			{
-				if (~(Override ? 1u : 0u) == 0)
+				if (Override)
 				{
 					return appStore;
 				}
@@ -93,7 +93,7 @@ namespace Agens.Stickers
 		public Texture2D MessagesIpadPro2 		{
 			get
 			{
-				if (~(Override ? 1u : 0u) == 0)
+				if (Override)
 				{
 					return messagesiPadPro2;
 				}
@@ -106,7 +106,7 @@ namespace Agens.Stickers
 		public Texture2D MessagesIpad2 		{
 			get
 			{
-				if (~(Override ? 1u : 0u) == 0)
+				if (Override)
 				{
 					return messagesiPad2;
 				}
@@ -119,7 +119,7 @@ namespace Agens.Stickers
 		public Texture2D MessagesiPhone2 		{
 			get
 			{
-				if (~(Override ? 1u : 0u) == 0)
+				if (Override)
 				{
 					return messagesiPhone2;
 				}
@@ -132,7 +132,7 @@ namespace Agens.Stickers
 		public Texture2D MessagesiPhone3 		{
 			get
 			{
-				if (~(Override ? 1u : 0u) == 0)
+				if (Override)
 				{
 					return messagesiPhone3;
 				}
@@ -145,7 +145,7 @@ namespace Agens.Stickers
 		public Texture2D MessagesSmall2 		{
 			get
 			{
-				if (~(Override ? 1u : 0u) == 0)
+				if (Override)
 				{
 					return messagesSmall2;
 				}
@@ -158,7 +158,7 @@ namespace Agens.Stickers
 		public Texture2D MessagesSmall3 		{
 			get
 			{
-				if (~(Override ? 1u : 0u) == 0)
+				if (Override)
 				{
 					return messagesSmall3;
 				}
@@ -171,7 +171,7 @@ namespace Agens.Stickers
 		public Texture2D Messages2 		{
 			get
 			{
-				if (~(Override ? 1u : 0u) == 0)
+				if (Override)
 				{
 					return messages2;
 				}
@@ -184,7 +184,7 @@ namespace Agens.Stickers
 		public Texture2D Messages3 		{
 			get
 			{
-				if (~(Override ? 1u : 0u) == 0)
+				if (Override)
 				{
 					return messages3;
 				}
@@ -197,7 +197,7 @@ namespace Agens.Stickers
 		public Texture2D IPhoneSettings2 		{
 			get
 			{
-				if (~(Override ? 1u : 0u) == 0)
+				if (Override)
 				{
 					return iPhoneSettings2;
 				}
@@ -210,7 +210,7 @@ namespace Agens.Stickers
 		public Texture2D IPhoneSettings3 		{
 			get
 			{
-				if (~(Override ? 1u : 0u) == 0)
+				if (Override)
 				{
 					return iPhoneSettings3;
 				}
@@ -223,7 +223,7 @@ namespace Agens.Stickers
 		public Texture2D IPadSettings2 		{
 			get
 			{
-				if (~(Override ? 1u : 0u) == 0)
+				if (Override)
 				{
 					return iPadSettings2;
 				}

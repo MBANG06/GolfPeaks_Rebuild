@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using System.Runtime.CompilerServices;
+
 namespace LSTools
 {
 	public class UICarousel : AUIBehaviour, IBeginDragHandler, IEventSystemHandler, IDragHandler, IEndDragHandler
@@ -43,6 +43,15 @@ namespace LSTools
 
 		public bool IsDragging { get; private set; }
 
+		public UICarousel()
+		{
+			OnDragPositionUpdated = new AEvent<float>();
+			OnDragFinished = new AEvent();
+			m_WrapCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+			m_Elements = new List<AUICarouselElement>();
+			m_ElementWidth = -4f;
+		}
+
 		public override void Initialize()
 		{
 			base.Initialize();
@@ -51,45 +60,118 @@ namespace LSTools
 
 		protected void LateUpdate()
 		{
+			CheckElementWidth();
+			if (IsDirty)
+			{
+				RepositionElements();
+			}
+			UpdatePosition();
 		}
 
 		public void OnBeginDrag(PointerEventData data)
 		{
+			m_DragStartPosition = Position;
 			IsDragging = true;
 			m_DragBuffer = 0f;
-			m_DragStartPosition = Position;
 		}
 
 		public void OnDrag(PointerEventData data)
 		{
+			float drag = data.delta.x / m_ElementWidth;
+			float pos = m_DragStartPosition + m_DragBuffer - drag;
+			if (pos < 0f)
+			{
+				drag *= m_WrapCurve.Evaluate(-pos);
+			}
+			else if (pos > m_Elements.Count - 1)
+			{
+				drag *= m_WrapCurve.Evaluate(pos - (m_Elements.Count - 1));
+			}
+			m_DragBuffer -= drag;
+			float newPosition = m_DragBuffer + m_DragStartPosition;
+			SetPosition(newPosition);
+			OnDragPositionUpdated?.Invoke(newPosition);
 		}
 
 		public void OnEndDrag(PointerEventData data)
 		{
+			float drag = data.delta.x / m_ElementWidth;
+			float velocity = drag / Time.deltaTime;
+			float target;
+			if (Mathf.Abs(velocity) > DRAG_ACCEL_THRESHOLD && Mathf.Abs(velocity) != float.PositiveInfinity)
+			{
+				target = drag > 0f ? Mathf.Floor(Position) : Mathf.Ceil(Position);
+			}
+			else
+			{
+				target = Mathf.Round(Position);
+			}
+			SetTargetPosition(target);
+			OnDragPositionUpdated?.Invoke(target);
+			m_DragStartPosition = target;
+			m_DragBuffer = 0f;
+			IsDragging = false;
+			OnDragFinished?.Invoke();
 		}
 
 		public void AddElement(AUICarouselElement element)
 		{
+			if (element == null)
+			{
+				return;
+			}
+			m_Elements.Add(element);
+			Transform t = element.Transform;
+			t.SetParent(m_CarouselDir);
+			RectTransform rt = element.RectTransform;
+			if (rt == null)
+			{
+				return;
+			}
+			rt.localPosition = Vector3.zero;
+			rt.sizeDelta = Vector2.zero;
+			rt.localScale = new Vector3(1f, 1f, 0f);
+			if (m_ElementWidth == DEFAULT_WIDTH)
+			{
+				m_ElementWidth = rt.rect.width;
+			}
+			IsDirty = true;
 		}
 
 		public void RemoveElement(AUICarouselElement element)
 		{
-			if (((List<object>)(object)m_Elements).Contains((object)element))
+			if (m_Elements.Contains(element))
 			{
-				bool flag = ((List<object>)(object)m_Elements).Remove((object)element);
-				Transform transform = element.Transform;
-				transform.SetParent(null);
+				m_Elements.Remove(element);
+				Transform t = element.Transform;
+				if (t != null)
+				{
+					t.SetParent(null);
+				}
 				IsDirty = true;
 			}
 		}
 
 		public void SetPosition(float pos)
 		{
+			if (Position == pos)
+			{
+				return;
+			}
+			float max = m_Elements.Count - 1 + SCREEN_WRAP_DISTANCE;
+			float v = pos < max ? pos : max;
+			if (v < -SCREEN_WRAP_DISTANCE)
+			{
+				v = -SCREEN_WRAP_DISTANCE;
+			}
+			Position = v;
+			Vector3 cur = m_CarouselDir.localPosition;
+			m_CarouselDir.localPosition = new Vector3(-v * m_ElementWidth, cur.y, cur.z);
 		}
 
 		public void ForcePosition(float pos)
 		{
-			if (~(IsDirty ? 1u : 0u) == 0)
+			if (IsDirty)
 			{
 				RepositionElements();
 			}
@@ -99,18 +181,57 @@ namespace LSTools
 
 		public void SetTargetPosition(float target)
 		{
+			TargetPosition = Mathf.Clamp(target, 0f, m_Elements.Count - 1);
 		}
 
 		private void CheckElementWidth()
 		{
+			if (m_Elements.Count < 1)
+			{
+				return;
+			}
+			AUICarouselElement e = m_Elements[0];
+			if (e == null)
+			{
+				return;
+			}
+			RectTransform rt = e.RectTransform;
+			if (rt == null)
+			{
+				return;
+			}
+			float w = rt.rect.width;
+			if (m_ElementWidth == w)
+			{
+				return;
+			}
+			m_ElementWidth = w;
+			IsDirty = true;
+			SetPosition(Position + -0.0001f);
 		}
 
 		private void RepositionElements()
 		{
+			for (int i = 0; i < m_Elements.Count; i++)
+			{
+				AUICarouselElement e = m_Elements[i];
+				if (e == null)
+				{
+					continue;
+				}
+				Transform t = e.Transform;
+				t.localPosition = new Vector3(m_ElementWidth * i, 0f, 0f);
+			}
+			IsDirty = false;
 		}
 
 		private void UpdatePosition()
 		{
+			if (IsDragging)
+			{
+				return;
+			}
+			SetPosition(Position + (TargetPosition - Position) * 0.4f);
 		}
 	}
 }

@@ -1,6 +1,6 @@
 using LSTools;
 using UnityEngine;
-using System;
+
 public class UIGameDebugPanel : AUIPanel
 {
 	[SerializeField]
@@ -13,7 +13,8 @@ public class UIGameDebugPanel : AUIPanel
 
 	private LevelData m_TargetLevel;
 
-	protected override bool m_InitializeVisible 	{
+	protected override bool m_InitializeVisible
+	{
 		get
 		{
 			return false;
@@ -22,6 +23,16 @@ public class UIGameDebugPanel : AUIPanel
 
 	public override void Initialize()
 	{
+		base.Initialize();
+		m_LevelMgr = GolfManager.Instance.Game.LevelMgr;
+		m_Binder.Bind(GolfManager.Instance.OnDebugEnabled, HandleDebugEnabled);
+		if (GolfManager.Instance.IsDebugActive)
+		{
+			Show();
+		}
+		m_Binder.Bind(m_LevelMgr.OnLevelLoaded, HandleLevelLoaded);
+		m_Binder.Bind(m_PrevLevelButton.OnClicked, HandlePrevLevelButtonClicked);
+		m_Binder.Bind(m_NextLevelButton.OnClicked, HandleNextLevelButtonClicked);
 	}
 
 	protected override void Update()
@@ -64,9 +75,22 @@ public class UIGameDebugPanel : AUIPanel
 
 	private void LoadGameLevel(LevelData data)
 	{
+		GameFlow flow = GolfManager.Instance.Game.Flow;
+		if (flow != null)
+		{
+			m_TargetLevel = data;
+			flow.OnUnloadFinished.AddListener(HandleLevelUnloaded);
+			flow.UnloadLevel(isReloading: false);
+		}
 	}
 
 	private void HandleLevelUnloaded()
 	{
+		GameFlow flow = GolfManager.Instance.Game.Flow;
+		if (flow != null)
+		{
+			flow.OnUnloadFinished.RemoveListener(HandleLevelUnloaded);
+			flow.LoadLevel(m_TargetLevel, isRestarting: false, isFromMain: false);
+		}
 	}
 }

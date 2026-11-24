@@ -28,12 +28,13 @@ public class CreditsManager : ASceneManager
 	public AudioManager Audio 	{
 		get
 		{
-			return (AudioManager)(object)this;
+			return m_Audio;
 		}
 	}
 
 	private void Awake()
 	{
+		GolfManager.Instance.RegisterCredits(this);
 	}
 
 	private void OnDestroy()
@@ -44,6 +45,13 @@ public class CreditsManager : ASceneManager
 
 	protected override void HandleInitialization()
 	{
+		GolfManager.Instance.RegisterAudio(m_Audio);
+		if (m_UI != null)
+		{
+			m_Binder.Bind(m_UI.OnCreditsLevelTransitionFinished, HandleLevelRequested);
+			m_Binder.Bind(m_UI.OnBackRequested, HandleBackRequested);
+			AddModule(m_UI);
+		}
 	}
 
 	protected override void HandleUninitialization()
@@ -52,17 +60,41 @@ public class CreditsManager : ASceneManager
 
 	private void HandleLevelRequested(LevelData level)
 	{
+		if (level != null)
+		{
+			m_TargetLevel = level;
+			SceneManager.sceneLoaded += HandleGameSceneLoaded;
+			SceneManager.LoadSceneAsync("game");
+		}
 	}
 
 	private void HandleGameSceneLoaded(Scene scene, LoadSceneMode mode)
 	{
+		if (scene.name == "game")
+		{
+			SceneManager.sceneLoaded -= HandleGameSceneLoaded;
+			GolfManager.Instance.Game.Flow.LoadLevel(m_TargetLevel, isRestarting: false, isFromMain: true);
+		}
 	}
 
 	private void HandleBackRequested()
 	{
+		SceneManager.sceneLoaded += HandleMenuSceneLoaded;
+		SceneManager.LoadSceneAsync("menu");
 	}
 
 	private void HandleMenuSceneLoaded(Scene scene, LoadSceneMode mode)
 	{
+		if (scene.name == "menu")
+		{
+			SceneManager.sceneLoaded -= HandleMenuSceneLoaded;
+			GolfManager.Instance.Menu.Flow.HandleTransitionFromCredits();
+		}
+	}
+
+	public CreditsManager()
+	{
+		OnBackRequested = new AEvent();
+		m_Binder = new AEventBinder();
 	}
 }

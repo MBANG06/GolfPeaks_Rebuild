@@ -1,18 +1,21 @@
 using System.Collections.Generic;
 using LSTools;
 using Rewired;
-using System;using UnityEngine;using UnityEngine.SceneManagement;
+using System;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
 public class GolfManager : ASISingleton<GolfManager>
 {
-	public readonly AEvent OnDebugEnabled;
+	public readonly AEvent OnDebugEnabled = new AEvent();
 
-	public readonly AEvent OnDebugLevelUnlockEnabled;
+	public readonly AEvent OnDebugLevelUnlockEnabled = new AEvent();
 
-	protected List<AModule> m_InitializedModules;
+	protected List<AModule> m_InitializedModules = new List<AModule>();
 
-	private ControllerType m_LastControllerType;
+	private ControllerType m_LastControllerType = ControllerType.Mouse;
 
-	private readonly AEventBinder m_Binder;
+	private readonly AEventBinder m_Binder = new AEventBinder();
 
 	public const string MENU_SCENE_NAME = "menu";
 
@@ -44,13 +47,47 @@ public class GolfManager : ASISingleton<GolfManager>
 
 	public VibrationsManager Vibrations { get; private set; }
 
-	public new bool IsInitialized { get; private set; }
+	[NonSerialized]
+	private bool m_IsInitialized;
+
+	private static bool s_ApplicationIsQuitting;
+
+	public new bool IsInitialized
+	{
+		get
+		{
+			return m_IsInitialized;
+		}
+		private set
+		{
+			m_IsInitialized = value;
+		}
+	}
 
 	public bool IsDebugActive { get; private set; }
 
-	public bool IsHorizontal => false;
+	public bool IsHorizontal => PlatformManager.IsHorizontal;
 
 	public bool DEBUG_IsLevelUnlockActive { get; private set; }
+
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void ResetStaticState()
+	{
+		s_ApplicationIsQuitting = false;
+		ResetQuittingFlag();
+	}
+
+	protected override void Awake()
+	{
+		s_ApplicationIsQuitting = false;
+		base.Awake();
+	}
+
+	protected override void OnApplicationQuit()
+	{
+		s_ApplicationIsQuitting = true;
+		base.OnApplicationQuit();
+	}
 
 	private void OnDestroy()
 	{
@@ -59,11 +96,25 @@ public class GolfManager : ASISingleton<GolfManager>
 
 	public void RegisterMenu(MenuManager menu)
 	{
+		Initialize();
+		Platform?.RefreshEditorScreen();
+		if (Menu != null)
+		{
+			Menu.Uninitialize();
+		}
+		m_Binder.Unbind();
+		Menu = menu;
+		if (menu != null)
+		{
+			m_Binder.Bind(Menu.OnQuitRequested, HandleQuitRequested);
+			Menu.Initialize();
+		}
 	}
 
 	public void RegisterGame(GameManager game)
 	{
 		Initialize();
+		Platform?.RefreshEditorScreen();
 		if (Game != null)
 		{
 			Game.Uninitialize();
@@ -78,6 +129,7 @@ public class GolfManager : ASISingleton<GolfManager>
 	public void RegisterCredits(CreditsManager credits)
 	{
 		Initialize();
+		Platform?.RefreshEditorScreen();
 		if (Credits != null)
 		{
 			Credits.Uninitialize();
@@ -106,28 +158,40 @@ public class GolfManager : ASISingleton<GolfManager>
 	{
 		IsInitialized = false;
 		Scene activeScene = SceneManager.GetActiveScene();
-		Scene scene = default;
-		int buildIndex = scene.buildIndex;
-		SceneManager.LoadScene(buildIndex);
+		SceneManager.LoadScene(activeScene.buildIndex);
 	}
 
 	public new void Initialize()
 	{
+		Debug.Log("Golf Manager Initialize " + IsInitialized);
+		if (IsInitialized)
+		{
+			return;
+		}
+		InitializeLocalization();
+		GameObject gameObject = new GameObject("Platform");
+		Platform = gameObject.AddComponent<PlatformManager>();
+		Platform.transform.SetParent(base.transform);
+		Platform.Initialize();
+		Vibrations = new VibrationsManager();
+		Vibrations.Initialize();
+		Save = new SaveManager();
+		Options = new OptionsManager(Save);
+		Achievements = new AchievementManager();
+		License = new LicenseManager(Save);
+		IsInitialized = true;
 	}
 
 	private void Update()
 	{
-		//IL_0040: Expected Obj, but got I4
-		if (~(IsInitialized ? 1u : 0u) == 0)
+		if (IsInitialized)
 		{
 			ControllerType lastActiveControllerType = InputManager.GetLastActiveControllerType();
 			if (lastActiveControllerType != m_LastControllerType)
 			{
-				object obj = lastActiveControllerType - 1;
-				bool flag = obj == null;
-				CursorLockMode lockState = ((!flag) ? CursorLockMode.Locked : CursorLockMode.None);
-				Cursor.lockState = lockState;
-				Cursor.visible = flag;
+				bool showCursor = lastActiveControllerType != ControllerType.Joystick;
+				Cursor.lockState = (showCursor ? CursorLockMode.None : CursorLockMode.Locked);
+				Cursor.visible = showCursor;
 			}
 			m_LastControllerType = lastActiveControllerType;
 		}
@@ -148,7 +212,7 @@ public class GolfManager : ASISingleton<GolfManager>
 
 	public new void Uninitialize()
 	{
-		if (~(IsInitialized ? 1u : 0u) == 0)
+		if (IsInitialized)
 		{
 			ClearModules();
 			Save.Uninitialize();
@@ -164,6 +228,7 @@ public class GolfManager : ASISingleton<GolfManager>
 
 	private void InitializeLocalization()
 	{
+		LocalizationManager.Read("Assets/Resources/Localization");
 	}
 
 	public void ClearSaveDataAndReloadGame()
@@ -174,6 +239,11 @@ public class GolfManager : ASISingleton<GolfManager>
 
 	protected void AddModule(AModule module)
 	{
+		if (module != null)
+		{
+			module.Initialize();
+			m_InitializedModules.Add(module);
+		}
 	}
 
 	private void RemoveModule(AModule module, bool isClearing = false)
@@ -183,21 +253,46 @@ public class GolfManager : ASISingleton<GolfManager>
 			module.Uninitialize();
 			if (!isClearing)
 			{
-				bool flag = ((List<object>)(object)m_InitializedModules).Remove((object)module);
+				m_InitializedModules.Remove(module);
 			}
 		}
 	}
 
 	private void ClearModules()
 	{
+		for (int i = m_InitializedModules.Count - 1; i >= 0; i--)
+		{
+			AModule module = m_InitializedModules[i];
+			if (module != null)
+			{
+				RemoveModule(module, true);
+			}
+		}
+		m_InitializedModules.Clear();
 	}
 
 	public static void PlaySFX(ESFXType type)
 	{
+		if (s_ApplicationIsQuitting)
+		{
+			return;
+		}
+		if (Instance != null && Instance.Audio != null)
+		{
+			Instance.Audio.PlaySFX(type);
+		}
 	}
 
 	public static void StopSFX(ESFXType type)
 	{
+		if (s_ApplicationIsQuitting)
+		{
+			return;
+		}
+		if (Instance != null && Instance.Audio != null)
+		{
+			Instance.Audio.StopSFX(type);
+		}
 	}
 
 	public void DEBUG_SetActive()

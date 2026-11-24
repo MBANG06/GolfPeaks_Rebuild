@@ -1,9 +1,10 @@
+using System;
 using LSTools;
 using Rewired;
-using System;
+
 public class PlayForceUndoState : AGameState
 {
-	public readonly AEvent OnFinished;
+	public readonly AEvent OnFinished = new AEvent();
 
 	private ABlock m_InitialPosition;
 
@@ -16,12 +17,17 @@ public class PlayForceUndoState : AGameState
 	private UITopPanel m_TopPanel;
 
 	public PlayForceUndoState()
-		: base(EGameStateID.MenuLevelSelect)
+		: base(EGameStateID.PlayForceUndo)
 	{
 	}
 
 	protected override void HandleEnter(AState prevState)
 	{
+		GameUIManager uI = GolfManager.Instance.Game.UI;
+		m_TopPanel = uI.TopPanel;
+		m_TutorialPanel = uI.TutorialPanel;
+		m_Binder.Bind(m_TopPanel.OnUndoClicked, HandleUndoClicked);
+		m_TutorialPanel.SetUndoPanelVisibility(true);
 	}
 
 	protected override void HandleUpdate()
@@ -32,6 +38,9 @@ public class PlayForceUndoState : AGameState
 
 	protected override void HandleLeave(AState nextState)
 	{
+		m_Binder.Unbind();
+		m_TutorialPanel.SetUndoPanelVisibility(false);
+		m_Binder.Unbind(m_TopPanel.OnUndoClicked, HandleUndoClicked);
 	}
 
 	private void UpdateInput()
@@ -46,6 +55,10 @@ public class PlayForceUndoState : AGameState
 
 	private void UpdateUndoInput(Player player)
 	{
+		if (player != null && (player.GetButtonDown(InputManager.ACT_B) || player.GetButtonDown(InputManager.ACT_UNDO)))
+		{
+			OnFinished.Invoke();
+		}
 	}
 
 	private void HandleUndoClicked()

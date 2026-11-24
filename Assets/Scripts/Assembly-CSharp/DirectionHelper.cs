@@ -4,22 +4,26 @@ public static class DirectionHelper
 {
 	public static EDirection GetReverseDirection(EDirection dir)
 	{
-		return EDirection.NW;
+		return dir switch
+		{
+			EDirection.NE => EDirection.SW, 
+			EDirection.SE => EDirection.NW, 
+			EDirection.SW => EDirection.NE, 
+			_ => EDirection.SE
+		};
 	}
 
 	public static EDirection GetDirectionFromVector(Vector2 v)
 	{
-		object obj = default;
-		object obj2 = default;
-		if ((nint)obj > 0)
+		if (v.x > 0f)
 		{
-			if ((nint)obj2 > 0)
+			if (v.y > 0f)
 			{
 				return EDirection.NE;
 			}
 			return EDirection.SE;
 		}
-		if ((nint)obj2 > 0)
+		if (v.y > 0f)
 		{
 			return EDirection.NW;
 		}
@@ -28,6 +32,6 @@ public static class DirectionHelper
 
 	public static EDirection GetRotatedDirection(EDirection dir, EDirection mod)
 	{
-		return EDirection.NW;
+		return (EDirection)(((int)dir + (int)mod) % 4);
 	}
 }

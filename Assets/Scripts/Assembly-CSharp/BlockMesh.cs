@@ -9,9 +9,25 @@ public class BlockMesh : CachedMonoBehaviour
 
 	public void Initialize(ABlock block, Level level)
 	{
+		for (int i = 0; i < m_Renderers.Count; i++)
+		{
+			ABlockRenderer aBlockRenderer = m_Renderers[i];
+			if (aBlockRenderer != null)
+			{
+				aBlockRenderer.Initialize(block);
+			}
+		}
 	}
 
 	public void Uninitialize()
 	{
+		for (int i = 0; i < m_Renderers.Count; i++)
+		{
+			ABlockRenderer aBlockRenderer = m_Renderers[i];
+			if (aBlockRenderer != null)
+			{
+				aBlockRenderer.Uninitialize();
+			}
+		}
 	}
 }

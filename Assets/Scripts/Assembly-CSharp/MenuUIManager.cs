@@ -41,7 +41,7 @@ public class MenuUIManager : AUIManager
 		}
 	}
 
-	public AUIMainMenuPanel CurrentPanel => null;
+	public AUIMainMenuPanel CurrentPanel => GolfManager.Instance.IsHorizontal ? (AUIMainMenuPanel)m_HorizontalPanel : (AUIMainMenuPanel)m_VerticalPanel;
 
 	public UIMenuMainPanel MainPanel 	{
 		get
@@ -101,9 +101,24 @@ public class MenuUIManager : AUIManager
 
 	private void PrepareMainPanel()
 	{
+		bool isHorizontal = GolfManager.Instance.IsHorizontal;
+		if (m_HorizontalPanel != null)
+		{
+			m_HorizontalPanel.SetVisibility(isHorizontal, force: false);
+		}
+		if (m_VerticalPanel != null)
+		{
+			m_VerticalPanel.SetVisibility(!isHorizontal, force: false);
+		}
+		ReparentMainPanel(isHorizontal);
 	}
 
 	private void ReparentMainPanel(bool isHorizontal)
 	{
+		AUIMainMenuPanel dirPanel = (isHorizontal ? (AUIMainMenuPanel)m_HorizontalPanel : (AUIMainMenuPanel)m_VerticalPanel);
+		RectTransform mainPanelDir = dirPanel.MainPanelDir;
+		m_MainPanel.Transform.SetParent(mainPanelDir);
+		m_MainPanel.Transform.SetAsFirstSibling();
+		m_MainPanel.ResizeAfterReparenting();
 	}
 }

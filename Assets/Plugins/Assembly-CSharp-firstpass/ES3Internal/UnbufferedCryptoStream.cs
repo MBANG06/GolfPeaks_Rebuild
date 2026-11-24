@@ -16,18 +16,28 @@ namespace ES3Internal
 
 		public UnbufferedCryptoStream(Stream stream, bool isReadStream, string password, int bufferSize, EncryptionAlgorithm alg)
 		{
+			this.stream = stream;
+			this.isReadStream = isReadStream;
+			this.password = password;
+			this.bufferSize = bufferSize;
+			this.alg = alg;
+			if (isReadStream && alg != null && stream != null)
+			{
+				alg.Decrypt(stream, this, password, bufferSize);
+				Position = 0L;
+			}
 		}
 
 		protected override void Dispose(bool disposing)
 		{
-			//IL_0016: Expected Obj, but got I4
-			bool flag = (byte)(~(isReadStream ? 1u : 0u)) != 0;
-			object obj = !flag;
-			if (obj == null)
+			if (!isReadStream && alg != null && stream != null)
 			{
 				alg.Encrypt(this, stream, password, bufferSize);
 			}
-			stream.Dispose();
+			if (stream != null)
+			{
+				stream.Dispose();
+			}
 			base.Dispose(disposing);
 		}
 	}

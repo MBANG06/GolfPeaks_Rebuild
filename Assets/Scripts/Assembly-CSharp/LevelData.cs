@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-using System;using LSTools;
+
 [CreateAssetMenu(fileName = "NewLevel", menuName = "GolfPeaks/New Level", order = 2)]
 public class LevelData : ScriptableObject
 {
@@ -47,18 +47,36 @@ public class LevelData : ScriptableObject
 
 	public LevelData()
 	{
+		OverrideLevelName = string.Empty;
+		UnlockAchievementName = string.Empty;
+		HorizontalCameraData = new LevelCameraData();
+		VerticalCameraData = new LevelCameraData();
+		VerticalIPXCameraData = new LevelCameraData();
+		ThumbnailCameraData = new LevelCameraData();
+		UnlockRequiredLevels = new List<LevelData>();
 	}
 
 	public LevelData(LevelData data)
 	{
+		OverrideLevelName = string.Empty;
+		UnlockAchievementName = string.Empty;
+		HorizontalCameraData = new LevelCameraData();
+		VerticalCameraData = new LevelCameraData();
+		VerticalIPXCameraData = new LevelCameraData();
+		ThumbnailCameraData = new LevelCameraData();
+		UnlockRequiredLevels = new List<LevelData>();
+		Copy(data);
 	}
 
 	public void Copy(LevelData data)
 	{
 		ParentWorld = data.ParentWorld;
 		Level = data.Level;
+		Cards = data.Cards;
 		HorizontalCameraData = data.HorizontalCameraData;
+		VerticalCameraData = data.VerticalCameraData;
 		VerticalIPXCameraData = data.VerticalIPXCameraData;
+		ThumbnailCameraData = data.ThumbnailCameraData;
 		IsAlwaysUnlocked = data.IsAlwaysUnlocked;
 		PreviousLevelUnlocks = data.PreviousLevelUnlocks;
 		UnlockRequiredLevels = data.UnlockRequiredLevels;
@@ -67,21 +85,74 @@ public class LevelData : ScriptableObject
 
 	public string GetDisplayName()
 	{
-		return null;
+		string text = base.name;
+		if (ParentWorld != null)
+		{
+			int num = ParentWorld.Levels.IndexOf(this) + 1;
+			text = string.Format(DISPLAY_FORMAT, ParentWorld.Index, num);
+		}
+		if (!string.IsNullOrEmpty(OverrideLevelName))
+		{
+			text = OverrideLevelName;
+		}
+		return text;
 	}
 
 	public bool IsCompleted()
 	{
-		return false;
+		SaveManager save = GolfManager.Instance.Save;
+		if (save == null)
+		{
+			return false;
+		}
+		return save.IsLevelCompleted(this);
 	}
 
 	public bool IsUnlocked()
 	{
+		GolfManager instance = GolfManager.Instance;
+		if (IsAlwaysUnlocked)
+		{
+			return true;
+		}
+		if (instance.Options.DEBUG_UnlockAll)
+		{
+			return true;
+		}
+		SaveManager save = instance.Save;
+		if (save.IsLevelCompleted(this))
+		{
+			return true;
+		}
+		if (PreviousLevelUnlocks && ParentWorld != null)
+		{
+			LevelData previousLevel = ParentWorld.GetPreviousLevel(this);
+			if (previousLevel != null && save.IsLevelCompleted(previousLevel))
+			{
+				return true;
+			}
+		}
+		if (UnlockRequiredLevels != null && UnlockRequiredLevels.Count > 0)
+		{
+			LevelData levelData = UnlockRequiredLevels[0];
+			if (levelData != null && save.IsLevelCompleted(levelData))
+			{
+				return true;
+			}
+		}
 		return false;
 	}
 
 	public WorldPaletteData GetPalette()
 	{
+		if (OverridePalette != null)
+		{
+			return OverridePalette;
+		}
+		if (ParentWorld != null)
+		{
+			return ParentWorld.Palette;
+		}
 		return null;
 	}
 }

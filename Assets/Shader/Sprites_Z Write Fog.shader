@@ -1,54 +1,86 @@
-Shader "Sprites/Z Write Fog" {
-	Properties {
-		_Color ("Tint", Vector) = (1,1,1,1)
+Shader "Sprites/Z Write Fog"
+{
+	Properties
+	{
+		_Color ("Tint", Color) = (1,1,1,1)
 		[MaterialToggle] PixelSnap ("Pixel snap", Float) = 0
-		[HideInInspector] _RendererColor ("RendererColor", Vector) = (1,1,1,1)
+		[HideInInspector] _RendererColor ("RendererColor", Color) = (1,1,1,1)
 		[HideInInspector] _Flip ("Flip", Vector) = (1,1,1,1)
 		[PerRendererData] _AlphaTex ("External Alpha", 2D) = "white" {}
 		[PerRendererData] _EnableExternalAlpha ("Enable External Alpha", Float) = 0
-		_FogColor ("Fog Color", Vector) = (0.74,0.92,0.87,1)
+		_FogColor ("Fog Color", Color) = (0.74,0.92,0.87,1)
 		_FogStart ("Fog Start", Float) = 0
 		_FogFade ("Fog Fade", Float) = 1
 	}
-	//DummyShaderTextExporter
-	SubShader{
-		Tags { "RenderType"="Opaque" }
-		LOD 200
+
+	SubShader
+	{
+		Tags
+		{
+			"Queue"="Transparent"
+			"IgnoreProjector"="True"
+			"RenderType"="TransparentCutout"
+			"PreviewType"="Plane"
+			"CanUseSpriteAtlas"="True"
+		}
+
+		Cull Off
+		Lighting Off
+		ZWrite On
+		ZTest LEqual
+		Blend One OneMinusSrcAlpha
 
 		Pass
 		{
-			HLSLPROGRAM
+			CGPROGRAM
 			#pragma vertex vert
 			#pragma fragment frag
+			#pragma target 2.0
+			#pragma multi_compile_instancing
+			#pragma multi_compile_local _ PIXELSNAP_ON
+			#pragma multi_compile _ ETC1_EXTERNAL_ALPHA
+			#include "UnitySprites.cginc"
 
-			float4x4 unity_ObjectToWorld;
-			float4x4 unity_MatrixVP;
-
-			struct Vertex_Stage_Input
+			struct v2f_fog
 			{
-				float4 pos : POSITION;
+				float4 vertex : SV_POSITION;
+				fixed4 color : COLOR;
+				float2 texcoord : TEXCOORD0;
+				float4 worldPos : TEXCOORD1;
+				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
-			struct Vertex_Stage_Output
-			{
-				float4 pos : SV_POSITION;
-			};
+			fixed4 _FogColor;
+			float _FogStart;
+			float _FogFade;
 
-			Vertex_Stage_Output vert(Vertex_Stage_Input input)
+			v2f_fog vert(appdata_t IN)
 			{
-				Vertex_Stage_Output output;
-				output.pos = mul(unity_MatrixVP, mul(unity_ObjectToWorld, input.pos));
-				return output;
+				v2f_fog OUT;
+				UNITY_SETUP_INSTANCE_ID(IN);
+				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
+
+				OUT.vertex = UnityFlipSprite(IN.vertex, _Flip);
+				OUT.vertex = UnityObjectToClipPos(OUT.vertex);
+				OUT.texcoord = IN.texcoord;
+				OUT.color = IN.color * _Color * _RendererColor;
+				OUT.worldPos = mul(unity_ObjectToWorld, IN.vertex);
+
+				#ifdef PIXELSNAP_ON
+				OUT.vertex = UnityPixelSnap(OUT.vertex);
+				#endif
+
+				return OUT;
 			}
 
-			float4 _Color;
-
-			float4 frag(Vertex_Stage_Output input) : SV_TARGET
+			fixed4 frag(v2f_fog IN) : SV_Target
 			{
-				return _Color; // RGBA
+				fixed4 c = SampleSpriteTexture(IN.texcoord) * IN.color;
+				c.rgb *= c.a;
+				float fogFactor = smoothstep(0.0, 1.0, (IN.worldPos.y - _FogStart) / _FogFade);
+				return lerp(_FogColor, c, fogFactor);
 			}
-
-			ENDHLSL
+			ENDCG
 		}
 	}
 }

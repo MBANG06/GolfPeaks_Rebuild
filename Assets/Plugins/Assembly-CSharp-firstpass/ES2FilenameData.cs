@@ -108,14 +108,12 @@ public struct ES2FilenameData
 
 	public bool IsURL()
 	{
-		//IL_0010: Expected Obj, but got I4
 		object obj = pathType - 2;
 		return obj == null;
 	}
 
 	public bool IsFolder()
 	{
-		//IL_0010: Expected Obj, but got I4
 		object obj = pathType - 1;
 		return obj == null;
 	}

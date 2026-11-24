@@ -9,11 +9,16 @@ using UnityEngine;public class QuicksandResetMoveAction : AResetMoveAction
 		}
 	}
 
-	protected override float m_RollDuration => 0f;
+	protected override float m_RollDuration => 1.2f;
 
 	public QuicksandResetMoveAction(ABlock block, Ball ball)
-		: base(null, null)
+		: base(block, ball)
 	{
+		m_FromRoot = block.GetBallRootMidPosition();
+		m_ToRoot = block.GetBallRootMidPosition();
+		m_ToRoot.y -= m_HeightDiff;
+		m_ElevationRange = Vector2.zero;
+		m_QuicksandBlock = block as QuicksandBlock;
 	}
 
 	public override void HandleStart()

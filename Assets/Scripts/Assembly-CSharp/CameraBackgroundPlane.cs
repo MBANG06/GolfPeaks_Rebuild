@@ -18,10 +18,7 @@ public class CameraBackgroundPlane : CachedMonoBehaviour
 
 	public void Initialize()
 	{
-		Transform transform = Transform;
-		Vector3 localPosition = transform.localPosition;
-		Vector3 initialPosition = default;
-		m_InitialPosition = initialPosition;
+		m_InitialPosition = Transform.localPosition;
 	}
 
 	public void UpdatePosition(CameraController cam)
@@ -35,5 +32,9 @@ public class CameraBackgroundPlane : CachedMonoBehaviour
 
 	private void FindReferences()
 	{
+		if (m_Renderer == null)
+		{
+			m_Renderer = GetComponent<SpriteRenderer>();
+		}
 	}
 }

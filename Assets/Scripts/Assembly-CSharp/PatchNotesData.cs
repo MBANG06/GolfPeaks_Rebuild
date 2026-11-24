@@ -10,4 +10,11 @@ public class PatchNotesData : ScriptableObject
 
 	[Multiline(5)]
 	public string KnownIssues;
+
+	public PatchNotesData()
+	{
+		VersionNumber = 1;
+		Notes = string.Empty;
+		KnownIssues = string.Empty;
+	}
 }

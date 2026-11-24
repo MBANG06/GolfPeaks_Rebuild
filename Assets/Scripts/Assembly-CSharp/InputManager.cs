@@ -68,47 +68,79 @@ public static class InputManager
 
 	private const float INPUT_REPEAT_DELAY = 0.2f;
 
-	private static float m_InputTime;
+	private static float m_InputTime = -1f;
 
 	private static float m_LastDir;
 
 	public static Player GetRewiredPlayer()
 	{
-		ReInput.PlayerHelper players = ReInput.players;
-		if (players != null)
-		{
-			return players.GetPlayer(0);
-		}
-		return (Player)(object)new NullReferenceException();
+		return ReInput.players.GetPlayer(0);
 	}
 
 	public static ControllerType GetLastActiveControllerType()
 	{
-		return ControllerType.Keyboard;
+		return ReInput.controllers.GetLastActiveControllerType();
 	}
 
 	public static int GetTouchCount()
 	{
-		return 0;
+		return ReInput.touch.touchCount;
 	}
 
 	public static bool GetUILeftDirInput()
 	{
-		return false;
+		return GetUIDirInput(ACT_UI_LEFT, -1f);
 	}
 
 	public static bool GetUIRightDirInput()
 	{
-		return false;
+		return GetUIDirInput(ACT_UI_RIGHT, 1f);
 	}
 
 	private static bool GetUIDirInput(string kbmAction, float dir)
 	{
+		Player rewiredPlayer = GetRewiredPlayer();
+		if (rewiredPlayer.GetButtonRepeating(kbmAction))
+		{
+			m_InputTime = Time.time;
+			m_LastDir = dir;
+			return true;
+		}
+		if (m_LastDir == dir && Time.time - m_InputTime < INPUT_REPEAT_DELAY)
+		{
+			return false;
+		}
+		float axisRaw = rewiredPlayer.GetAxisRaw(ACT_UI_HOR);
+		if (Mathf.Abs(axisRaw) > STICK_DEADZONE)
+		{
+			float num = ((axisRaw >= 0f) ? 1f : (-1f));
+			if (num == dir)
+			{
+				m_InputTime = Time.time;
+				m_LastDir = dir;
+				return true;
+			}
+		}
 		return false;
 	}
 
 	public static EDirection GetLStickDirection()
 	{
-		return EDirection.NW;
+		Player rewiredPlayer = GetRewiredPlayer();
+		if (rewiredPlayer == null)
+		{
+			return EDirection.None;
+		}
+		float axis = rewiredPlayer.GetAxis(ACT_LSTICK_HOR);
+		float axis2 = rewiredPlayer.GetAxis(ACT_LSTICK_VER);
+		if (Mathf.Abs(axis) > STICK_DEADZONE || Mathf.Abs(axis2) > STICK_DEADZONE)
+		{
+			if (axis > 0f)
+			{
+				return (axis2 < 0f) ? EDirection.SE : EDirection.NE;
+			}
+			return (axis2 < 0f) ? EDirection.SW : EDirection.NW;
+		}
+		return EDirection.None;
 	}
 }

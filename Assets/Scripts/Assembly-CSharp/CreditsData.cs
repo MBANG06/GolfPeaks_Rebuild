@@ -35,6 +35,19 @@ public class CreditsData : ScriptableObject
 
 	public string GetAllCredits()
 	{
-		return null;
+		StringBuilder stringBuilder = new StringBuilder();
+		stringBuilder.Append(Developers.GetCredits());
+		stringBuilder.Append(Music.GetCredits());
+		stringBuilder.Append(Sound.GetCredits());
+		stringBuilder.Append(Tools.GetCredits());
+		stringBuilder.Append(AdditionalProduction.GetCredits());
+		stringBuilder.Append(AdditionalArt.GetCredits());
+		stringBuilder.Append(PromoArt.GetCredits());
+		stringBuilder.Append(Localization.GetCredits());
+		stringBuilder.Append(Testers.GetCredits());
+		stringBuilder.Append(Special.GetCredits());
+		stringBuilder.Append(Cats.GetCredits());
+		stringBuilder.Append(Assets.GetCredits());
+		return stringBuilder.ToString();
 	}
 }

@@ -4,7 +4,28 @@ using System;using System.Runtime.CompilerServices;using UnityEngine;namespace L
 	{
 		private static T m_Instance;
 
-		public static T Instance => null;
+		private static bool m_ApplicationIsQuitting;
+
+		public static T Instance
+		{
+			get
+			{
+				if (m_ApplicationIsQuitting)
+				{
+					return null;
+				}
+				if (m_Instance == null)
+				{
+					GameObject gameObject = new GameObject(typeof(T).Name);
+					m_Instance = gameObject.AddComponent<T>();
+					if (m_Instance != null && !m_Instance.IsInitialized)
+					{
+						m_Instance.Initialize();
+					}
+				}
+				return m_Instance;
+			}
+		}
 
 		protected virtual bool m_DontDestroyOnLoad 		{
 			get
@@ -14,20 +35,42 @@ using System;using System.Runtime.CompilerServices;using UnityEngine;namespace L
 		}
 
 		public bool IsInitialized { get; protected set; }
-		protected virtual void Awake()
+		protected static void ResetQuittingFlag()
 		{
+			m_ApplicationIsQuitting = false;
 		}
 
-		private void OnApplicationQuit()
+		protected virtual void Awake()
 		{
+			m_ApplicationIsQuitting = false;
+			if (m_Instance == null)
+			{
+				m_Instance = (T)this;
+			}
+			if (m_DontDestroyOnLoad)
+			{
+				UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
+			}
+		}
+
+		protected virtual void OnApplicationQuit()
+		{
+			m_ApplicationIsQuitting = true;
+			Uninitialize();
 		}
 
 		private void OnDestroy()
 		{
+			Uninitialize();
 		}
 
 		protected void Initialize()
 		{
+			if (!IsInitialized)
+			{
+				HandleInitialization();
+				IsInitialized = true;
+			}
 		}
 
 		protected virtual void HandleInitialization()
@@ -36,6 +79,11 @@ using System;using System.Runtime.CompilerServices;using UnityEngine;namespace L
 
 		protected void Uninitialize()
 		{
+			if (IsInitialized)
+			{
+				HandleUninitialization();
+				IsInitialized = false;
+			}
 		}
 
 		protected virtual void HandleUninitialization()

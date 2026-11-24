@@ -49,7 +49,7 @@ public class UIMenuCreditsPanel : AUIPanel
 
 	private const float DEFAULT_SCROLL_SPEED = 50f;
 
-	private const float MAX_SCROLL_SPEED = 1500f;
+	private const float MAX_SCROLL_SPEED = 1450f;
 
 	private float m_scrollSpeed;
 
@@ -88,7 +88,7 @@ public class UIMenuCreditsPanel : AUIPanel
 	protected override void Update()
 	{
 		base.Update();
-		if (~(m_Autoscroll ? 1u : 0u) == 0)
+		if (m_Autoscroll)
 		{
 			UpdateScroll();
 		}
@@ -102,14 +102,65 @@ public class UIMenuCreditsPanel : AUIPanel
 
 	private void PrepareCredits()
 	{
+		if (m_CreditsData == null)
+		{
+			return;
+		}
+		if (!string.IsNullOrEmpty(m_PrevLanguage) && m_PrevLanguage == LocalizationManager.Language)
+		{
+			return;
+		}
+		ClearCredits();
+		InstantiateBlock(m_CreditsData.Developers.GetCredits());
+		InstantiateSection(m_CreditsData.Music);
+		InstantiateSection(m_CreditsData.Sound);
+		InstantiateSection(m_CreditsData.Tools);
+		InstantiateSection(m_CreditsData.AdditionalProduction);
+		InstantiateSection(m_CreditsData.AdditionalArt);
+		InstantiateSection(m_CreditsData.PromoArt);
+		InstantiateSection(m_CreditsData.Localization);
+		InstantiateSection(m_CreditsData.Testers);
+		InstantiateSection(m_CreditsData.Special);
+		InstantiateSection(m_CreditsData.Cats);
+		InstantiateSection(m_CreditsData.Assets);
+		InstantiateBlock("\n");
+		InstantiateSectionName(m_CreditsData.AndYou.Name);
+		InstantiateBlock("\n");
+		InstantiateSpecialLevelButton();
+		InstantiateBlock("\n");
+		m_PrevLanguage = LocalizationManager.Language;
 	}
 
 	private void InstantiateSectionName(string key)
 	{
+		if (m_SectionNameTemplate == null)
+		{
+			return;
+		}
+		if (string.IsNullOrEmpty(key))
+		{
+			return;
+		}
+		LocalizedTMP_Text localizedTMP_Text = Instantiate(m_SectionNameTemplate, m_CreditsDir);
+		localizedTMP_Text.SetKey(key);
+		localizedTMP_Text.gameObject.SetActive(value: true);
+		m_CreditsObjects.Add(localizedTMP_Text.gameObject);
 	}
 
 	private void InstantiateBlock(string text)
 	{
+		if (m_BlockTemplate == null)
+		{
+			return;
+		}
+		if (string.IsNullOrEmpty(text))
+		{
+			return;
+		}
+		TMP_Text tMP_Text = Instantiate(m_BlockTemplate, m_CreditsDir);
+		tMP_Text.text = text;
+		tMP_Text.gameObject.SetActive(value: true);
+		m_CreditsObjects.Add(tMP_Text.gameObject);
 	}
 
 	private void InstantiateSection(ACreditsSection section)
@@ -124,40 +175,103 @@ public class UIMenuCreditsPanel : AUIPanel
 
 	private void InstantiateSpecialLevelButton()
 	{
+		if (m_LevelButtonContainer == null || m_LevelButtonTemplate == null || m_SpecialLevelData == null)
+		{
+			return;
+		}
+		RectTransform rectTransform = Instantiate(m_LevelButtonContainer, m_CreditsDir);
+		rectTransform.gameObject.SetActive(value: true);
+		m_CreditsObjects.Add(rectTransform.gameObject);
+		UILevelButton uILevelButton = Instantiate(m_LevelButtonTemplate, rectTransform);
+		uILevelButton.Initialize();
+		uILevelButton.SetLevel(m_SpecialLevelData);
+		m_Binder.Bind(uILevelButton.OnEnter, HandleLevelButtonSelected);
+		m_Binder.Bind(uILevelButton.OnSelected, HandleLevelButtonSelected);
+		m_Binder.Bind(uILevelButton.OnLevelRequested, HandleLevelRequested);
+		uILevelButton.gameObject.SetActive(value: true);
+		RectTransform rectTransform2 = uILevelButton.RectTransform;
+		rectTransform2.sizeDelta = new Vector2(300f, rectTransform2.sizeDelta.y);
+		m_SpecialLevelButton = uILevelButton.gameObject;
 	}
 
 	private void ClearCredits()
 	{
+		for (int i = 0; i < m_CreditsObjects.Count; i++)
+		{
+			GameObject gameObject = m_CreditsObjects[i];
+			if (gameObject != null)
+			{
+				Destroy(gameObject);
+			}
+		}
 	}
 
 	public void UpdateScrollSpeed(float factor)
 	{
+		float num = Mathf.Min(Mathf.Abs(factor), 1f) * MAX_SCROLL_SPEED + DEFAULT_SCROLL_SPEED;
+		m_scrollSpeed = ((factor >= 0f) ? num : (0f - num));
 	}
 
 	private void UpdateScroll()
 	{
+		if (m_CreditsDir == null)
+		{
+			return;
+		}
+		Transform transform = m_CreditsDir.transform;
+		Vector3 localPosition = transform.localPosition;
+		transform.localPosition = new Vector3(localPosition.x, localPosition.y + Time.deltaTime * m_scrollSpeed, localPosition.z);
 	}
 
 	private void HandleLevelButtonSelected(UIButton button)
 	{
-		int touchCount = InputManager.GetTouchCount();
-		if (touchCount == 0)
+		if (InputManager.GetTouchCount() == 0)
 		{
-			GolfManager.PlaySFX((ESFXType)touchCount);
+			GolfManager.PlaySFX(ESFXType.ButtonSelect);
 		}
 	}
 
 	private void HandleLevelRequested(LevelData data)
 	{
 		GolfManager.PlaySFX(ESFXType.LevelButtonClick);
-		((AEvent<object>)(object)OnLevelRequested).Invoke((object)data);
+		OnLevelRequested.Invoke(data);
 	}
 
 	public void ResizeAfterReparenting()
 	{
+		Transform transform = Transform;
+		if (transform != null)
+		{
+			transform.localPosition = Vector3.zero;
+			((RectTransform)transform).sizeDelta = Vector2.zero;
+			transform.localScale = Vector3.one;
+		}
 	}
 
 	public void HandleScrollValueChanged(Vector2 position)
 	{
+		if (EventSystem.current == null)
+		{
+			return;
+		}
+		if (position.y > m_SelectSpecialLevelPositionThreshold)
+		{
+			if (EventSystem.current.currentSelectedGameObject == m_SpecialLevelButton)
+			{
+				EventSystem.current.SetSelectedGameObject(null);
+			}
+		}
+		else if (EventSystem.current.currentSelectedGameObject != m_SpecialLevelButton)
+		{
+			EventSystem.current.SetSelectedGameObject(m_SpecialLevelButton);
+		}
+	}
+
+	public UIMenuCreditsPanel()
+	{
+		OnLevelRequested = new AEvent<LevelData>();
+		m_CreditsObjects = new List<GameObject>();
+		m_scrollSpeed = DEFAULT_SCROLL_SPEED;
+		m_PrevLanguage = string.Empty;
 	}
 }

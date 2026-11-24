@@ -16,6 +16,22 @@ public class LocalizedFontSettings : ScriptableObject
 
 	public TMP_FontAsset GetFontAssetForCode(string code)
 	{
-		return null;
+		if (string.Equals(code, "ru-RU"))
+		{
+			return m_RussianFont;
+		}
+		if (string.Equals(code, "ja-JP"))
+		{
+			return m_JapaneseFont;
+		}
+		if (string.Equals(code, "zh-CN") || string.Equals(code, "zh-TW"))
+		{
+			return m_ChineseFont;
+		}
+		if (string.Equals(code, "ko-KR"))
+		{
+			return m_KoreanFont;
+		}
+		return m_DefaultFont;
 	}
 }

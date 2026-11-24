@@ -3,7 +3,7 @@ using LSTools;
 using Rewired;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.Events;
+
 public class MenuFlow : AFSMModule
 {
 	public readonly AEvent OnQuitRequested;
@@ -20,7 +20,15 @@ public class MenuFlow : AFSMModule
 
 	private readonly AEventBinder m_StateBinder;
 
-	public LevelData TargetLevel { get; private set; }
+	public LevelData TargetLevel
+	{
+		get;
+		private set;
+	}
+
+	private const string GAME_SCENE = "game";
+
+	private const string CREDITS_SCENE = "credits";
 
 	protected override void HandleInitialization()
 	{
@@ -43,6 +51,30 @@ public class MenuFlow : AFSMModule
 
 	private void InitializeStates()
 	{
+		m_LevelSelectState = new MenuLevelSelectState();
+		FSM.AddState(m_LevelSelectState);
+		m_OptionsState = new MenuOptionsState();
+		FSM.AddState(m_OptionsState);
+		m_OtherGamesState = new MenuOtherGamesState();
+		FSM.AddState(m_OtherGamesState);
+		m_GameTransitionState = new MenuGameTransitionState();
+		FSM.AddState(m_GameTransitionState);
+		m_QuitConfirmState = new MenuQuitConfirmState();
+		FSM.AddState(m_QuitConfirmState);
+		AUIMainMenuPanel currentPanel = GolfManager.Instance.Menu.UI.CurrentPanel;
+		if (currentPanel != null)
+		{
+			m_Binder.Bind(currentPanel.OnLevelSelectRequested, ShowLevelSelect);
+			m_Binder.Bind(currentPanel.OnOptionsRequested, ShowOptions);
+			m_Binder.Bind(currentPanel.OnCreditsRequested, ShowCredits);
+			m_Binder.Bind(currentPanel.OnOtherGamesRequested, HandleOtherGamesRequested);
+			UIMainMenuHorizontalPanel horizontalPanel = currentPanel as UIMainMenuHorizontalPanel;
+			if (horizontalPanel != null)
+			{
+				m_Binder.Bind(horizontalPanel.OnAchievementMenuRequested, HandleAchievementMenuRequested);
+				m_Binder.Bind(horizontalPanel.OnQuitRequested, HandleQuitPopupRequested);
+			}
+		}
 	}
 
 	private void UpdateInput()
@@ -58,34 +90,76 @@ public class MenuFlow : AFSMModule
 
 	private void UpdateCreditsInput(Player player)
 	{
+		if (player == null)
+		{
+			return;
+		}
+		if (!player.GetButtonDown("act_Y") && !player.GetButtonDown("key_2"))
+		{
+			return;
+		}
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
+		ShowCredits();
 	}
 
 	private void UpdateAchievementMenuInput(Player player)
 	{
+		if (player == null)
+		{
+			return;
+		}
+		if (!player.GetButtonDown("act_Select") && !player.GetButtonDown("key_3"))
+		{
+			return;
+		}
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
+		HandleAchievementMenuRequested();
 	}
 
 	private void ShowLevelSelect()
 	{
+		m_StateBinder.Unbind();
+		m_StateBinder.Bind(m_LevelSelectState.OnLevelRequested, HandleLevelRequested);
+		m_StateBinder.Bind(m_LevelSelectState.OnOptionsRequested, ShowOptions);
+		m_StateBinder.Bind(m_LevelSelectState.OnQuitRequested, HandleQuitPopupRequested);
+		FSM.TransitionTo(m_LevelSelectState);
 	}
 
 	private void ShowOptions()
 	{
+		m_StateBinder.Unbind();
+		m_StateBinder.Bind(m_OptionsState.OnLevelSelectRequested, ShowLevelSelect);
+		m_StateBinder.Bind(m_OptionsState.OnQuitRequested, HandleQuitPopupRequested);
+		FSM.TransitionTo(m_OptionsState);
 	}
 
 	private void ShowCredits()
 	{
+		TargetLevel = null;
+		m_StateBinder.Unbind();
+		ShowTransition(isShowing: true, HandleTransitionToCreditsFinished, CreditsUIManager.TRANSITION_COLOR);
 	}
 
 	private void HandleAchievementMenuRequested()
 	{
+		GolfManager.Instance.Achievements.ShowUI();
 	}
 
 	private void HandleOtherGamesRequested()
 	{
+		m_StateBinder.Unbind();
+		Action callback = (FSM.CurrentStateId == (int)EGameStateID.MenuOptions) ? new Action(ShowOptions) : new Action(ShowLevelSelect);
+		m_StateBinder.Bind(m_OtherGamesState.OnCloseRequested, callback);
+		FSM.TransitionTo(m_OtherGamesState);
 	}
 
 	private void HandleQuitPopupRequested()
 	{
+		m_StateBinder.Unbind();
+		m_StateBinder.Bind(m_QuitConfirmState.OnYesRequested, HandleQuitGameRequested);
+		Action callback = (FSM.CurrentStateId == (int)EGameStateID.MenuOptions) ? new Action(ShowOptions) : new Action(ShowLevelSelect);
+		m_StateBinder.Bind(m_QuitConfirmState.OnNoRequested, callback);
+		FSM.TransitionTo(m_QuitConfirmState);
 	}
 
 	private void HandleQuitGameRequested()
@@ -95,41 +169,82 @@ public class MenuFlow : AFSMModule
 
 	public void HandleTransitionFromGame(LevelData data)
 	{
+		TargetLevel = data;
+		ShowLevelSelect();
+		ShowTransition(isShowing: false, HandleTransitionFromGameFinished);
 	}
 
 	private void HandleTransitionFromGameFinished()
 	{
+		ShowLevelSelect();
+		m_LevelSelectState.SetShouldHidePanel(true);
+		m_OptionsState.SetShouldHidePanel(true);
 	}
 
 	private void HandleLevelRequested(LevelData data)
 	{
+		TargetLevel = data;
+		ShowTransition(isShowing: true, HandleTransitionToGameFinished);
 	}
 
 	private void ShowTransition(bool isShowing, Action callback, Color col)
 	{
+		ShowTransition(isShowing, callback);
+		m_GameTransitionState.SetPanelColor(col);
 	}
 
 	private void ShowTransition(bool isShowing, Action callback)
 	{
+		m_StateBinder.Unbind();
+		m_StateBinder.Bind(m_GameTransitionState.OnFinished, callback);
+		m_LevelSelectState.SetShouldHidePanel(false);
+		m_OptionsState.SetShouldHidePanel(false);
+		m_GameTransitionState.SetShow(isShowing);
+		FSM.TransitionTo(m_GameTransitionState);
 	}
 
 	private void HandleTransitionToGameFinished()
 	{
+		m_Binder.Unbind();
+		m_StateBinder.Unbind();
+		FSM.Reset();
+		SceneManager.sceneLoaded += HandleGameSceneLoaded;
+		SceneManager.LoadSceneAsync(GAME_SCENE);
 	}
 
 	private void HandleGameSceneLoaded(Scene scene, LoadSceneMode mode)
 	{
+		if (scene.name == GAME_SCENE)
+		{
+			SceneManager.sceneLoaded -= HandleGameSceneLoaded;
+			GolfManager.Instance.Game.Flow.LoadLevel(TargetLevel, isRestarting: false, isFromMain: true);
+		}
 	}
 
 	private void HandleTransitionToCreditsFinished()
 	{
+		m_Binder.Unbind();
+		m_StateBinder.Unbind();
+		FSM.Reset();
+		SceneManager.LoadSceneAsync(CREDITS_SCENE);
 	}
 
 	public void HandleTransitionFromCredits()
 	{
+		ShowLevelSelect();
+		ShowTransition(isShowing: false, HandleTransitionFromCreditsFinished, CreditsUIManager.TRANSITION_COLOR);
 	}
 
 	private void HandleTransitionFromCreditsFinished()
 	{
+		ShowLevelSelect();
+		m_LevelSelectState.SetShouldHidePanel(true);
+		m_OptionsState.SetShouldHidePanel(true);
+	}
+
+	public MenuFlow()
+	{
+		OnQuitRequested = new AEvent();
+		m_StateBinder = new AEventBinder();
 	}
 }

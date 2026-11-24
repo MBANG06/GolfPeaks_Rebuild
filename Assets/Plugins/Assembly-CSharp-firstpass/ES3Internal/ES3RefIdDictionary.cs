@@ -15,9 +15,7 @@ namespace ES3Internal
 
 		protected override bool ValuesAreEqual(long a, long b)
 		{
-			//IL_000d: Expected Obj, but got I8
-			object obj = a - b;
-			return obj == null;
+			return a == b;
 		}
 	}
 }

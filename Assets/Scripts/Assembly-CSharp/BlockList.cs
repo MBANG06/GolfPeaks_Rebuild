@@ -12,24 +12,43 @@ public class BlockList : ScriptableObject
 
 	private bool m_AreNamesDirty;
 
-	public ABlock this[int x] 	{
+	public ABlock this[int x]
+	{
 		get
 		{
-			if (Blocks != null)
-			{
-				return (ABlock)((List<object>)(object)Blocks)[x];
-			}
-			return (ABlock)(object)new NullReferenceException();
+			return Blocks[x];
 		}
 	}
 
 	public string[] GetBlockNames()
 	{
-		return null;
+		if (!m_AreNamesDirty && m_BlockNames != null)
+		{
+			return m_BlockNames;
+		}
+		m_BlockNames = new string[Blocks.Count];
+		for (int i = 0; i < Blocks.Count; i++)
+		{
+			string text = string.Empty;
+			ABlock aBlock = Blocks[i];
+			if (aBlock != null)
+			{
+				text = aBlock.gameObject.name.Replace("Block", string.Empty);
+			}
+			m_BlockNames[i] = text;
+		}
+		m_AreNamesDirty = false;
+		return m_BlockNames;
 	}
 
 	public void SetNamesDirty()
 	{
+		m_AreNamesDirty = true;
+	}
+
+	public BlockList()
+	{
+		Blocks = new List<ABlock>();
 		m_AreNamesDirty = true;
 	}
 }

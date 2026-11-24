@@ -49,12 +49,36 @@ public class MusicPlayer : MonoBehaviour
 
 		private bool MoveNext()
 		{
+			MusicPlayer musicPlayer = _003C_003E4__this;
+			switch (_003C_003E1__state)
+			{
+			case 0:
+				_003C_003E1__state = -1;
+				_003Ctimer_003E5__2 = 0f;
+				_003CstartVolume_003E5__3 = musicPlayer.m_AudioSource.volume;
+				break;
+			case 1:
+				_003C_003E1__state = -1;
+				break;
+			default:
+				return false;
+			}
+			if (_003Ctimer_003E5__2 < musicPlayer.m_FadeOutDuration)
+			{
+				musicPlayer.m_AudioSource.volume = Mathf.Lerp(_003CstartVolume_003E5__3, 0f, _003Ctimer_003E5__2 / musicPlayer.m_FadeOutDuration);
+				_003Ctimer_003E5__2 += Time.deltaTime;
+				_003C_003E2__current = null;
+				_003C_003E1__state = 1;
+				return true;
+			}
+			musicPlayer.m_AudioSource.volume = 0f;
+			musicPlayer.m_AudioSource.Stop();
+			musicPlayer.m_ActiveCoroutine = null;
 			return false;
 		}
 
 		bool IEnumerator.MoveNext()
 		{
-			//ILSpy generated this explicit interface implementation from .override directive in MoveNext
 			return this.MoveNext();
 		}
 
@@ -82,6 +106,7 @@ public class MusicPlayer : MonoBehaviour
 
 	protected virtual void Awake()
 	{
+		FindReferences();
 	}
 
 	private void OnDestroy()
@@ -140,14 +165,36 @@ public class MusicPlayer : MonoBehaviour
 	[IteratorStateMachine(typeof(_003CHandleFadeOut_003Ed__12))]
 	private IEnumerator HandleFadeOut()
 	{
-		return null;
+		float timer = 0f;
+		float startVolume = m_AudioSource.volume;
+		while (timer < m_FadeOutDuration)
+		{
+			m_AudioSource.volume = Mathf.Lerp(startVolume, 0f, timer / m_FadeOutDuration);
+			timer += Time.deltaTime;
+			yield return null;
+		}
+		m_AudioSource.volume = 0f;
+		m_AudioSource.Stop();
+		m_ActiveCoroutine = null;
 	}
 
 	private void OnValidate()
 	{
+		FindReferences();
 	}
 
 	protected virtual void FindReferences()
 	{
+		if (m_AudioSource == null)
+		{
+			m_AudioSource = GetComponent<AudioSource>();
+		}
+	}
+
+	public MusicPlayer()
+	{
+		m_PlayOnInitialize = true;
+		m_FadeOutDuration = 1f;
+		m_Binder = new AEventBinder();
 	}
 }

@@ -50,7 +50,7 @@ namespace ES3Types
 				}
 				return go.AddComponent(type);
 			}
-			return (Component)(object)new NullReferenceException();
+			throw new NullReferenceException();
 		}
 	}
 }
