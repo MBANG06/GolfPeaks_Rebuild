@@ -19,6 +19,9 @@ public class MenuUIManager : AUIManager
 	private UIMenuOptionsPanel m_OptionsPanel;
 
 	[SerializeField]
+	private UIMenuAchievementsPanel m_AchievementsPanel;
+
+	[SerializeField]
 	private UIYesNoPanel m_ClearSavePanel;
 
 	[SerializeField]
@@ -64,6 +67,14 @@ public class MenuUIManager : AUIManager
 		}
 	}
 
+	public UIMenuAchievementsPanel AchievementsPanel
+	{
+		get
+		{
+			return m_AchievementsPanel;
+		}
+	}
+
 	public UIYesNoPanel ClearSavePanel 	{
 		get
 		{
@@ -93,6 +104,7 @@ public class MenuUIManager : AUIManager
 		AddPanel(m_MainPanel);
 		AddPanel(m_LevelSelectPanel);
 		AddPanel(m_OptionsPanel);
+		AddPanel(m_AchievementsPanel);
 		AddPanel(m_ClearSavePanel);
 		AddPanel(m_TransitionPanel);
 		AddPanel(m_QuitConfirmPanel);

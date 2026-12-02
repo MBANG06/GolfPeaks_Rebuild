@@ -1,5 +1,5 @@
 using UnityEngine;
-using System;
+
 public class UIMainMenuVerticalPanel : AUIMainMenuPanel
 {
 	[SerializeField]
@@ -7,7 +7,6 @@ public class UIMainMenuVerticalPanel : AUIMainMenuPanel
 
 	protected override void InitializeButtons()
 	{
-		AddButtonSpacing();
 		AddButtonSpacing();
 		if (m_WatermarkCanvas != null)
 		{
@@ -18,7 +17,7 @@ public class UIMainMenuVerticalPanel : AUIMainMenuPanel
 
 	private void AddButtonSpacing()
 	{
-		GameObject gameObject = new GameObject();
+		GameObject gameObject = new GameObject("ButtonSpacing");
 		gameObject.AddComponent(typeof(RectTransform));
 		Transform transform = gameObject.transform;
 		transform.SetParent(m_ButtonDir);

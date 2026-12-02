@@ -22,6 +22,12 @@ public class PlaySelectState : AGameState
 
 	private OptionsManager m_Options;
 
+	private UITopPanel m_TopPanel;
+
+	private Card m_ActiveHintCard;
+
+	private EDirection m_ActiveHintDirection;
+
 	public PlaySelectState()
 		: base(EGameStateID.PlaySelect)
 	{
@@ -34,20 +40,31 @@ public class PlaySelectState : AGameState
 		m_Options = GolfManager.Instance.Options;
 		HandleDirectionSelected(m_CurrentDirection, false);
 		m_TouchPanel = uI.TouchPanel;
+		m_TopPanel = uI.TopPanel;
 		m_Binder.Bind(m_TouchPanel.OnDirectionChanged, HandleDirectionSelected);
 		m_Binder.Bind(m_TouchPanel.OnAimStarted, HandleAimStarted);
 		m_Binder.Bind(m_TouchPanel.OnLaunchRequested, HandleLaunchRequested);
 		m_Binder.Bind(m_HandPanel.OnCardClicked, HandleCardClicked);
-		m_Binder.Bind(uI.TopPanel.OnUndoClicked, HandleUndoClicked);
+		m_Binder.Bind(m_TopPanel.OnUndoClicked, HandleUndoClicked);
+		m_Binder.Bind(m_TopPanel.OnHintClicked, HandleHintClicked);
 		m_LevelMgr = GolfManager.Instance.Game.LevelMgr;
-		if (m_LevelMgr != null && m_CurrentCard == null)
+		if (m_LevelMgr != null)
 		{
-			HandleCardClicked(0, m_LevelMgr.TotalMoveCountInLevel == 0);
+			m_Binder.Bind(m_LevelMgr.OnUndoPerformed, HandleUndoPerformed);
+			if (m_CurrentCard == null)
+			{
+				HandleCardClicked(0, m_LevelMgr.TotalMoveCountInLevel == 0);
+			}
+		}
+		if (GolfManager.Instance.Boosters != null)
+		{
+			m_Binder.Bind(GolfManager.Instance.Boosters.OnInventoryUpdated, RefreshBoosterButtons);
 		}
 		if (m_TouchPanel != null)
 		{
 			m_TouchPanel.SetMarkerValid(m_CurrentCard != null);
 		}
+		RefreshBoosterButtons();
 	}
 
 	protected override void HandleUpdate()
@@ -58,6 +75,13 @@ public class PlaySelectState : AGameState
 
 	protected override void HandleLeave(AState nextState)
 	{
+		ClearActiveHintVisuals();
+		if (m_TopPanel != null)
+		{
+			bool completed = m_LevelMgr != null && m_LevelMgr.CurrentLevel != null && m_LevelMgr.CurrentLevel.Data != null && m_LevelMgr.CurrentLevel.Data.IsCompleted();
+			m_TopPanel.SetBoosterButtonsState(allowInteraction: false, hintAlreadyActive: false, isLevelAlreadyCompleted: completed);
+			m_TopPanel.HideHintFeedback();
+		}
 		m_CurrentCard = null;
 		m_CurrentDirection = EDirection.None;
 		m_Binder.Unbind();
@@ -252,6 +276,7 @@ public class PlaySelectState : AGameState
 			Ball ball = m_LevelMgr.CurrentLevel.Ball;
 			if (ball.AimVisual != null)
 			{
+				ball.AimVisual.SetHintMode(false);
 				ball.AimVisual.SetDirection(m_CurrentDirection);
 				ball.AimVisual.SetVisible(dir != EDirection.None && canLaunch);
 			}
@@ -261,6 +286,88 @@ public class PlaySelectState : AGameState
 	private void HandleUndoClicked()
 	{
 		OnUndoRequested.Invoke();
+	}
+
+	private void HandleUndoPerformed(UndoData undoData)
+	{
+		ClearActiveHintVisuals();
+		RefreshBoosterButtons();
+	}
+
+	private void HandleHintClicked()
+	{
+		if (m_ActiveHintCard != null || m_LevelMgr == null || m_LevelMgr.CurrentLevel == null)
+		{
+			return;
+		}
+		BoosterManager boosters = GolfManager.Instance != null ? GolfManager.Instance.Boosters : null;
+		if (boosters == null || !boosters.HasBooster(EBoosterType.Hint))
+		{
+			GolfManager.PlaySFX(ESFXType.ButtonInvalid);
+			return;
+		}
+
+		LevelHintSolver.HintResult result = LevelHintSolver.Solve(m_LevelMgr.CurrentLevel, m_LevelMgr.CurrentCards);
+		if (!result.Found || result.CardIndex < 0 || result.CardIndex >= m_LevelMgr.CurrentCards.Count)
+		{
+			GolfManager.PlaySFX(ESFXType.CardInvalid);
+			if (m_TopPanel != null)
+			{
+				bool canUndo = m_LevelMgr.CurrentUndoStack != null && m_LevelMgr.CurrentUndoStack.Count > 0;
+				m_TopPanel.ShowHintDeadEndFeedback(canUndo);
+			}
+			return;
+		}
+
+		if (!boosters.TryConsumeBooster(EBoosterType.Hint))
+		{
+			return;
+		}
+
+		Card hintCard = m_LevelMgr.CurrentCards[result.CardIndex];
+		m_ActiveHintCard = hintCard;
+		m_ActiveHintDirection = result.Direction;
+
+		if (m_TopPanel != null)
+		{
+			m_TopPanel.HideHintFeedback();
+		}
+		HandleCardClicked(hintCard, skipSFX: false);
+		if (m_HandPanel != null)
+		{
+			m_HandPanel.SetHintCard(hintCard);
+		}
+		HandleDirectionSelected(m_ActiveHintDirection, canLaunch: true);
+		Ball ball = m_LevelMgr.CurrentLevel.Ball;
+		if (ball != null && ball.AimVisual != null)
+		{
+			ball.AimVisual.SetHintMode(true);
+		}
+		RefreshBoosterButtons();
+	}
+
+	private void ClearActiveHintVisuals()
+	{
+		m_ActiveHintCard = null;
+		m_ActiveHintDirection = EDirection.None;
+		if (m_HandPanel != null)
+		{
+			m_HandPanel.ClearHintCard();
+		}
+		if (m_LevelMgr != null && m_LevelMgr.CurrentLevel != null && m_LevelMgr.CurrentLevel.Ball != null && m_LevelMgr.CurrentLevel.Ball.AimVisual != null)
+		{
+			m_LevelMgr.CurrentLevel.Ball.AimVisual.SetHintMode(false);
+		}
+	}
+
+	private void RefreshBoosterButtons()
+	{
+		if (m_TopPanel == null || m_LevelMgr == null || m_LevelMgr.CurrentLevel == null || m_LevelMgr.CurrentLevel.Data == null)
+		{
+			return;
+		}
+		bool completed = m_LevelMgr.CurrentLevel.Data.IsCompleted();
+		m_TopPanel.SetBoosterButtonsState(allowInteraction: true, hintAlreadyActive: m_ActiveHintCard != null, isLevelAlreadyCompleted: completed);
 	}
 
 	private void HandleAimStarted()

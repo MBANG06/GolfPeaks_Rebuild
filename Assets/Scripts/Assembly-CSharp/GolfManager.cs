@@ -31,6 +31,8 @@ public class GolfManager : ASISingleton<GolfManager>
 
 	public OptionsManager Options { get; private set; }
 
+	public BoosterManager Boosters { get; private set; }
+
 	public AchievementManager Achievements { get; private set; }
 
 	public PlatformManager Platform { get; private set; }
@@ -173,11 +175,15 @@ public class GolfManager : ASISingleton<GolfManager>
 		Platform = gameObject.AddComponent<PlatformManager>();
 		Platform.transform.SetParent(base.transform);
 		Platform.Initialize();
-		Vibrations = new VibrationsManager();
+		GameObject vibObj = new GameObject("Vibrations");
+		Vibrations = vibObj.AddComponent<VibrationsManager>();
+		Vibrations.transform.SetParent(base.transform);
 		Vibrations.Initialize();
 		Save = new SaveManager();
 		Options = new OptionsManager(Save);
-		Achievements = new AchievementManager();
+		Boosters = new BoosterManager(Save);
+		Achievements = new AchievementManager(Save, Boosters);
+		Achievements.SyncWithSaveData();
 		License = new LicenseManager(Save);
 		IsInitialized = true;
 	}
@@ -215,6 +221,7 @@ public class GolfManager : ASISingleton<GolfManager>
 		if (IsInitialized)
 		{
 			ClearModules();
+			Achievements?.Uninitialize();
 			Save.Uninitialize();
 			IsInitialized = false;
 		}

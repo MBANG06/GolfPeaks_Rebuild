@@ -1,4 +1,7 @@
-using System;using System.Runtime.CompilerServices;using UnityEngine;namespace LSTools
+using System;
+using UnityEngine;
+
+namespace LSTools
 {
 	public abstract class ASISingleton<T> : CachedMonoBehaviour where T : ASISingleton<T>
 	{
@@ -10,9 +13,9 @@ using System;using System.Runtime.CompilerServices;using UnityEngine;namespace L
 		{
 			get
 			{
-				if (m_ApplicationIsQuitting)
+				if (m_ApplicationIsQuitting || !Application.isPlaying)
 				{
-					return null;
+					return m_Instance;
 				}
 				if (m_Instance == null)
 				{
@@ -27,7 +30,8 @@ using System;using System.Runtime.CompilerServices;using UnityEngine;namespace L
 			}
 		}
 
-		protected virtual bool m_DontDestroyOnLoad 		{
+		protected virtual bool m_DontDestroyOnLoad
+		{
 			get
 			{
 				return true;
@@ -35,6 +39,7 @@ using System;using System.Runtime.CompilerServices;using UnityEngine;namespace L
 		}
 
 		public bool IsInitialized { get; protected set; }
+
 		protected static void ResetQuittingFlag()
 		{
 			m_ApplicationIsQuitting = false;
@@ -43,10 +48,12 @@ using System;using System.Runtime.CompilerServices;using UnityEngine;namespace L
 		protected virtual void Awake()
 		{
 			m_ApplicationIsQuitting = false;
-			if (m_Instance == null)
+			if (m_Instance != null && m_Instance != this)
 			{
-				m_Instance = (T)this;
+				Destroy(gameObject);
+				return;
 			}
+			m_Instance = (T)this;
 			if (m_DontDestroyOnLoad)
 			{
 				UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
@@ -61,7 +68,11 @@ using System;using System.Runtime.CompilerServices;using UnityEngine;namespace L
 
 		private void OnDestroy()
 		{
-			Uninitialize();
+			if (m_Instance == this)
+			{
+				Uninitialize();
+				m_Instance = null;
+			}
 		}
 
 		protected void Initialize()

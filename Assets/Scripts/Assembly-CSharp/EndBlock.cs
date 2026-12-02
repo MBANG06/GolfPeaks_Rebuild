@@ -19,7 +19,7 @@ public class EndBlock : ABlock
 
 	protected override void HandleEnter(Ball ball)
 	{
-		if (ball.Air < 1 && (!ball.InAir || ball.Roll < 1))
+		if (ball.Air < 1 && (ball.InAir || ball.Roll < 1))
 		{
 			EnterMoveAction enterMoveAction = new EnterMoveAction(this, ball);
 			enterMoveAction.m_SlowDownMovement = false;

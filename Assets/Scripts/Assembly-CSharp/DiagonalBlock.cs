@@ -22,7 +22,7 @@ using System;using LSTools;public class DiagonalBlock : ABlock
 		{
 			return false;
 		}
-		if (block.Data.Direction == Data.Direction || ((int)block.Data.Direction - 1 == (int)Data.Direction && block.IsSloped))
+		if (block.Data.Elevation == Data.Elevation || (block.Data.Elevation - 1 == Data.Elevation && block.IsSloped))
 		{
 			return CheckAllowedDirection(direction);
 		}

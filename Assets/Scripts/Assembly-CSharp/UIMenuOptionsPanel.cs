@@ -62,8 +62,6 @@ public class UIMenuOptionsPanel : AUIPanel
 
 	private UIMainMenuButton m_LoginButton;
 
-	private UIMainMenuButton m_AchievementButton;
-
 	private UIOptionButton m_BatteryButton;
 
 	private UIMainMenuButton m_ClearButton;
@@ -117,8 +115,6 @@ public class UIMenuOptionsPanel : AUIPanel
 	private const string REDUCED_MOTION_ACCESSIBILITY = "menu_options_reducedmotion";
 
 	private const string CATEGORY_OTHER = "menu_options_category_other";
-
-	private const string ACHIEVEMENTS_LABEL = "menu_achievements";
 
 	private const string LOGIN_LABEL = "menu_options_login";
 
@@ -236,12 +232,6 @@ public class UIMenuOptionsPanel : AUIPanel
 		m_UnlockLevelsButton = InstantiateOptionButton(UNLOCK_LEVELS_LABEL, GetToggleButtonLabel(m_Options.DEBUG_UnlockAll), HandleLevelUnlockRequested);
 		m_ReduceMotionButton = InstantiateOptionButton(REDUCED_MOTION_ACCESSIBILITY, GetToggleButtonLabel(m_Options.IsReduceMotionOn), HandleReduceMotionAccessibility);
 		m_CategoryOther = InstantiateCategory(CATEGORY_OTHER);
-		if (!PlatformManager.IsTablet)
-		{
-			bool authenticated = Social.localUser.authenticated;
-			m_AchievementButton = InstantiateButton(ACHIEVEMENTS_LABEL, HandleAchievementsUIRequested);
-			m_AchievementButton.SetInteractable(authenticated);
-		}
 		m_VibrationButton = InstantiateOptionButton(VIBRATION_LABEL, GetToggleButtonLabel(m_Options.Vibration), HandleVibrationChanged);
 		m_BatteryButton = InstantiateOptionButton(BATTERY_LABEL, GetToggleButtonLabel(m_Options.BatterySaver), HandleBatteryChanged);
 		m_ClearButton = InstantiateButton(CLEAR_LABEL, HandleClearDataRequested);
@@ -494,11 +484,6 @@ public class UIMenuOptionsPanel : AUIPanel
 	private void HandleExpoClearAndPlay()
 	{
 		GolfManager.Instance.DEBUG_ExpoModeClearAndPlay();
-	}
-
-	private void HandleAchievementsUIRequested()
-	{
-		GolfManager.Instance.Achievements.ShowUI();
 	}
 
 	private void HandleClearDataRequested()

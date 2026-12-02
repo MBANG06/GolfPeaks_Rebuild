@@ -1,6 +1,8 @@
+using LSTools;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using System;using LSTools;
+
 public class UIMainMenuSideButton : UIMainMenuButton
 {
 	[SerializeField]
@@ -15,10 +17,17 @@ public class UIMainMenuSideButton : UIMainMenuButton
 	[SerializeField]
 	private Image m_Highlight;
 
+	[SerializeField]
+	private GameObject m_BadgeRoot;
+
+	[SerializeField]
+	private TMP_Text m_BadgeText;
+
 	protected override void Awake()
 	{
 		base.Awake();
 		SetHighlight(set: false);
+		SetBadgeCount(0);
 	}
 
 	public void SetData(UIMainMenuSideButtonData data)
@@ -44,6 +53,18 @@ public class UIMainMenuSideButton : UIMainMenuButton
 		{
 			GameObject gameObject = m_Highlight.gameObject;
 			gameObject.SetActive(set);
+		}
+	}
+
+	public void SetBadgeCount(int count)
+	{
+		if (m_BadgeRoot != null)
+		{
+			m_BadgeRoot.SetActive(count > 0);
+		}
+		if (m_BadgeText != null && count > 0)
+		{
+			m_BadgeText.text = count > 99 ? "99+" : count.ToString();
 		}
 	}
 

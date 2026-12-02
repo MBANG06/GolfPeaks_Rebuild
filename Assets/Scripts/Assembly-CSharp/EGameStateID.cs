@@ -6,6 +6,7 @@ public enum EGameStateID
 	MenuOtherGames = 3,
 	MenuQuitConfirm = 4,
 	MenuGameTransition = 5,
+	MenuAchievements = 6,
 	Load = 100,
 	Gameplay = 120,
 	PlaySelect = 121,
@@ -13,5 +14,6 @@ public enum EGameStateID
 	PlayForceUndo = 123,
 	PlayVictoryState = 124,
 	PlayMenuTransitionState = 125,
+	PlaySkipConfirm = 126,
 	Unload = 190
 }

@@ -14,7 +14,7 @@ public class PortalBlock : ABlock
 
 	protected override void HandleEnter(Ball ball)
 	{
-		if (m_ConnectedPortal != null && ball.Air < 1 && (!ball.InAir || ball.Roll < 1))
+		if (m_ConnectedPortal != null && ball.Air < 1 && (ball.InAir || ball.Roll < 1))
 		{
 			EnterMoveAction enterMoveAction = new EnterMoveAction(this, ball);
 			enterMoveAction.m_SlowDownMovement = false;

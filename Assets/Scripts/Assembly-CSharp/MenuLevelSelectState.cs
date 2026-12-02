@@ -36,6 +36,10 @@ public class MenuLevelSelectState : AGameState
 			{
 				ui.OptionsPanel.Hide();
 			}
+			if (ui.AchievementsPanel != null)
+			{
+				ui.AchievementsPanel.Hide();
+			}
 			AUIMainMenuPanel currentPanel = ui.CurrentPanel;
 			if (currentPanel != null)
 			{

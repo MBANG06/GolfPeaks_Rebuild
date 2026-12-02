@@ -27,6 +27,8 @@ public class GameplayState : AGameState
 
 	private PlayMenuTransitionState m_MenuTransitionState;
 
+	private PlaySkipConfirmState m_SkipConfirmState;
+
 	private LevelManager m_LevelMgr;
 
 	private UITopPanel m_TopPanel;
@@ -48,6 +50,8 @@ public class GameplayState : AGameState
 		FSM.AddState(m_ForceUndoState);
 		m_MenuTransitionState = new PlayMenuTransitionState();
 		FSM.AddState(m_MenuTransitionState);
+		m_SkipConfirmState = new PlaySkipConfirmState();
+		FSM.AddState(m_SkipConfirmState);
 	}
 
 	protected override void HandleEnter(AState prevState)
@@ -81,10 +85,15 @@ public class GameplayState : AGameState
 				{
 					m_Binder.Bind(m_TopPanel.OnBackClicked, HandleLevelSelectRequested);
 					m_Binder.Bind(m_TopPanel.OnRestartClicked, HandleRestartRequested);
+					m_Binder.Bind(m_TopPanel.OnSkipClicked, HandleSkipRequested);
 				}
 				m_TopPanel.Show();
 				uI.HandPanel.Show();
 				uI.VictoryPanel.Hide();
+				if (uI.SkipConfirmPanel != null)
+				{
+					uI.SkipConfirmPanel.Hide();
+				}
 			}
 		}
 	}
@@ -107,6 +116,10 @@ public class GameplayState : AGameState
 
 	private void UpdateInput()
 	{
+		if (FSM.CurrentStateId == (int)EGameStateID.PlaySkipConfirm)
+		{
+			return;
+		}
 		ControllerType lastActiveControllerType = InputManager.GetLastActiveControllerType();
 		if (lastActiveControllerType != ControllerType.Custom)
 		{
@@ -192,6 +205,59 @@ public class GameplayState : AGameState
 		m_Binder.Bind(m_VictoryState.OnNextWorldRequested, HandleNextWorldRequested);
 		m_Binder.Bind(m_VictoryState.OnCreditsRequested, HandleCreditsRequested);
 		FSM.TransitionTo(m_VictoryState);
+	}
+
+	private void HandleSkipRequested()
+	{
+		if (FSM.CurrentStateId != (int)EGameStateID.PlaySelect)
+		{
+			return;
+		}
+		if (m_LevelMgr == null || m_LevelMgr.CurrentLevel == null || m_LevelMgr.CurrentLevel.Data == null)
+		{
+			return;
+		}
+		if (m_LevelMgr.CurrentLevel.Data.IsCompleted())
+		{
+			GolfManager.PlaySFX(ESFXType.ButtonInvalid);
+			return;
+		}
+		BoosterManager boosters = GolfManager.Instance != null ? GolfManager.Instance.Boosters : null;
+		if (boosters == null || !boosters.HasBooster(EBoosterType.SkipLevel))
+		{
+			GolfManager.PlaySFX(ESFXType.ButtonInvalid);
+			return;
+		}
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
+		m_Binder.Bind(m_SkipConfirmState.OnYesRequested, HandleSkipConfirmed);
+		m_Binder.Bind(m_SkipConfirmState.OnNoRequested, HandleSkipCancelled);
+		FSM.TransitionTo(m_SkipConfirmState);
+	}
+
+	private void HandleSkipConfirmed()
+	{
+		m_Binder.Unbind(m_SkipConfirmState.OnYesRequested, HandleSkipConfirmed);
+		m_Binder.Unbind(m_SkipConfirmState.OnNoRequested, HandleSkipCancelled);
+		BoosterManager boosters = GolfManager.Instance != null ? GolfManager.Instance.Boosters : null;
+		if (boosters != null && boosters.TryConsumeBooster(EBoosterType.SkipLevel))
+		{
+			if (m_LevelMgr != null)
+			{
+				m_LevelMgr.SetCurrentLevelCompleted();
+			}
+			HandleVictory();
+		}
+		else
+		{
+			StartTurn();
+		}
+	}
+
+	private void HandleSkipCancelled()
+	{
+		m_Binder.Unbind(m_SkipConfirmState.OnYesRequested, HandleSkipConfirmed);
+		m_Binder.Unbind(m_SkipConfirmState.OnNoRequested, HandleSkipCancelled);
+		StartTurn();
 	}
 
 	private void HandleForcedUndoRequested()

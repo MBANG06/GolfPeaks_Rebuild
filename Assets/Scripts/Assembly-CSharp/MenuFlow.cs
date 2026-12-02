@@ -14,6 +14,8 @@ public class MenuFlow : AFSMModule
 
 	private MenuOptionsState m_OptionsState;
 
+	private MenuAchievementsState m_AchievementsState;
+
 	private MenuOtherGamesState m_OtherGamesState;
 
 	private MenuQuitConfirmState m_QuitConfirmState;
@@ -55,6 +57,8 @@ public class MenuFlow : AFSMModule
 		FSM.AddState(m_LevelSelectState);
 		m_OptionsState = new MenuOptionsState();
 		FSM.AddState(m_OptionsState);
+		m_AchievementsState = new MenuAchievementsState();
+		FSM.AddState(m_AchievementsState);
 		m_OtherGamesState = new MenuOtherGamesState();
 		FSM.AddState(m_OtherGamesState);
 		m_GameTransitionState = new MenuGameTransitionState();
@@ -68,10 +72,10 @@ public class MenuFlow : AFSMModule
 			m_Binder.Bind(currentPanel.OnOptionsRequested, ShowOptions);
 			m_Binder.Bind(currentPanel.OnCreditsRequested, ShowCredits);
 			m_Binder.Bind(currentPanel.OnOtherGamesRequested, HandleOtherGamesRequested);
+			m_Binder.Bind(currentPanel.OnAchievementMenuRequested, HandleAchievementMenuRequested);
 			UIMainMenuHorizontalPanel horizontalPanel = currentPanel as UIMainMenuHorizontalPanel;
 			if (horizontalPanel != null)
 			{
-				m_Binder.Bind(horizontalPanel.OnAchievementMenuRequested, HandleAchievementMenuRequested);
 				m_Binder.Bind(horizontalPanel.OnQuitRequested, HandleQuitPopupRequested);
 			}
 		}
@@ -108,6 +112,11 @@ public class MenuFlow : AFSMModule
 		{
 			return;
 		}
+		int stateId = FSM.CurrentStateId;
+		if (stateId != (int)EGameStateID.MenuLevelSelect && stateId != (int)EGameStateID.MenuOptions && stateId != (int)EGameStateID.MenuAchievements)
+		{
+			return;
+		}
 		if (!player.GetButtonDown("act_Select") && !player.GetButtonDown("key_3"))
 		{
 			return;
@@ -133,6 +142,20 @@ public class MenuFlow : AFSMModule
 		FSM.TransitionTo(m_OptionsState);
 	}
 
+	private void ShowAchievements()
+	{
+		m_StateBinder.Unbind();
+		m_StateBinder.Bind(m_AchievementsState.OnLevelSelectRequested, ShowLevelSelect);
+		m_StateBinder.Bind(m_AchievementsState.OnOptionsRequested, ShowOptions);
+		m_StateBinder.Bind(m_AchievementsState.OnQuitRequested, HandleQuitPopupRequested);
+		FSM.TransitionTo(m_AchievementsState);
+	}
+
+	public void ShowAchievementsFromExternal()
+	{
+		ShowAchievements();
+	}
+
 	private void ShowCredits()
 	{
 		TargetLevel = null;
@@ -142,13 +165,20 @@ public class MenuFlow : AFSMModule
 
 	private void HandleAchievementMenuRequested()
 	{
-		GolfManager.Instance.Achievements.ShowUI();
+		if (FSM.CurrentStateId == (int)EGameStateID.MenuAchievements)
+		{
+			ShowLevelSelect();
+		}
+		else
+		{
+			ShowAchievements();
+		}
 	}
 
 	private void HandleOtherGamesRequested()
 	{
 		m_StateBinder.Unbind();
-		Action callback = (FSM.CurrentStateId == (int)EGameStateID.MenuOptions) ? new Action(ShowOptions) : new Action(ShowLevelSelect);
+		Action callback = GetReturnStateCallback();
 		m_StateBinder.Bind(m_OtherGamesState.OnCloseRequested, callback);
 		FSM.TransitionTo(m_OtherGamesState);
 	}
@@ -157,9 +187,22 @@ public class MenuFlow : AFSMModule
 	{
 		m_StateBinder.Unbind();
 		m_StateBinder.Bind(m_QuitConfirmState.OnYesRequested, HandleQuitGameRequested);
-		Action callback = (FSM.CurrentStateId == (int)EGameStateID.MenuOptions) ? new Action(ShowOptions) : new Action(ShowLevelSelect);
+		Action callback = GetReturnStateCallback();
 		m_StateBinder.Bind(m_QuitConfirmState.OnNoRequested, callback);
 		FSM.TransitionTo(m_QuitConfirmState);
+	}
+
+	private Action GetReturnStateCallback()
+	{
+		if (FSM.CurrentStateId == (int)EGameStateID.MenuOptions)
+		{
+			return ShowOptions;
+		}
+		if (FSM.CurrentStateId == (int)EGameStateID.MenuAchievements)
+		{
+			return ShowAchievements;
+		}
+		return ShowLevelSelect;
 	}
 
 	private void HandleQuitGameRequested()
@@ -179,6 +222,7 @@ public class MenuFlow : AFSMModule
 		ShowLevelSelect();
 		m_LevelSelectState.SetShouldHidePanel(true);
 		m_OptionsState.SetShouldHidePanel(true);
+		m_AchievementsState.SetShouldHidePanel(true);
 	}
 
 	private void HandleLevelRequested(LevelData data)
@@ -199,6 +243,7 @@ public class MenuFlow : AFSMModule
 		m_StateBinder.Bind(m_GameTransitionState.OnFinished, callback);
 		m_LevelSelectState.SetShouldHidePanel(false);
 		m_OptionsState.SetShouldHidePanel(false);
+		m_AchievementsState.SetShouldHidePanel(false);
 		m_GameTransitionState.SetShow(isShowing);
 		FSM.TransitionTo(m_GameTransitionState);
 	}
@@ -240,6 +285,7 @@ public class MenuFlow : AFSMModule
 		ShowLevelSelect();
 		m_LevelSelectState.SetShouldHidePanel(true);
 		m_OptionsState.SetShouldHidePanel(true);
+		m_AchievementsState.SetShouldHidePanel(true);
 	}
 
 	public MenuFlow()

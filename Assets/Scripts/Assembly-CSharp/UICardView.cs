@@ -223,6 +223,8 @@ public class UICardView : AUIBehaviour, IPointerEnterHandler, IEventSystemHandle
 
 	private Coroutine m_InvalidColorFlashCoroutine;
 
+	private Coroutine m_HintPulseCoroutine;
+
 	private new readonly AEventBinder m_Binder;
 
 	private const float ANIMATION_SPEED = 250f;
@@ -299,6 +301,44 @@ public class UICardView : AUIBehaviour, IPointerEnterHandler, IEventSystemHandle
 		IEnumerator routine = HandleFlashingInvalidColor();
 		Coroutine invalidColorFlashCoroutine = StartCoroutine(routine);
 		m_InvalidColorFlashCoroutine = invalidColorFlashCoroutine;
+	}
+
+	public void SetHintHighlight(bool active)
+	{
+		if (m_HintPulseCoroutine != null)
+		{
+			StopCoroutine(m_HintPulseCoroutine);
+			m_HintPulseCoroutine = null;
+		}
+		if (!active)
+		{
+			Transform.localScale = Vector3.one;
+			return;
+		}
+		if (gameObject.activeInHierarchy)
+		{
+			m_HintPulseCoroutine = StartCoroutine(Cor_HintPulse());
+		}
+	}
+
+	private IEnumerator Cor_HintPulse()
+	{
+		while (true)
+		{
+			float s = 1f + 0.06f * (0.5f + 0.5f * Mathf.Sin(Time.time * 5.5f));
+			Transform.localScale = new Vector3(s, s, 1f);
+			yield return null;
+		}
+	}
+
+	private void OnDisable()
+	{
+		if (m_HintPulseCoroutine != null)
+		{
+			StopCoroutine(m_HintPulseCoroutine);
+			m_HintPulseCoroutine = null;
+		}
+		Transform.localScale = Vector3.one;
 	}
 
 	private void ResetPosition(int extraOffset = 0)

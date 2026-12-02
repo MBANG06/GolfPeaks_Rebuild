@@ -19,6 +19,9 @@ public class GameUIManager : AUIManager
 	private UITutorialPanel m_TutorialPanel;
 
 	[SerializeField]
+	private UIYesNoPanel m_SkipConfirmPanel;
+
+	[SerializeField]
 	private UIGameDebugPanel m_DEBUGPanel;
 
 	public UIGameTouchPanel TouchPanel 	{
@@ -56,6 +59,14 @@ public class GameUIManager : AUIManager
 		}
 	}
 
+	public UIYesNoPanel SkipConfirmPanel
+	{
+		get
+		{
+			return m_SkipConfirmPanel;
+		}
+	}
+
 	public UIGameDebugPanel DEBUGPanel 	{
 		get
 		{
@@ -71,6 +82,7 @@ public class GameUIManager : AUIManager
 		AddPanel(m_HandPanel);
 		AddPanel(m_VictoryPanel);
 		AddPanel(m_TutorialPanel);
+		AddPanel(m_SkipConfirmPanel);
 		AddPanel(m_DEBUGPanel);
 	}
 }

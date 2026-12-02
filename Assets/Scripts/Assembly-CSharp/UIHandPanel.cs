@@ -320,6 +320,23 @@ public class UIHandPanel : AUIPanel
 		SelectedCard = null;
 	}
 
+	public void SetHintCard(Card target)
+	{
+		foreach (KeyValuePair<Card, UICardView> kvp in m_CardViews)
+		{
+			if (kvp.Value != null)
+			{
+				bool isTarget = target != null && kvp.Key != null && kvp.Key.Id == target.Id;
+				kvp.Value.SetHintHighlight(isTarget);
+			}
+		}
+	}
+
+	public void ClearHintCard()
+	{
+		SetHintCard(null);
+	}
+
 	private void HandleLevelLoaded(Level level)
 	{
 		if (level == null || level.Data == null)

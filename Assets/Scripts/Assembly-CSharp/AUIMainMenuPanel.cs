@@ -12,6 +12,8 @@ public class AUIMainMenuPanel : AUIPanel
 
 	public readonly AEvent OnCreditsRequested = new AEvent();
 
+	public readonly AEvent OnAchievementMenuRequested = new AEvent();
+
 	[SerializeField]
 	protected RectTransform m_MainPanelDir;
 
@@ -35,6 +37,9 @@ public class AUIMainMenuPanel : AUIPanel
 	[SerializeField]
 	private UIMainMenuSideButtonData m_CreditsData;
 
+	[SerializeField]
+	protected UIMainMenuSideButtonData m_AchievementMenuData;
+
 	[NonSerialized]
 	protected UIMainMenuButton m_OtherGamesButton;
 
@@ -47,25 +52,31 @@ public class AUIMainMenuPanel : AUIPanel
 	[NonSerialized]
 	protected UIMainMenuButton m_CreditsButton;
 
+	[NonSerialized]
+	protected UIMainMenuSideButton m_AchievementButton;
+
 	[SerializeField]
 	[Space]
 	private UIOtherGamesPanel m_OtherGamesPanel;
 
-	protected override bool m_InitializeVisible 	{
+	protected override bool m_InitializeVisible
+	{
 		get
 		{
 			return false;
 		}
 	}
 
-	public RectTransform MainPanelDir 	{
+	public RectTransform MainPanelDir
+	{
 		get
 		{
 			return m_MainPanelDir;
 		}
 	}
 
-	public UIOtherGamesPanel OtherGamesPanel 	{
+	public UIOtherGamesPanel OtherGamesPanel
+	{
 		get
 		{
 			return m_OtherGamesPanel;
@@ -88,6 +99,11 @@ public class AUIMainMenuPanel : AUIPanel
 		}
 		InitializeButtons();
 		m_OtherGamesPanel.Hide();
+		if (GolfManager.Instance.Achievements != null)
+		{
+			m_Binder.Bind(GolfManager.Instance.Achievements.OnAchievementsUpdated, RefreshAchievementBadge);
+		}
+		RefreshAchievementBadge();
 		if (GolfManager.Instance.License.IsProcessingFinished)
 		{
 			HandleLicenseProcessingFinished();
@@ -103,9 +119,14 @@ public class AUIMainMenuPanel : AUIPanel
 		m_OtherGamesButton = InstantiateButton(m_OtherGamesData, HandleOtherGamesClicked);
 		m_LevelSelectButton = InstantiateButton(m_LevelSelectData, HandleLevelSelectClicked);
 		m_OptionsButton = InstantiateButton(m_OptionsData, HandleOptionsClicked);
+		m_AchievementButton = InstantiateButton(m_AchievementMenuData, HandleAchievementMenuClicked);
 		m_CreditsButton = InstantiateButton(m_CreditsData, HandleCreditsClicked);
 		GameObject gameObject = m_OtherGamesButton.gameObject;
 		gameObject.SetActive(value: false);
+		if (m_AchievementButton != null)
+		{
+			m_AchievementButton.SetInteractable(set: true);
+		}
 	}
 
 	protected UIMainMenuSideButton InstantiateButton(UIMainMenuSideButtonData data, Action callback)
@@ -120,22 +141,71 @@ public class AUIMainMenuPanel : AUIPanel
 		return uIMainMenuSideButton;
 	}
 
-	public void SetLevelSelectButtonVisible()
+	public virtual void SetLevelSelectButtonVisible()
 	{
-		GameObject gameObject = m_LevelSelectButton.gameObject;
-		gameObject.SetActive(value: true);
-		m_OptionsButton.ResetAnimator();
-		GameObject gameObject2 = m_OptionsButton.gameObject;
-		gameObject2.SetActive(value: false);
+		if (m_OptionsButton != null)
+		{
+			m_OptionsButton.ResetAnimator();
+			m_OptionsButton.gameObject.SetActive(value: false);
+		}
+		if (m_AchievementButton != null)
+		{
+			m_AchievementButton.SetHighlight(set: false);
+			m_AchievementButton.gameObject.SetActive(value: true);
+		}
+		if (m_LevelSelectButton != null && m_OptionsButton != null)
+		{
+			m_LevelSelectButton.Transform.SetSiblingIndex(m_OptionsButton.Transform.GetSiblingIndex());
+			m_LevelSelectButton.ResetAnimator();
+			m_LevelSelectButton.gameObject.SetActive(value: true);
+		}
 	}
 
-	public void SetOptionsButtonVisible()
+	public virtual void SetOptionsButtonVisible()
 	{
-		GameObject gameObject = m_OptionsButton.gameObject;
-		gameObject.SetActive(value: true);
-		m_LevelSelectButton.ResetAnimator();
-		GameObject gameObject2 = m_LevelSelectButton.gameObject;
-		gameObject2.SetActive(value: false);
+		if (m_LevelSelectButton != null)
+		{
+			m_LevelSelectButton.ResetAnimator();
+			m_LevelSelectButton.gameObject.SetActive(value: false);
+		}
+		if (m_OptionsButton != null)
+		{
+			m_OptionsButton.gameObject.SetActive(value: true);
+		}
+		if (m_AchievementButton != null)
+		{
+			m_AchievementButton.SetHighlight(set: false);
+			m_AchievementButton.gameObject.SetActive(value: true);
+		}
+	}
+
+	public virtual void SetAchievementsActiveState()
+	{
+		if (m_AchievementButton != null)
+		{
+			m_AchievementButton.SetHighlight(set: false);
+			m_AchievementButton.ResetAnimator();
+			m_AchievementButton.gameObject.SetActive(value: false);
+		}
+		if (m_OptionsButton != null)
+		{
+			m_OptionsButton.gameObject.SetActive(value: true);
+		}
+		if (m_LevelSelectButton != null && m_AchievementButton != null)
+		{
+			m_LevelSelectButton.Transform.SetSiblingIndex(m_AchievementButton.Transform.GetSiblingIndex());
+			m_LevelSelectButton.ResetAnimator();
+			m_LevelSelectButton.gameObject.SetActive(value: true);
+		}
+	}
+
+	public void RefreshAchievementBadge()
+	{
+		if (m_AchievementButton == null || GolfManager.Instance == null || GolfManager.Instance.Achievements == null)
+		{
+			return;
+		}
+		m_AchievementButton.SetBadgeCount(GolfManager.Instance.Achievements.GetUnclaimedCount());
 	}
 
 	private void HandleButtonSelected(UIButton button)
@@ -169,6 +239,12 @@ public class AUIMainMenuPanel : AUIPanel
 	{
 		GolfManager.PlaySFX(ESFXType.ButtonClick);
 		OnCreditsRequested.Invoke();
+	}
+
+	protected void HandleAchievementMenuClicked()
+	{
+		GolfManager.PlaySFX(ESFXType.ButtonClick);
+		OnAchievementMenuRequested.Invoke();
 	}
 
 	private void HandleLicenseProcessingFinished()
