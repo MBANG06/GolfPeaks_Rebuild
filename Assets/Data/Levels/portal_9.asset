@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d22e55d88a56a9cc174a4379c66bb9c6, type: 3}
+  m_Name: portal_9
+  m_EditorClassIdentifier:
+  ParentWorld: {fileID: 11400000, guid: da75d5b77d43e4e4e8fabb96a817b29d, type: 2}
+  Thumbnail: {fileID: 2800000, guid: c0a18789d99484a4f9157317df33b34f, type: 3}
+  ForceThumbnail: 0
+  OverrideLevelName:
+  Level: "1,1;13,1,NW,0;2;3,1;3,1;3,1;2,1\r\n13,1,NW,1;2;2;2;2;6,0,NE;2,1\r\n2;2;2,1;2;2,1;6,0,SW;2\r\n10;2,1;2,1;2;2,1;2,1;2\r\n4,1;4,1;6,0,NW;2;6,0,NE;2,1;13,0,NW,1\r\n2;2;2;2,1;2;2,1;2,1\r\n13,0,NW,0;12,1;12,1;2,1;2;2;0\r"
+  Cards: 0,1;0,2;0,2;0,3;0,3;0,4
+  HorizontalCameraData:
+    Offset: {x: 0, y: -1.11}
+    Zoom: 0.63
+    IntroOffset: 0
+  VerticalCameraData:
+    Offset: {x: 0, y: -0.54}
+    Zoom: 4
+    IntroOffset: 2
+  VerticalIPXCameraData:
+    Offset: {x: 0, y: -0.52}
+    Zoom: 7.5
+    IntroOffset: 8
+  ThumbnailCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 0.88
+    IntroOffset: 0
+  IsAlwaysUnlocked: 0
+  PreviousLevelUnlocks: 1
+  UnlockRequiredLevels: []
+  TutorialWindow: {fileID: 0}
+  OverridePalette: {fileID: 0}
+  SkipWorldCompleteScreen: 0
+  UnlockAchievementAfterCompletion: 0
+  UnlockAchievementName:

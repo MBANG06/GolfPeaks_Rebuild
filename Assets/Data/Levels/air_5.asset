@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d22e55d88a56a9cc174a4379c66bb9c6, type: 3}
+  m_Name: air_5
+  m_EditorClassIdentifier:
+  ParentWorld: {fileID: 11400000, guid: 4e8a3726dee0dc34087ea99422af1c2b, type: 2}
+  Thumbnail: {fileID: 2800000, guid: 30966cce71353ea48a0e216aaae1fa7b, type: 3}
+  ForceThumbnail: 0
+  OverrideLevelName:
+  Level: "1,2;7,2,NW;2,1;2\n2,2;2,-1;8;2\r\n2,2;8;2,-1;2\r\n2,2;7,2,NW;2,1;0\r"
+  Cards: 0,2;0,3;2,1
+  HorizontalCameraData:
+    Offset: {x: 0, y: -0.29}
+    Zoom: -1.31
+    IntroOffset: 0
+  VerticalCameraData:
+    Offset: {x: 0, y: -0.4}
+    Zoom: 0.62
+    IntroOffset: 0
+  VerticalIPXCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 2
+    IntroOffset: 0
+  ThumbnailCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 0
+    IntroOffset: 0
+  IsAlwaysUnlocked: 0
+  PreviousLevelUnlocks: 1
+  UnlockRequiredLevels: []
+  TutorialWindow: {fileID: 0}
+  OverridePalette: {fileID: 0}
+  SkipWorldCompleteScreen: 0
+  UnlockAchievementAfterCompletion: 0
+  UnlockAchievementName:

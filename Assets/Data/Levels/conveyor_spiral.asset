@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d22e55d88a56a9cc174a4379c66bb9c6, type: 3}
+  m_Name: conveyor_spiral
+  m_EditorClassIdentifier:
+  ParentWorld: {fileID: 11400000, guid: 36caef58d03899a4fa01da68c3a52a76, type: 2}
+  Thumbnail: {fileID: 2800000, guid: d6c3ce8d90b9fc642ac9f628e95d7807, type: 3}
+  ForceThumbnail: 0
+  OverrideLevelName:
+  Level: "6,0,NW;15,0,SE;15,0,SE;2;15,0,SE;15,0,NE;2;15,0,SW;6,0,NE\n7,1,SW;8;8;8;8;8;8;8;7,0,NE\n7,2,SW;8;6,0,NW;2;15,0,SW;2;6,0,NE;8;7,-1,NE\n7,3,SW;8;7,1,SW;8;8;8;7,0,NE;8;7,-2,NE\n2,3;8;7,2,SW;8;1;8;2,-1;8;2,-3\n7,3,NE;8;2,2;8;2;8;7,0,SW;8;7,-2,SW\n7,2,NE;8;7,2,NE;8;6,0,SW;15,0,NW;6,0,SE;8;7,-1,SW\n7,1,NE;8;7,1,NE;8;8;8;8;8;7,0,SW\n0;8;6,0,SW;15,0,SE;15,0,SE;2;15,0,NW;15,0,NW;6,0,SE"
+  Cards: 0,4;0,5;0,6;0,7;0,8;0,9
+  HorizontalCameraData:
+    Offset: {x: 0, y: -1.5}
+    Zoom: 1.9
+    IntroOffset: 3
+  VerticalCameraData:
+    Offset: {x: 0, y: -1.18}
+    Zoom: 6.4
+    IntroOffset: 6
+  VerticalIPXCameraData:
+    Offset: {x: 0, y: -0.71}
+    Zoom: 11
+    IntroOffset: 14
+  ThumbnailCameraData:
+    Offset: {x: 0, y: -0.5}
+    Zoom: 2.5
+    IntroOffset: 0
+  IsAlwaysUnlocked: 0
+  PreviousLevelUnlocks: 1
+  UnlockRequiredLevels: []
+  TutorialWindow: {fileID: 0}
+  OverridePalette: {fileID: 0}
+  SkipWorldCompleteScreen: 0
+  UnlockAchievementAfterCompletion: 0
+  UnlockAchievementName:

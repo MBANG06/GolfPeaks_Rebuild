@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d22e55d88a56a9cc174a4379c66bb9c6, type: 3}
+  m_Name: conveyor_pachinko
+  m_EditorClassIdentifier:
+  ParentWorld: {fileID: 11400000, guid: 36caef58d03899a4fa01da68c3a52a76, type: 2}
+  Thumbnail: {fileID: 2800000, guid: 64426db3bf593bc43b34fa1da2081da3, type: 3}
+  ForceThumbnail: 0
+  OverrideLevelName:
+  Level: "0,7;7,7,NE;7,7,NE;7,7,NE;7,7,NE;7,7,NE;7,7,NE;7,7,NE\n7,7,NW;15,6,SW;15,6,NW;15,6,SW;15,6,SE;7,6,NE;15,6,SW;15,6,NW\n7,7,NW;15,6,SW;15,5,SW;15,5,NW;15,5,SE;15,5,SW;15,5,SE;7,5,NW\n7,7,NW;15,6,SW;15,5,SE;15,4,SE;7,4,NE;15,4,SE;7,4,NE;15,4,SE\n7,7,NW;15,6,SE;7,5,NW;15,4,SW;15,3,SE;7,3,NE;15,3,SE;7,3,NE\n7,7,NW;7,6,NW;15,5,SE;15,4,SE;15,3,SW;15,2,SE;15,2,SW;15,2,SE\n7,7,NW;15,6,SW;15,5,NE;15,4,SW;7,3,NW;15,2,SW;15,1,SW;15,1\n7,7,NW;7,6,NE;7,5,NW;15,4,SE;15,3,SW;7,2,NE;15,1,SE;1\n"
+  Cards: 1,0;2,0;3,0;4,0;5,0;6,0;7,0
+  HorizontalCameraData:
+    Offset: {x: 0, y: -0.5}
+    Zoom: 2
+    IntroOffset: 2.5
+  VerticalCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 5.5
+    IntroOffset: 6
+  VerticalIPXCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 9
+    IntroOffset: 12
+  ThumbnailCameraData:
+    Offset: {x: 0, y: 0.5}
+    Zoom: 2.5
+    IntroOffset: 0
+  IsAlwaysUnlocked: 0
+  PreviousLevelUnlocks: 1
+  UnlockRequiredLevels: []
+  TutorialWindow: {fileID: 0}
+  OverridePalette: {fileID: 0}
+  SkipWorldCompleteScreen: 0
+  UnlockAchievementAfterCompletion: 0
+  UnlockAchievementName:

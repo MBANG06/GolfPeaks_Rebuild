@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b91da85714c04ccdd487c5b3492a0afe, type: 3}
+  m_Name: CreditsData
+  m_EditorClassIdentifier: 
+  UseCustomCredits: 0
+  CustomSections: []
+  CustomFooterText: 
+  CustomFooterIsLocalizationKey: 0
+  ShowSpecialLevelButton: 1
+  Developers:
+    SectionKey: credits_afterburn
+    SortAlphabetically: 0
+    Credits:
+    - Name: Luong Huu Bang
+  Music:
+    SectionKey: credits_music
+    SortAlphabetically: 0
+    Credits:
+    - Name: "Rafa\u0142 Samborski"
+  Sound:
+    SectionKey: credits_sound
+    SortAlphabetically: 0
+    Credits:
+    - Name: Piotr Markowicz
+  Tools:
+    SectionKey: credits_tools
+    SortAlphabetically: 0
+    Credits:
+    - Name: Luong Huu Bang
+  AdditionalProduction:
+    SectionKey: credits_addproduction
+    SortAlphabetically: 0
+    Credits:
+    - Name: Luong Huu Bang
+  AdditionalArt:
+    SectionKey: credits_addart
+    SortAlphabetically: 0
+    Credits:
+    - Name: Weronika Chojna
+  PromoArt:
+    SectionKey: credits_promoart
+    SortAlphabetically: 0
+    Credits:
+    - Name: Tomasz Spell
+  Localization:
+    SectionKey: credits_localization
+    SortAlphabetically: 1
+    Credits:
+    - Name: Luong Huu Bang
+      LanguageKey: All
+  Testers:
+    SectionKey: credits_testers
+    SortAlphabetically: 1
+    Credits:
+    - Name: Luong Huu Bang
+  Special:
+    SectionKey: credits_special
+    SortAlphabetically: 1
+    Credits:
+    - Name: gehihi
+  Cats:
+    SectionKey: credits_cats
+    SortAlphabetically: 1
+    Credits:
+    - Name: meomeo97
+  Assets:
+    SectionKey: credits_assets
+    SortAlphabetically: 1
+    Credits:
+    - Name: Steamworks.NET - Riley Labrecque
+      AssetLink: steamworks.github.io
+    - Name: maagkramp (tondo) font - ficod
+      AssetLink: deviantart.com/ficod/art/maagkramp-62810784
+    - Name: Touch gestures icon pack - Pixel perfect
+      AssetLink: flaticon.com/packs/touch-gestures-6
+    - Name: Arrows Set 3 icon pack - Freepik
+      AssetLink: flaticon.com/packs/arrows-set-3
+    - Name: MPLUS font - Coji Morishita
+      AssetLink: mplus-fonts.osdn.jp
+    - Name: Haptic Feedback Engine - FatMachines
+      AssetLink: https://fatmachines.com/unity-assets/
+    - Name: iMessageStickerUnity - agens-no
+      AssetLink: github.com/agens-no/iMessageStickerUnity
+    - Name: Noto Sans font - Google
+      AssetLink: google.com/get/noto/
+    - Name: Phosphor Icons
+      AssetLink: https://github.com/phosphor-icons/core
+  AndYou:
+    Name: credits_andyou

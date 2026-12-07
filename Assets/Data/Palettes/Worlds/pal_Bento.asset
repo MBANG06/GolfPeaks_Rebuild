@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a478df692a04aad4bb4fb3aa8865f20c, type: 3}
+  m_Name: pal_Bento
+  m_EditorClassIdentifier:
+  BackgroundColor: {r: 0.71809363, g: 0.9339623, b: 0.8760463, a: 1}
+  TerrainPalettes:
+  - {fileID: 11400000, guid: 5ba004723df112540a586584b4f4acca, type: 2}
+  - {fileID: 11400000, guid: f00cdb55e313e4d48ae1cd0d1b27fba3, type: 2}
+  - {fileID: 11400000, guid: 16d1f4ec7f8e55141b93c4704d4a9ec6, type: 2}
+  - {fileID: 11400000, guid: dc372fcc943ee2e4ba38a7bcf225ff41, type: 2}
+  - {fileID: 11400000, guid: 2c8dbf85d1b2466468338b61bd322688, type: 2}
+  - {fileID: 11400000, guid: 57cb155e92d09d045a2fc21afb923fc1, type: 2}
+  CardColor: {r: 0.26637593, g: 0.7530959, b: 0.7735849, a: 1}
+  CardFrameColor: {r: 1, g: 1, b: 1, a: 1}
+  CardInvalidColor: {r: 1, g: 1, b: 1, a: 1}
+  ButtonBackColor: {r: 0.19188322, g: 0.47393885, b: 0.5283019, a: 1}
+  ButtonFrontColor: {r: 0.21960786, g: 0.63529414, b: 0.64705884, a: 1}
+  ButtonIconColor: {r: 0.33962262, g: 0.17461729, b: 0.19678219, a: 1}
+  GamepadIconColor: {r: 0.3301887, g: 0.19157174, b: 0.21210758, a: 1}
+  LevelTextColor: {r: 0.14766122, g: 0.09451762, b: 0.33962262, a: 1}

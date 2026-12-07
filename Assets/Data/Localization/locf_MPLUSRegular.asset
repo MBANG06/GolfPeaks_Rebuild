@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9136cc110e8bb492fb595d05da88bd7, type: 3}
+  m_Name: locf_MPLUSRegular
+  m_EditorClassIdentifier:
+  m_DefaultFont: {fileID: 11400000, guid: 00f1847f6251a3143a4ec34159c34ebe, type: 2}
+  m_RussianFont: {fileID: 11400000, guid: 7b5a1d2cb6ba1024993b40b9bbce9d1c, type: 2}
+  m_JapaneseFont: {fileID: 11400000, guid: 9251d048512fde346b90b4502a46e9d1, type: 2}
+  m_ChineseFont: {fileID: 11400000, guid: df13d00ef4fdcac45a75697e428c6603, type: 2}
+  m_KoreanFont: {fileID: 11400000, guid: 832fe2c89a4663c4f9a00465f2401081, type: 2}

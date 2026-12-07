@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d22e55d88a56a9cc174a4379c66bb9c6, type: 3}
+  m_Name: sand_2
+  m_EditorClassIdentifier:
+  ParentWorld: {fileID: 11400000, guid: 323a37d4ad56cd740a9effc15f00b963, type: 2}
+  Thumbnail: {fileID: 2800000, guid: 8a2731d42c0bfd84d8959b7cb6767fdb, type: 3}
+  ForceThumbnail: 0
+  OverrideLevelName:
+  Level: "2;2;2;1\n4;4;4;2\n4;4;4;2\n0;4;4;2"
+  Cards: 0,3;0,3;2,0
+  HorizontalCameraData:
+    Offset: {x: 0, y: -0.36}
+    Zoom: -1.53
+    IntroOffset: 0
+  VerticalCameraData:
+    Offset: {x: 0, y: -0.39}
+    Zoom: 0.51
+    IntroOffset: 0
+  VerticalIPXCameraData:
+    Offset: {x: 0, y: -0.36}
+    Zoom: 2
+    IntroOffset: 0
+  ThumbnailCameraData:
+    Offset: {x: 0, y: 0}
+    Zoom: 0
+    IntroOffset: 0
+  IsAlwaysUnlocked: 0
+  PreviousLevelUnlocks: 1
+  UnlockRequiredLevels: []
+  TutorialWindow: {fileID: 0}
+  OverridePalette: {fileID: 0}
+  SkipWorldCompleteScreen: 0
+  UnlockAchievementAfterCompletion: 0
+  UnlockAchievementName:

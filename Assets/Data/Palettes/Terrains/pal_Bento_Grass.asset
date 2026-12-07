@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9b3deb6c521c271c95e8434352573f1, type: 3}
+  m_Name: pal_Bento_Grass
+  m_EditorClassIdentifier:
+  TerrainType: 0
+  TopColorLow: {r: 0.9607844, g: 0.9490197, b: 0.9294118, a: 1}
+  TopColorHigh: {r: 0.9568628, g: 0.9686275, b: 0.9686275, a: 1}
+  SideColor: {r: 0.8301887, g: 0.78907084, b: 0.7244571, a: 1}
+  AdditionalColors:
+  - {r: 1, g: 0.79928005, b: 0.7688679, a: 1}
+  - {r: 1, g: 0.60784316, b: 0.6862745, a: 1}
+  - {r: 0.86666673, g: 0.20784315, b: 0.20784315, a: 1}
